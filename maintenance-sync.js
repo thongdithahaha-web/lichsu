@@ -11,6 +11,7 @@
 
   const STORAGE_STATE_KEY = "s10_maintenance_state_v1";
   const STORAGE_CONFIG_KEY = "s10_maintenance_admin_cfg_v1";
+  const STORAGE_ADMIN_BYPASS_KEY = "s10_maintenance_admin_bypass_v1";
   const STORAGE_GH_RATELIMIT_KEY = "s10_maintenance_gh_rl_until";
   const CHANNEL_NAME = "s10_maintenance_channel_v1";
 
@@ -176,6 +177,28 @@
 
   function clearAdminConfig() {
     localStorage.removeItem(STORAGE_CONFIG_KEY);
+  }
+
+  function setAdminBypass(enabled) {
+    try {
+      localStorage.setItem(STORAGE_ADMIN_BYPASS_KEY, enabled ? "1" : "0");
+    } catch (_) {}
+  }
+
+  function isAdminBypassEnabled() {
+    try {
+      const flag = localStorage.getItem(STORAGE_ADMIN_BYPASS_KEY);
+      if (flag === "1") return true;
+      if (flag === "0") return false;
+      const rawCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
+      if (rawCfg) {
+        const parsed = JSON.parse(rawCfg);
+        if (parsed && (parsed.token || parsed.realtimeUrl)) return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
   }
 
   function normalizeRealtimeEndpoint(url) {
@@ -606,6 +629,8 @@
     loadAdminConfig,
     saveAdminConfig,
     clearAdminConfig,
+    setAdminBypass,
+    isAdminBypassEnabled,
     fetchMaintenanceState,
     verifyGitHubConnection,
     publishMaintenanceState,

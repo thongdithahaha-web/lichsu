@@ -496,7 +496,8 @@
         </div>
         <div class="topbar-actions">
           <button id="btn-refresh" type="button" class="btn btn-outline btn-sm">Làm mới</button>
-          <a href="../" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Mở trang chính ↗</a>
+          <a href="../" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Vào trang chính (Admin) ↗</a>
+          <a href="../?preview_maintenance=1" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Xem thử bảo trì ↗</a>
           <button id="btn-logout" type="button" class="btn btn-outline btn-sm">Đăng xuất</button>
         </div>
       </div>
@@ -980,6 +981,7 @@
 
       btnLogout.addEventListener("click", () => {
         sessionStorage.removeItem(AUTH_SESSION_KEY);
+        sync.setAdminBypass(false);
         dashboardView.classList.add("hidden");
         loginView.classList.remove("hidden");
         loginInput.value = "";
@@ -987,6 +989,7 @@
       });
 
       function enterDashboard() {
+        sync.setAdminBypass(true);
         loginView.classList.add("hidden");
         dashboardView.classList.remove("hidden");
         fillConfigInputs();

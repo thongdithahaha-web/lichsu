@@ -161,9 +161,102 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    .maint-admin-return {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #d4d4d8;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: #52525b;
+    }
+    .maint-admin-return.is-visible {
+      display: flex;
+    }
+    .maint-btn-admin-enter {
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: #18181b;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .maint-btn-admin-enter:hover {
+      background: #27272a;
+    }
+    #admin-maint-banner {
+      display: none;
+      background: #18181b;
+      color: #f4f4f5;
+      border-bottom: 1px solid #3f3f46;
+      font-size: 12.5px;
+      padding: 8px 14px;
+    }
+    #admin-maint-banner.is-active {
+      display: block;
+    }
+    .admin-banner-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .admin-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-banner-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      flex-shrink: 0;
+    }
+    .admin-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .admin-banner-btn {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid #52525b;
+      background: #27272a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .admin-banner-btn:hover {
+      background: #3f3f46;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-fuchsia-900 text-slate-900 selection:bg-amber-300 selection:text-slate-900">
+  <!-- Thanh báo trạng thái chỉ hiện cho Admin khi đang bảo trì -->
+  <div id="admin-maint-banner">
+    <div class="admin-banner-inner">
+      <div class="admin-banner-left">
+        <span class="admin-banner-dot"></span>
+        <span><strong>Đang bật bảo trì</strong> — Người dùng thường đang bị chặn, bạn đang vào bằng quyền Admin.</span>
+      </div>
+      <div class="admin-banner-actions">
+        <button id="btn-admin-preview-maint" type="button" class="admin-banner-btn">Xem màn hình bảo trì</button>
+        <a href="./admin/" class="admin-banner-btn">Mở /admin</a>
+      </div>
+    </div>
+  </div>
   <!-- Màn hình bảo trì toàn trang -->
   <div id="maintenance-overlay" role="dialog" aria-modal="true" aria-labelledby="maint-title">
     <div class="maint-card">
@@ -191,6 +284,11 @@
       <div class="maint-footer">
         <span>Tự động kiểm tra trạng thái</span>
         <span id="maint-updated-at"></span>
+      </div>
+
+      <div id="maint-admin-return" class="maint-admin-return">
+        <span>Đang xem thử giao diện bảo trì</span>
+        <button id="btn-admin-bypass-enter" type="button" class="maint-btn-admin-enter">Vào trang (Admin)</button>
       </div>
     </div>
   </div>
@@ -2410,6 +2508,10 @@
       if (!sync) return;
 
       const overlayEl = document.getElementById("maintenance-overlay");
+      const adminBannerEl = document.getElementById("admin-maint-banner");
+      const adminPreviewBtn = document.getElementById("btn-admin-preview-maint");
+      const adminReturnWrap = document.getElementById("maint-admin-return");
+      const adminBypassEnterBtn = document.getElementById("btn-admin-bypass-enter");
       const titleEl = document.getElementById("maint-title");
       const msgEl = document.getElementById("maint-message");
       const etaEl = document.getElementById("maint-eta");
@@ -2418,6 +2520,9 @@
       const updatedEl = document.getElementById("maint-updated-at");
       const recheckBtn = document.getElementById("maint-recheck-btn");
 
+      const urlParams = new URLSearchParams(window.location.search || "");
+      let previewMaintenance = urlParams.get("preview_maintenance") === "1";
+      let latestState = sync.DEFAULT_STATE;
       let pollTimer = null;
       let activeRealtime = false;
 
@@ -2430,7 +2535,9 @@
 
       function applyMaintenanceState(st) {
         const data = sync.normalizeState(st);
+        latestState = data;
         activeRealtime = Boolean(data.realtimeUrl);
+        const isAdmin = sync.isAdminBypassEnabled();
 
         titleEl.textContent = data.title;
         msgEl.textContent = data.message;
@@ -2446,17 +2553,51 @@
         labelEl.textContent = data.contactLabel || "IB Admin qua Facebook";
         updatedEl.textContent = formatUpdated(data.updatedAt);
 
-        if (data.enabled) {
+        const shouldShowOverlay = previewMaintenance || (data.enabled && !isAdmin);
+
+        if (shouldShowOverlay) {
           if (typeof clearAutoAdvanceTimer === "function") {
             clearAutoAdvanceTimer();
           }
           overlayEl.classList.add("is-active");
           document.body.style.overflow = "hidden";
+          adminBannerEl.classList.remove("is-active");
+          if (isAdmin) {
+            adminReturnWrap.classList.add("is-visible");
+          } else {
+            adminReturnWrap.classList.remove("is-visible");
+          }
         } else {
           overlayEl.classList.remove("is-active");
           document.body.style.overflow = "";
+          adminReturnWrap.classList.remove("is-visible");
+          if (data.enabled && isAdmin) {
+            adminBannerEl.classList.add("is-active");
+          } else {
+            adminBannerEl.classList.remove("is-active");
+          }
         }
       }
+
+      adminPreviewBtn.addEventListener("click", () => {
+        previewMaintenance = true;
+        applyMaintenanceState(latestState);
+      });
+
+      adminBypassEnterBtn.addEventListener("click", () => {
+        previewMaintenance = false;
+        if (urlParams.has("preview_maintenance")) {
+          const cleanUrl = window.location.pathname + window.location.hash;
+          window.history.replaceState({}, "", cleanUrl);
+        }
+        applyMaintenanceState(latestState);
+      });
+
+      window.addEventListener("storage", (ev) => {
+        if (ev.key === "s10_maintenance_admin_bypass_v1" || ev.key === "s10_maintenance_admin_cfg_v1") {
+          applyMaintenanceState(latestState);
+        }
+      });
 
       function scheduleNextPoll() {
         if (pollTimer) clearTimeout(pollTimer);
