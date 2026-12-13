@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin • Quản lý Bảo trì</title>
+  <style>
+    :root {
+      --bg: #f4f4f5;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --muted: #52525b;
+      --subtle: #71717a;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+      --red: #dc2626;
+      --red-hover: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Login Gate */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .login-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .login-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-desc {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Status Pill */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      color: var(--muted);
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .pill-live {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .pill-maint {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .pill-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    /* Main Switch Panel */
+    .switch-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    .switch-box.is-maint {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .switch-box.is-live {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .switch-status-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .switch-status-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .switch-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-lg {
+      padding: 12px 20px;
+      font-size: 14px;
+      min-width: 220px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--red-hover);
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #166534;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f4f4f5;
+    }
+
+    /* Forms */
+    .field-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .field-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .btn-lg {
+        width: 100%;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: 2px solid #18181b;
+      outline-offset: -1px;
+      border-color: #18181b;
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: 4px;
+    }
+
+    .alert {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      color: var(--text);
+    }
+
+    .alert-ok {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #166534;
+    }
+
+    .alert-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #92400e;
+    }
+
+    .alert-err {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #991b1b;
+    }
+
+    .actions-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .actions-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    details {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .guide-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .guide-list li {
+      margin-bottom: 4px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #f4f4f5;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .log-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .log-list li {
+      padding: 5px 0;
+      border-bottom: 1px solid #f4f4f5;
+    }
+
+    .log-list li:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Màn hình nhập mã quản trị -->
+  <div id="login-view" class="login-wrap">
+    <form id="login-form" class="login-card">
+      <h1 class="login-title">Admin • Bảo trì hệ thống</h1>
+      <p class="login-sub">Nhập mã quản trị để mở bảng điều khiển.</p>
+      <div class="field">
+        <label for="login-passcode">Mã quản trị</label>
+        <input id="login-passcode" type="password" autocomplete="current-password" placeholder="Nhập mã..." required />
+      </div>
+      <div id="login-error" class="alert alert-err hidden"></div>
+      <div style="margin-top: 14px; display: flex; gap: 8px;">
+        <button type="submit" class="btn btn-primary" style="flex: 1;">Đăng nhập</button>
+        <a href="../" class="btn btn-outline">Về trang chính</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bảng điều khiển chính -->
+  <div id="dashboard-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <h1 class="brand-title">Quản trị Bảo trì</h1>
+          <span id="top-status-pill" class="pill"><span class="dot"></span><span>Đang tải...</span></span>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-refresh" type="button" class="btn btn-outline btn-sm">Làm mới</button>
+          <a href="../" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Mở trang chính ↗</a>
+          <button id="btn-logout" type="button" class="btn btn-outline btn-sm">Đăng xuất</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. Công tắc 1-click -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Trạng thái hệ thống (Đồng bộ 1 chạm)</h2>
+            <p class="card-desc">Bấm nút là ghi trực tiếp trạng thái mới và đồng bộ ngay cho người dùng.</p>
+          </div>
+          <span id="sync-badge" class="pill">Chưa kết nối GitHub</span>
+        </div>
+
+        <div id="switch-box" class="switch-box">
+          <div>
+            <div class="switch-status-label">Trạng thái hiện tại</div>
+            <div id="switch-status-text" class="switch-status-value">Đang kiểm tra...</div>
+            <div id="switch-meta" class="switch-meta">Cập nhật gần nhất: —</div>
+          </div>
+
+          <button id="btn-toggle-maint" type="button" class="btn btn-danger btn-lg" disabled>
+            Đang tải...
+          </button>
+        </div>
+
+        <div id="toggle-feedback" class="alert hidden"></div>
+      </section>
+
+      <!-- 2. Nội dung hiển thị trên trang bảo trì -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Nội dung trang bảo trì</h2>
+            <p class="card-desc">Hiển thị khi hệ thống đang bật bảo trì.</p>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field-row-2">
+            <div class="field">
+              <label for="inp-title">Tiêu đề</label>
+              <input id="inp-title" type="text" placeholder="Hệ thống đang bảo trì" />
+            </div>
+            <div class="field">
+              <label for="inp-eta">Thời gian dự kiến (tuỳ chọn)</label>
+              <input id="inp-eta" type="text" placeholder="VD: Dự kiến mở lại lúc 21:00" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inp-message">Thông báo chi tiết</label>
+            <textarea id="inp-message" placeholder="Trang ôn tập đang được cập nhật dữ liệu và bảo trì..."></textarea>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field">
+              <label for="inp-contact-url">Link liên hệ Admin</label>
+              <input id="inp-contact-url" type="url" placeholder="https://www.facebook.com/lkimlam16511" />
+            </div>
+            <div class="field">
+              <label for="inp-contact-label">Chữ trên nút liên hệ</label>
+              <input id="inp-contact-label" type="text" placeholder="IB Admin qua Facebook" />
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <div class="actions-left">
+            <button id="btn-save-content" type="button" class="btn btn-primary">Lưu nội dung & Đồng bộ</button>
+            <button id="btn-reset-default" type="button" class="btn btn-outline btn-sm">Khôi phục mặc định</button>
+          </div>
+          <span class="hint" style="margin: 0;">Mặc định: IB Admin Facebook (lkimlam16511)</span>
+        </div>
+      </section>
+
+      <!-- 3. Cấu hình đồng bộ GitHub (lưu riêng trong trình duyệt Admin) -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kết nối đồng bộ GitHub</h2>
+            <p class="card-desc">Lưu 1 lần trên trình duyệt này. Token không bao giờ bị đẩy lên GitHub.</p>
+          </div>
+          <button id="btn-toggle-cfg" type="button" class="btn btn-outline btn-sm">Ẩn / Hiện cấu hình</button>
+        </div>
+
+        <div id="cfg-panel">
+          <div class="field-grid">
+            <div class="field-row-2">
+              <div class="field">
+                <label for="cfg-repo">GitHub Repository (<code>username/repo</code>)</label>
+                <input id="cfg-repo" type="text" placeholder="vd: lkimlam/on-tap-su-10" />
+                <div id="cfg-repo-hint" class="hint">Tự nhận diện khi chạy trên GitHub Pages (*.github.io).</div>
+              </div>
+              <div class="field">
+                <label for="cfg-branch">Nhánh (Branch)</label>
+                <input id="cfg-branch" type="text" placeholder="main (tự nhận khi kiểm tra)" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cfg-token">GitHub Fine-grained Personal Access Token (PAT)</label>
+              <input id="cfg-token" type="password" autocomplete="off" placeholder="github_pat_... hoặc ghp_..." />
+              <div class="hint">Chỉ cần quyền <code>Contents: Read and write</code> cho đúng repo này.</div>
+            </div>
+
+            <details>
+              <summary>Tuỳ chọn nâng cao: Firebase Realtime DB URL (cho lớp đông chung 1 Wi-Fi)</summary>
+              <div class="field" style="margin-top: 10px;">
+                <label for="cfg-realtime-url">Firebase RTDB URL (để trống nếu chỉ dùng GitHub)</label>
+                <input id="cfg-realtime-url" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com/maintenance.json" />
+                <div class="hint">Nếu nhập, cả trang chính và admin sẽ đồng bộ dưới 200ms không giới hạn lượt truy cập cùng IP.</div>
+              </div>
+            </details>
+          </div>
+
+          <div class="actions-row">
+            <div class="actions-left">
+              <button id="btn-save-cfg" type="button" class="btn btn-primary">Kiểm tra & Lưu kết nối</button>
+              <button id="btn-clear-cfg" type="button" class="btn btn-outline btn-sm">Xoá token khỏi máy này</button>
+            </div>
+          </div>
+
+          <div id="cfg-feedback" class="alert hidden"></div>
+
+          <details>
+            <summary>Cách tạo GitHub Token trong 15 giây</summary>
+            <ol class="guide-list">
+              <li>Mở GitHub → <strong>Settings</strong> → <strong>Developer settings</strong> → <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>.</li>
+              <li>Ở mục <strong>Repository access</strong>, chọn <strong>Only select repositories</strong> → chọn đúng repo web ôn tập này.</li>
+              <li>Ở mục <strong>Repository permissions</strong>, tìm <strong>Contents</strong> → đổi thành <strong>Read and write</strong> → bấm <strong>Generate token</strong> và dán vào ô trên.</li>
+            </ol>
+          </details>
+        </div>
+      </section>
+
+      <!-- 4. Nhật ký đồng bộ -->
+      <section class="card">
+        <div class="card-header" style="margin-bottom: 8px;">
+          <h2 class="card-title">Nhật ký gần đây</h2>
+        </div>
+        <ul id="sync-log" class="log-list">
+          <li>Đang khởi tạo...</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="../maintenance-sync.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      // Đổi mã đăng nhập /admin tại đây nếu cần.
+      // Lưu ý: Quyền ghi thực sự lên GitHub vẫn được bảo vệ bởi GitHub Token lưu riêng trong trình duyệt của Admin.
+      const ADMIN_PASSCODE = "admin123";
+      const AUTH_SESSION_KEY = "s10_admin_auth_ok_v1";
+
+      const sync = window.MaintenanceSync;
+      let currentState = { ...sync.DEFAULT_STATE };
+      let currentConfig = sync.loadAdminConfig(true);
+      let isBusy = false;
+      const logs = [];
+
+      // DOM Elements
+      const loginView = document.getElementById("login-view");
+      const dashboardView = document.getElementById("dashboard-view");
+      const loginForm = document.getElementById("login-form");
+      const loginInput = document.getElementById("login-passcode");
+      const loginError = document.getElementById("login-error");
+
+      const topStatusPill = document.getElementById("top-status-pill");
+      const syncBadge = document.getElementById("sync-badge");
+      const switchBox = document.getElementById("switch-box");
+      const switchStatusText = document.getElementById("switch-status-text");
+      const switchMeta = document.getElementById("switch-meta");
+      const btnToggle = document.getElementById("btn-toggle-maint");
+      const toggleFeedback = document.getElementById("toggle-feedback");
+
+      const inpTitle = document.getElementById("inp-title");
+      const inpEta = document.getElementById("inp-eta");
+      const inpMessage = document.getElementById("inp-message");
+      const inpContactUrl = document.getElementById("inp-contact-url");
+      const inpContactLabel = document.getElementById("inp-contact-label");
+      const btnSaveContent = document.getElementById("btn-save-content");
+      const btnResetDefault = document.getElementById("btn-reset-default");
+
+      const cfgPanel = document.getElementById("cfg-panel");
+      const btnToggleCfg = document.getElementById("btn-toggle-cfg");
+      const cfgRepo = document.getElementById("cfg-repo");
+      const cfgRepoHint = document.getElementById("cfg-repo-hint");
+      const cfgBranch = document.getElementById("cfg-branch");
+      const cfgToken = document.getElementById("cfg-token");
+      const cfgRealtimeUrl = document.getElementById("cfg-realtime-url");
+      const btnSaveCfg = document.getElementById("btn-save-cfg");
+      const btnClearCfg = document.getElementById("btn-clear-cfg");
+      const cfgFeedback = document.getElementById("cfg-feedback");
+
+      const btnRefresh = document.getElementById("btn-refresh");
+      const btnLogout = document.getElementById("btn-logout");
+      const syncLogEl = document.getElementById("sync-log");
+
+      function formatTime(iso) {
+        if (!iso || iso.startsWith("1970-")) return "Chưa có";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return d.toLocaleString("vi-VN", { hour12: false });
+      }
+
+      function nowShort() {
+        return new Date().toLocaleTimeString("vi-VN", { hour12: false });
+      }
+
+      function addLog(text) {
+        logs.unshift("[" + nowShort() + "] " + text);
+        if (logs.length > 12) logs.pop();
+        syncLogEl.innerHTML = "";
+        logs.forEach((line) => {
+          const li = document.createElement("li");
+          li.textContent = line;
+          syncLogEl.appendChild(li);
+        });
+      }
+
+      function showAlert(el, type, msg) {
+        if (!msg) {
+          el.className = "alert hidden";
+          el.textContent = "";
+          return;
+        }
+        el.className = "alert " + (type === "ok" ? "alert-ok" : type === "warn" ? "alert-warn" : "alert-err");
+        el.textContent = msg;
+      }
+
+      function renderConfigBadge() {
+        const hasGh = Boolean(currentConfig.repo && currentConfig.token);
+        const hasRt = Boolean(currentConfig.realtimeUrl);
+        if (hasGh && hasRt) {
+          syncBadge.className = "pill pill-live";
+          syncBadge.innerHTML = '<span class="dot"></span><span>GitHub + Realtime</span>';
+        } else if (hasGh) {
+          syncBadge.className = "pill pill-live";
+          syncBadge.innerHTML = '<span class="dot"></span><span>GitHub: ' + escapeText(currentConfig.repo) + "</span>";
+        } else if (hasRt) {
+          syncBadge.className = "pill pill-live";
+          syncBadge.innerHTML = '<span class="dot"></span><span>Realtime DB</span>';
+        } else {
+          syncBadge.className = "pill pill-warn";
+          syncBadge.innerHTML = '<span class="dot"></span><span>Chỉ đồng bộ cục bộ (chưa nhập Token)</span>';
+        }
+      }
+
+      function escapeText(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function renderStateUI(sourceLabel) {
+        const on = Boolean(currentState.enabled);
+
+        if (on) {
+          topStatusPill.className = "pill pill-maint";
+          topStatusPill.innerHTML = '<span class="dot"></span><span>Đang bảo trì</span>';
+          switchBox.className = "switch-box is-maint";
+          switchStatusText.textContent = "ĐANG BẬT BẢO TRÌ";
+          switchStatusText.style.color = "#dc2626";
+          btnToggle.className = "btn btn-success btn-lg";
+          btnToggle.textContent = isBusy ? "Đang đồng bộ..." : "Tắt bảo trì — Mở lại trang";
+        } else {
+          topStatusPill.className = "pill pill-live";
+          topStatusPill.innerHTML = '<span class="dot"></span><span>Đang hoạt động</span>';
+          switchBox.className = "switch-box is-live";
+          switchStatusText.textContent = "TRANG ĐANG HOẠT ĐỘNG BÌNH THƯỜNG";
+          switchStatusText.style.color = "#15803d";
+          btnToggle.className = "btn btn-danger btn-lg";
+          btnToggle.textContent = isBusy ? "Đang đồng bộ..." : "Bật chế độ bảo trì ngay";
+        }
+
+        btnToggle.disabled = isBusy;
+        btnSaveContent.disabled = isBusy;
+
+        const srcNote = sourceLabel ? " • Nguồn: " + sourceLabel : "";
+        switchMeta.textContent = "Cập nhật gần nhất: " + formatTime(currentState.updatedAt) + srcNote;
+      }
+
+      function fillContentInputs(st) {
+        inpTitle.value = st.title || "";
+        inpEta.value = st.eta || "";
+        inpMessage.value = st.message || "";
+        inpContactUrl.value = st.contactUrl || sync.DEFAULT_STATE.contactUrl;
+        inpContactLabel.value = st.contactLabel || sync.DEFAULT_STATE.contactLabel;
+      }
+
+      function readContentInputs() {
+        return {
+          ...currentState,
+          title: inpTitle.value.trim() || sync.DEFAULT_STATE.title,
+          eta: inpEta.value.trim(),
+          message: inpMessage.value.trim() || sync.DEFAULT_STATE.message,
+          contactUrl: inpContactUrl.value.trim() || sync.DEFAULT_STATE.contactUrl,
+          contactLabel: inpContactLabel.value.trim() || sync.DEFAULT_STATE.contactLabel
+        };
+      }
+
+      function fillConfigInputs() {
+        cfgRepo.value = currentConfig.repo || "";
+        cfgBranch.value = currentConfig.branch || "";
+        cfgToken.value = currentConfig.token || "";
+        cfgRealtimeUrl.value = currentConfig.realtimeUrl || "";
+
+        if (currentConfig.detectedRepo) {
+          cfgRepoHint.textContent = "Đã tự nhận diện từ GitHub Pages: " + currentConfig.detectedRepo;
+        }
+        renderConfigBadge();
+
+        // Nếu đã có kết nối, thu gọn khung cấu hình để giao diện tập trung vào nút 1-click
+        if ((currentConfig.repo && currentConfig.token) || currentConfig.realtimeUrl) {
+          cfgPanel.classList.add("hidden");
+        } else {
+          cfgPanel.classList.remove("hidden");
+        }
+      }
+
+      async function loadCurrentState() {
+        try {
+          const res = await sync.fetchMaintenanceState({ isAdminPage: true });
+          currentState = res.state;
+          fillContentInputs(currentState);
+          renderStateUI(res.source);
+          addLog("Đã tải trạng thái: " + (currentState.enabled ? "BẬT bảo trì" : "TẮT bảo trì") + " (" + res.source + ")");
+        } catch (err) {
+          addLog("Lỗi tải trạng thái: " + (err.message || err));
+          renderStateUI("lỗi");
+        }
+      }
+
+      async function publishNow(nextPartial, actionName) {
+        if (isBusy) return;
+        isBusy = true;
+        renderStateUI();
+        showAlert(toggleFeedback, "", "");
+
+        try {
+          const res = await sync.publishMaintenanceState(nextPartial, currentConfig);
+          currentState = res.state;
+          fillContentInputs(currentState);
+
+          if (res.errors.length > 0) {
+            showAlert(
+              toggleFeedback,
+              "err",
+              "Đã cập nhật cục bộ nhưng đồng bộ từ xa gặp lỗi: " + res.errors.join(" | ")
+            );
+            addLog(actionName + " -> LỖI: " + res.errors.join(" | "));
+          } else if (res.remoteSynced) {
+            const detail = [
+              res.targets.includes("realtime") ? "Realtime DB" : "",
+              res.targets.includes("github") ? "GitHub (" + res.commitSha + ")" : ""
+            ]
+              .filter(Boolean)
+              .join(" + ");
+            showAlert(
+              toggleFeedback,
+              "ok",
+              "Đã đồng bộ ngay lập tức (" + res.elapsedMs + "ms) → " + detail + ". Người dùng truy cập sẽ thấy ngay."
+            );
+            addLog(actionName + " -> ĐỒNG BỘ OK (" + detail + ", " + res.elapsedMs + "ms)");
+          } else {
+            showAlert(
+              toggleFeedback,
+              "warn",
+              "Đã bật/tắt trên trình duyệt này (" +
+                res.elapsedMs +
+                "ms). Nhập GitHub Token ở mục Kết nối bên dưới để đồng bộ cho mọi người dùng."
+            );
+            addLog(actionName + " -> CHỈ CỤC BỘ (chưa cấu hình GitHub Token)");
+            cfgPanel.classList.remove("hidden");
+          }
+        } catch (err) {
+          showAlert(toggleFeedback, "err", "Lỗi đồng bộ: " + (err.message || err));
+          addLog(actionName + " -> LỖI: " + (err.message || err));
+        } finally {
+          isBusy = false;
+          renderStateUI(currentConfig.token ? "github" : "local");
+        }
+      }
+
+      // Events
+      btnToggle.addEventListener("click", () => {
+        const draft = readContentInputs();
+        draft.enabled = !currentState.enabled;
+        publishNow(draft, draft.enabled ? "BẬT bảo trì" : "TẮT bảo trì");
+      });
+
+      btnSaveContent.addEventListener("click", () => {
+        const draft = readContentInputs();
+        publishNow(draft, "Lưu nội dung");
+      });
+
+      btnResetDefault.addEventListener("click", () => {
+        fillContentInputs({ ...sync.DEFAULT_STATE, enabled: currentState.enabled });
+        showAlert(toggleFeedback, "warn", 'Đã điền lại nội dung mặc định. Bấm "Lưu nội dung & Đồng bộ" để áp dụng.');
+      });
+
+      btnToggleCfg.addEventListener("click", () => {
+        cfgPanel.classList.toggle("hidden");
+      });
+
+      btnSaveCfg.addEventListener("click", async () => {
+        const nextCfg = {
+          repo: cfgRepo.value.trim(),
+          branch: cfgBranch.value.trim(),
+          token: cfgToken.value.trim(),
+          realtimeUrl: cfgRealtimeUrl.value.trim()
+        };
+
+        showAlert(cfgFeedback, "", "");
+        btnSaveCfg.disabled = true;
+        btnSaveCfg.textContent = "Đang kiểm tra...";
+
+        try {
+          if (nextCfg.repo && nextCfg.token) {
+            const info = await sync.verifyGitHubConnection(nextCfg);
+            nextCfg.repo = info.fullRepo;
+            if (!nextCfg.branch) {
+              nextCfg.branch = info.defaultBranch;
+            }
+            currentConfig = { ...sync.saveAdminConfig(nextCfg), detectedRepo: currentConfig.detectedRepo };
+            cfgRepo.value = currentConfig.repo;
+            cfgBranch.value = currentConfig.branch;
+            renderConfigBadge();
+
+            if (!info.canPush) {
+              showAlert(
+                cfgFeedback,
+                "warn",
+                "Kết nối được repo " +
+                  info.fullRepo +
+                  " nhưng token có thể thiếu quyền ghi (Contents: Read and write)."
+              );
+            } else {
+              showAlert(
+                cfgFeedback,
+                "ok",
+                "Kết nối GitHub thành công: " + info.fullRepo + " (nhánh " + currentConfig.branch + "). Sẵn sàng đồng bộ 1 chạm."
+              );
+            }
+            addLog("Đã kết nối GitHub: " + info.fullRepo + " (" + currentConfig.branch + ")");
+            await loadCurrentState();
+          } else if (nextCfg.realtimeUrl) {
+            currentConfig = { ...sync.saveAdminConfig(nextCfg), detectedRepo: currentConfig.detectedRepo };
+            renderConfigBadge();
+            showAlert(cfgFeedback, "ok", "Đã lưu Realtime DB URL.");
+            addLog("Đã lưu cấu hình Realtime DB.");
+            await loadCurrentState();
+          } else {
+            throw new Error("Cần nhập GitHub Repo + Token (hoặc Realtime DB URL).");
+          }
+        } catch (err) {
+          showAlert(cfgFeedback, "err", err.message || String(err));
+          addLog("Kiểm tra kết nối thất bại: " + (err.message || err));
+        } finally {
+          btnSaveCfg.disabled = false;
+          btnSaveCfg.textContent = "Kiểm tra & Lưu kết nối";
+        }
+      });
+
+      btnClearCfg.addEventListener("click", () => {
+        sync.clearAdminConfig();
+        currentConfig = sync.loadAdminConfig(true);
+        fillConfigInputs();
+        showAlert(cfgFeedback, "warn", "Đã xoá GitHub Token khỏi trình duyệt này.");
+        addLog("Đã xoá cấu hình token cục bộ.");
+      });
+
+      btnRefresh.addEventListener("click", loadCurrentState);
+
+      btnLogout.addEventListener("click", () => {
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+        dashboardView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        loginInput.value = "";
+        loginInput.focus();
+      });
+
+      function enterDashboard() {
+        loginView.classList.add("hidden");
+        dashboardView.classList.remove("hidden");
+        fillConfigInputs();
+        loadCurrentState();
+      }
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (loginInput.value === ADMIN_PASSCODE) {
+          sessionStorage.setItem(AUTH_SESSION_KEY, "1");
+          showAlert(loginError, "", "");
+          enterDashboard();
+        } else {
+          showAlert(loginError, "err", "Sai mã quản trị.");
+          loginInput.select();
+        }
+      });
+
+      // Đồng bộ nếu mở nhiều tab admin cùng lúc
+      sync.subscribeLocalUpdates((nextState, src) => {
+        currentState = nextState;
+        fillContentInputs(currentState);
+        renderStateUI(src);
+      });
+
+      // Init
+      if (sessionStorage.getItem(AUTH_SESSION_KEY) === "1") {
+        enterDashboard();
+      } else {
+        loginInput.focus();
+      }
+    })();
+  </script>
+</body>
+</html>

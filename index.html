@@ -29,18 +29,180 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
     }
+
+    /* Trang bảo trì tối giản, gọn gàng */
+    #maintenance-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #f4f4f5;
+      color: #18181b;
+      overflow-y: auto;
+    }
+    #maintenance-overlay.is-active {
+      display: flex;
+    }
+    .maint-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .maint-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .maint-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #dc2626;
+    }
+    .maint-title {
+      margin: 14px 0 8px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #18181b;
+      line-height: 1.3;
+    }
+    .maint-message {
+      margin: 0;
+      font-size: 14px;
+      color: #3f3f46;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .maint-eta {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      background: #fafafa;
+      border: 1px solid #e4e4e7;
+      font-size: 13px;
+      color: #27272a;
+      font-weight: 600;
+    }
+    .maint-contact-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e4e4e7;
+    }
+    .maint-contact-note {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: #52525b;
+    }
+    .maint-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .maint-btn-fb {
+      flex: 1 1 200px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #1877f2;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.12s ease;
+    }
+    .maint-btn-fb:hover {
+      background: #166fe5;
+    }
+    .maint-btn-recheck {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      color: #18181b;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .maint-btn-recheck:hover {
+      background: #f4f4f5;
+    }
+    .maint-btn-recheck:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .maint-footer {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #71717a;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-fuchsia-900 text-slate-900 selection:bg-amber-300 selection:text-slate-900">
+  <!-- Màn hình bảo trì toàn trang -->
+  <div id="maintenance-overlay" role="dialog" aria-modal="true" aria-labelledby="maint-title">
+    <div class="maint-card">
+      <div class="maint-badge">
+        <span class="maint-badge-dot"></span>
+        <span>Bảo trì hệ thống</span>
+      </div>
+      <h1 id="maint-title" class="maint-title">Hệ thống đang bảo trì</h1>
+      <p id="maint-message" class="maint-message">Trang ôn tập đang được cập nhật dữ liệu và bảo trì. Vui lòng quay lại sau ít phút.</p>
+      <div id="maint-eta" class="maint-eta" style="display: none;"></div>
+
+      <div class="maint-contact-box">
+        <p class="maint-contact-note">Để xử lý nhanh, vui lòng nhắn tin (IB) trực tiếp Admin:</p>
+        <div class="maint-actions">
+          <a id="maint-contact-link" class="maint-btn-fb" href="https://www.facebook.com/lkimlam16511" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.5-3.91 3.79-3.91 1.1 0 2.25.2 2.25.2v2.47h-1.27c-1.25 0-1.64.78-1.64 1.58v1.87h2.79l-.45 2.91h-2.34V22C18.34 21.24 22 17.08 22 12.06z"/>
+            </svg>
+            <span id="maint-contact-label">IB Admin qua Facebook</span>
+          </a>
+          <button id="maint-recheck-btn" type="button" class="maint-btn-recheck">Kiểm tra lại</button>
+        </div>
+      </div>
+
+      <div class="maint-footer">
+        <span>Tự động kiểm tra trạng thái</span>
+        <span id="maint-updated-at"></span>
+      </div>
+    </div>
+  </div>
   <!-- Thanh điều hướng & thiết lập nhanh trên cùng -->
   <header class="sticky top-0 z-30 bg-indigo-950/85 backdrop-blur-md border-b border-white/15 text-white">
     <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
       <button id="btn-home" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
         <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400 to-pink-500 flex items-center justify-center font-black text-indigo-950 shadow-lg group-hover:scale-105 transition">
-          lkl
+          S10
         </span>
         <div>
-          <div class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">Lê Kim Lâm DEV I</div>
+          <div class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">QUIZIZZ SỬ 10 • CUỐI KÌ I</div>
           <div class="text-[11px] text-indigo-200 hidden sm:block">Năm học 2026 - 2027 • Đề cương gốc</div>
         </div>
       </button>
@@ -2230,6 +2392,129 @@
 
     // Khởi chạy ứng dụng
     render();
+  </script>
+  <script src="./maintenance-sync.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      // Hỗ trợ chuyển nhanh nếu người dùng mở /?admin hoặc /#/admin
+      const hash = (window.location.hash || "").toLowerCase();
+      const search = (window.location.search || "").toLowerCase();
+      if (hash === "#/admin" || hash === "#admin" || search === "?admin") {
+        window.location.replace("./admin/");
+        return;
+      }
+
+      const sync = window.MaintenanceSync;
+      if (!sync) return;
+
+      const overlayEl = document.getElementById("maintenance-overlay");
+      const titleEl = document.getElementById("maint-title");
+      const msgEl = document.getElementById("maint-message");
+      const etaEl = document.getElementById("maint-eta");
+      const linkEl = document.getElementById("maint-contact-link");
+      const labelEl = document.getElementById("maint-contact-label");
+      const updatedEl = document.getElementById("maint-updated-at");
+      const recheckBtn = document.getElementById("maint-recheck-btn");
+
+      let pollTimer = null;
+      let activeRealtime = false;
+
+      function formatUpdated(iso) {
+        if (!iso || iso.startsWith("1970-")) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        return "Cập nhật: " + d.toLocaleTimeString("vi-VN", { hour12: false });
+      }
+
+      function applyMaintenanceState(st) {
+        const data = sync.normalizeState(st);
+        activeRealtime = Boolean(data.realtimeUrl);
+
+        titleEl.textContent = data.title;
+        msgEl.textContent = data.message;
+
+        if (data.eta) {
+          etaEl.textContent = "Thời gian dự kiến: " + data.eta;
+          etaEl.style.display = "block";
+        } else {
+          etaEl.style.display = "none";
+        }
+
+        linkEl.href = data.contactUrl || "https://www.facebook.com/lkimlam16511";
+        labelEl.textContent = data.contactLabel || "IB Admin qua Facebook";
+        updatedEl.textContent = formatUpdated(data.updatedAt);
+
+        if (data.enabled) {
+          if (typeof clearAutoAdvanceTimer === "function") {
+            clearAutoAdvanceTimer();
+          }
+          overlayEl.classList.add("is-active");
+          document.body.style.overflow = "hidden";
+        } else {
+          overlayEl.classList.remove("is-active");
+          document.body.style.overflow = "";
+        }
+      }
+
+      function scheduleNextPoll() {
+        if (pollTimer) clearTimeout(pollTimer);
+        const intervalMs = activeRealtime ? 15000 : 60000;
+        pollTimer = setTimeout(() => {
+          if (document.visibilityState === "visible") {
+            checkRemoteState();
+          } else {
+            scheduleNextPoll();
+          }
+        }, intervalMs);
+      }
+
+      async function checkRemoteState() {
+        try {
+          const res = await sync.fetchMaintenanceState({ isAdminPage: false });
+          if (res && res.state) {
+            applyMaintenanceState(res.state);
+          }
+        } catch (_) {
+          // Bỏ qua nếu mất mạng tạm thời
+        } finally {
+          scheduleNextPoll();
+        }
+      }
+
+      // Áp dụng ngay cache cục bộ (tránh nháy nội dung khi đang bảo trì)
+      const cached = sync.loadLocalState();
+      if (cached && cached.enabled) {
+        applyMaintenanceState(cached);
+      }
+
+      // Đồng bộ tức thì 0ms khi admin bấm nút ở tab khác cùng trình duyệt
+      sync.subscribeLocalUpdates((nextState) => {
+        applyMaintenanceState(nextState);
+      });
+
+      recheckBtn.addEventListener("click", async () => {
+        recheckBtn.disabled = true;
+        recheckBtn.textContent = "Đang kiểm tra...";
+        await checkRemoteState();
+        recheckBtn.disabled = false;
+        recheckBtn.textContent = "Kiểm tra lại";
+      });
+
+      window.addEventListener("focus", () => {
+        checkRemoteState();
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          checkRemoteState();
+        }
+      });
+
+      // Kiểm tra trạng thái trực tiếp ngay khi tải trang
+      checkRemoteState();
+    })();
   </script>
 </body>
 </html>
