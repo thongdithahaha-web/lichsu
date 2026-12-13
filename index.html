@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quizizz Ôn Tập Sử 10 Cuối Kì I (2026 - 2027)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .option-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-fuchsia-900 text-slate-900 selection:bg-amber-300 selection:text-slate-900">
+  <!-- Thanh điều hướng & thiết lập nhanh trên cùng -->
+  <header class="sticky top-0 z-30 bg-indigo-950/85 backdrop-blur-md border-b border-white/15 text-white">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+      <button id="btn-home" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400 to-pink-500 flex items-center justify-center font-black text-indigo-950 shadow-lg group-hover:scale-105 transition">
+          S10
+        </span>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">QUIZIZZ SỬ 10 • CUỐI KÌ I</div>
+          <div class="text-[11px] text-indigo-200 hidden sm:block">Năm học 2026 - 2027 • Đề cương gốc</div>
+        </div>
+      </button>
+
+      <div id="live-hud" class="hidden items-center gap-2 sm:gap-3">
+        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span class="text-amber-300">★</span>
+          <span id="hud-score">0</span>
+          <span class="text-indigo-200 font-medium">điểm</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm font-bold">
+          <span id="hud-progress-text">1/67</span>
+        </div>
+        <button id="btn-finish-early" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/90 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
+          Nộp bài
+        </button>
+      </div>
+    </div>
+    <!-- Thanh tiến độ -->
+    <div class="w-full h-1.5 bg-white/10">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8"></main>
+
+  <script>
+    /**
+     * DỮ LIỆU ĐỀ CƯƠNG GỐC (GIỮ NGUYÊN 100% CÂU CHỮ, PHƯƠNG ÁN, TƯ LIỆU, BẢNG DỮ KIỆN, SỐ THỨ TỰ)
+     * Phần I: Câu 1 -> Câu 17, nhảy sang Câu 19 -> Câu 60 (59 câu trắc nghiệm)
+     * Phần II: Câu 1 -> Câu 8, mỗi câu 4 ý a, b, c, d (8 câu đúng/sai)
+     */
+    const QUIZ_DATA = [
+      // ==================== PHẦN I ====================
+      {
+        id: "p1-1",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 1",
+        question: "Lịch sử là",
+        options: [
+          { key: "A", text: "tất cả những gì diễn ra trong quá khứ của loài người." },
+          { key: "B", text: "khôi phục lịch sử một cách chính xác, khách quan." },
+          { key: "C", text: "là hiểu biết của con người về các lĩnh vực liên quan." },
+          { key: "D", text: "là tổng thể những giá trị vật chất và tinh thần." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-2",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 2",
+        question: "Hiện thực lịch sử là",
+        options: [
+          { key: "A", text: "những nhận thức, hiểu biết của con người về quá khứ." },
+          { key: "B", text: "khoa học nghiên cứu về quá khứ của con người." },
+          { key: "C", text: "tất cả những gì diễn ra trong quá khứ, tồn tại một cách khách quan." },
+          { key: "D", text: "những thành tựu trạng thái tiến bộ về vật chất và tinh thần." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-3",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 3",
+        question: "Lịch sử do con người nhận thức là",
+        options: [
+          { key: "A", text: "việc tái hiện lại lịch sử và học tập lịch sử suốt đời." },
+          { key: "B", text: "lịch sử được con người nhận thức và hiểu biết lịch sử." },
+          { key: "C", text: "loại hình du lịch phổ biến, giữ vai trò trọng trong chiến lược phát triển." },
+          { key: "D", text: "toàn bộ những hiểu biết, những suy nghĩ của con người về quá khứ." }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-4",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 4",
+        question: "Chức năng của sử học là",
+        options: [
+          { key: "A", text: "khôi phục lịch sử một cách chính xác khách quan và phục vụ cuộc sống con người." },
+          { key: "B", text: "liên quan đến lịch sử, thông qua quá trình học tập, khám phá, nghiên cứu và trải nghiệm." },
+          { key: "C", text: "giúp con người giải thích, hiểu rõ hơn những vấn đề thời sự trong nước và quốc tế." },
+          { key: "D", text: "những vấn đề thời sự và thực tiễn hôm nay không xuất hiện một cách ngẫu nhiên." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-5",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 5",
+        question: "Nhiệm vụ của sử học là",
+        options: [
+          { key: "A", text: "cung cấp tri thức khoa học về lịch sử giáo dục, nêu gương." },
+          { key: "B", text: "những nhận thức, hiểu biết của con người về quá khứ." },
+          { key: "C", text: "có vai trò quan trọng đối với mỗi cá nhân và cộng đồng." },
+          { key: "D", text: "một phần nhỏ trong kho tàng tri thức của quốc gia, nhân loại." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-6",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 6",
+        question: "Di sản văn hóa là",
+        options: [
+          { key: "A", text: "những sản phẩm vật chất và tinh thần có giá trị lịch sử, văn hóa, khoa học, được lưu truyền từ thế hệ này sang thế hệ khác." },
+          { key: "B", text: "quá trình quảng bá hình ảnh di sản, gắn công tác bảo tồn và phát huy di sản với phát triển kinh tế." },
+          { key: "C", text: "quá trình đặc biệt quan trọng trong việc duy trì kí ức và bản sắc, cộng đồng, giáo dục thế hệ trẻ." },
+          { key: "D", text: "nguồn sử liệu quan trọng đối với việc nghiên cứu lịch sử, là cơ sở trình bày quá khứ một cách chính xác." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-7",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 7",
+        question: "Bảo tồn di sản phải đảm bảo",
+        options: [
+          { key: "A", text: "giữ gìn sự tồn tại của di sản theo dạng thức vốn có." },
+          { key: "B", text: "kế thừa và sử dụng hiệu quả giá trị di sản trong đời sống." },
+          { key: "C", text: "khắc phục hoàn toàn tác động tiêu cực của thiên nhiên đến di sản." },
+          { key: "D", text: "tạo cơ sở để sử học miêu tả, trình bày, tái hiện lại quá khứ." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-8",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 8",
+        question: "Nhận định nào sau đây đúng khi nhắc đến hiện thực lịch sử và lịch sử do con người nhận thức?",
+        options: [
+          { key: "A", text: "Lịch sử do con người nhận thức có trước, hiện thực lịch sử có sau." },
+          { key: "B", text: "Nhận thức lịch sử là duy nhất và không thể thay đổi." },
+          { key: "C", text: "Hiện thực lịch sử rất đa dạng và có thể thay đổi theo thời gian." },
+          { key: "D", text: "Hiện thực lịch sử có trước, lịch sử do con người nhận thức có sau." }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-9",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 9",
+        question: "Vì sao có sự khác nhau ở lịch sử do con người nhận thức?",
+        options: [
+          { key: "A", text: "Hiện thực lịch sử rất đa dạng và có thể thay đổi theo thời gian." },
+          { key: "B", text: "Nhận thức lịch sử là duy nhất và không thể thay đổi." },
+          { key: "C", text: "Quan điểm tiếp cận của mỗi người là khác nhau." },
+          { key: "D", text: "Quy luật phát triển và suy vong của mỗi sự kiện lịch sử là khác nhau." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-10",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 10",
+        question: "Lịch sử được con người nhận thức không phụ thuộc vào yếu tố nào sau đây?",
+        options: [
+          { key: "A", text: "Nhu cầu và năng lực của người tìm hiểu." },
+          { key: "B", text: "Điều kiện và phương pháp để tìm hiểu." },
+          { key: "C", text: "Mức độ phong phú của thông tin sử liệu." },
+          { key: "D", text: "Những điều kiện không gian, địa lí." }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-11",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 11",
+        question: "Đâu là di sản văn hóa được UNESCO công nhận?",
+        options: [
+          { key: "A", text: "Hải Vân Quan." },
+          { key: "B", text: "Đình làng Bồ Bản." },
+          { key: "C", text: "Thành nhà Hồ." },
+          { key: "D", text: "Dinh Độc Lập." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-12",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 12",
+        question: "Đâu không phải là di sản văn hóa phi vật thể được UNESCO công nhận?",
+        options: [
+          { key: "A", text: "Dân ca quan họ Bắc Ninh." },
+          { key: "B", text: "Dân ca ví dặm Nghệ-Tĩnh." },
+          { key: "C", text: "Kéo co." },
+          { key: "D", text: "Hát lý Cơ Tu." }
+        ],
+        correctKey: "D",
+        explanation: "Nghi lễ và trò chơi kéo co, quan họ Bắc Ninh, ví dặm Nghệ Tĩnh đã được UNESCO ghi danh; Hát lý Cơ Tu là di sản văn hóa phi vật thể cấp quốc gia."
+      },
+      {
+        id: "p1-13",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 13",
+        question: "Mối quan hệ giữa sử học với công tác bảo tồn và phát huy giá trị di sản văn hóa, di sản thiên nhiên là gì?",
+        options: [
+          { key: "A", text: "Góp phần xác định đúng giá trị và cung cấp những thông tin đáng tin cậy về di sản." },
+          { key: "B", text: "Là một bộ phận của lịch sử, được lưu giữ trong quá khứ, được bảo tồn cho đến ngày nay." },
+          { key: "C", text: "Giúp con người giải thích, hiểu rõ hơn những vấn đề thời sự trong nước và quốc tế." },
+          { key: "D", text: "Là kết quả của quá trình hình thành, phát triển và biến đổi qua thời gian của di sản." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-14",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 14",
+        question: "Điều cốt lõi trong hoạt động bảo tồn di sản văn hóa là phải đảm bảo tính",
+        options: [
+          { key: "A", text: "hiện đại." },
+          { key: "B", text: "nguyên trạng." },
+          { key: "C", text: "hệ thống." },
+          { key: "D", text: "nhân tạo." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-15",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 15",
+        question: "Nội dung nào sau đây phản ánh không đúng khía cạnh về giá trị của những di sản văn hóa?",
+        options: [
+          { key: "A", text: "kiến trúc." },
+          { key: "B", text: "lịch sử." },
+          { key: "C", text: "văn hóa." },
+          { key: "D", text: "hiện đại." }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-16",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 16",
+        question: "Cơ sở khoa học cho công tác xác định giá trị, bảo tồn và phát huy giá trị đích thực của di sản văn hóa là kết quả nghiên cứu",
+        options: [
+          { key: "A", text: "Sử học." },
+          { key: "B", text: "Địa lí." },
+          { key: "C", text: "Văn học." },
+          { key: "D", text: "Toán học." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-17",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 17",
+        question: "Di sản nào sau đây được xem là di sản văn hóa vật thể?",
+        options: [
+          { key: "A", text: "Đờn ca tài tử." },
+          { key: "B", text: "Nghệ thuật ca trù." },
+          { key: "C", text: "Hát xướng, hát xoan." },
+          { key: "D", text: "Thành quách, lăng tẩm." }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-19",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 19",
+        question: "Di sản nào sau đây được xem là di sản văn hóa phi vật thể?",
+        options: [
+          { key: "A", text: "Cung điện." },
+          { key: "B", text: "Nhà cổ." },
+          { key: "C", text: "Lăng tẩm." },
+          { key: "D", text: "Đờn ca tài tử." }
+        ],
+        correctKey: "D",
+        explanation: "(Lưu ý: Đề gốc đánh số nhảy từ Câu 17 sang Câu 19)"
+      },
+      {
+        id: "p1-20",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 20",
+        question: "Loại hình kiến trúc tiêu biểu nhất của Ai Cập cổ đại là",
+        options: [
+          { key: "A", text: "nhà hát, sân vận động." },
+          { key: "B", text: "nhà thờ, bến cảng, sân vận động." },
+          { key: "C", text: "Cung điện, đền thờ và kim tự tháp." },
+          { key: "D", text: "Vườn hoa, nhà hát, đền chùa." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-21",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 21",
+        question: "Người Ai Cập cổ đại làm ra giấy từ loại cây nào?",
+        options: [
+          { key: "A", text: "Pa-pi-rút." },
+          { key: "B", text: "Tre, trúc." },
+          { key: "C", text: "Ô-liu." },
+          { key: "D", text: "Chà là." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-22",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 22",
+        question: "Cư dân Ai Cập cổ đại đã sớm tạo ra chữ viết riêng của mình, gọi là chữ",
+        options: [
+          { key: "A", text: "La-tinh" },
+          { key: "B", text: "Hán Nôm" },
+          { key: "C", text: "tượng hình" },
+          { key: "D", text: "Quốc ngữ" }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-23",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 23",
+        question: "Nội dung nào sau đây là nguồn gốc dẫn đến sự xuất hiện sớm của chữ viết ở Ai Cập thời kì cổ đại?",
+        options: [
+          { key: "A", text: "Nhu cầu ghi chép và lưu trữ những gì đã diễn ra." },
+          { key: "B", text: "Nhu cầu của sản xuất nông nghiệp đúng thời vụ." },
+          { key: "C", text: "Nhu cầu sáng tác các tác phẩm văn học nghệ thuật." },
+          { key: "D", text: "Nhu cầu đo đạc lại ruộng đất theo định kì hàng năm." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-24",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 24",
+        question: "Sự ra đời của chữ viết Ai Cập thời kì cổ đại có ý nghĩa nào sau đây?",
+        options: [
+          { key: "A", text: "Phản ánh trình độ tư duy cao của cư dân Ai Cập." },
+          { key: "B", text: "Tạo cơ sở cho sự ra đời của chữ La-tinh sau này." },
+          { key: "C", text: "Tạo cơ sở để cư dân Ai Cập hội nhập quốc tế." },
+          { key: "D", text: "Phản ánh sự phát triển cao độ của nhà nước chuyên chế." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-25",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 25",
+        question: "Thành tựu về lĩnh vực nào sau đây của cư dân Ai Cập cổ đại đã được ứng dụng hiệu quả trong việc xây dựng kim tự tháp?",
+        options: [
+          { key: "A", text: "Tôn giáo." },
+          { key: "B", text: "Toán học." },
+          { key: "C", text: "Tín ngưỡng." },
+          { key: "D", text: "Chữ viết." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-26",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 26",
+        question: "Văn minh Ấn Độ cổ - trung đại tồn tại trong khoảng thời gian nào?",
+        options: [
+          { key: "A", text: "Năm 3200 TCN đến năm 30 TCN" },
+          { key: "B", text: "Giữa thiên niên kỉ III TCN đến năm 1857." },
+          { key: "C", text: "Thế kỉ XXI TCN đến năm 1911." },
+          { key: "D", text: "Cuối thiên niên kỉ III TCN đến năm 476." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-27",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 27",
+        question: "Nền văn minh Ấn Độ cổ - trung đại hình thành và phát triển gắn liền với dòng sông nào?",
+        options: [
+          { key: "A", text: "Sông Ti-grơ và Ơ-phrát." },
+          { key: "B", text: "Sông Nin và sông Công-gô." },
+          { key: "C", text: "Hoàng Hà và Trường Giang." },
+          { key: "D", text: "Sông Ấn và sông Hằng." }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-28",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 28",
+        question: "Nền văn minh Ấn Độ cổ - trung đại được hình thành ở khu vực nào?",
+        options: [
+          { key: "A", text: "Đông Bắc châu Phi." },
+          { key: "B", text: "Nam Á." },
+          { key: "C", text: "Tây Á." },
+          { key: "D", text: "Đông Bắc châu Á." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-29",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 29",
+        question: "Ngành kinh tế nào giữ vai trò chủ đạo ở Ấn Độ thời cổ - trung đại?",
+        options: [
+          { key: "A", text: "Nông nghiệp." },
+          { key: "B", text: "Thủ công nghiệp." },
+          { key: "C", text: "Thương nghiệp." },
+          { key: "D", text: "Dịch vụ." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-30",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 30",
+        question: "Điểm nổi bật trong xã hội Ấn Độ thời kì cổ-trung đại là",
+        options: [
+          { key: "A", text: "mọi người trong xã hội đều bình đẳng." },
+          { key: "B", text: "tồn tại chế độ đẳng cấp Vác-na." },
+          { key: "C", text: "người ngoại tộc thay nhau cai trị Ấn Độ." },
+          { key: "D", text: "mâu thuẫn gay gắt giữa giai cấp chủ nô và nô lệ." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-31",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 31",
+        question: "Ấn Độ là quê hương của 2 tôn giáo nào dưới đây?",
+        options: [
+          { key: "A", text: "Phật giáo và Ki-tô giáo." },
+          { key: "B", text: "Hồi giáo và Phật giáo." },
+          { key: "C", text: "Hin-đu giáo và Phật giáo." },
+          { key: "D", text: "Ki-tô giáo và Hồi giáo." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-32",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 32",
+        question: "Hai bộ sử thi tiêu biểu của Văn học Ấn Độ thời cổ đại là",
+        options: [
+          { key: "A", text: "Ramayana, Mahabharata" },
+          { key: "B", text: "Riêm Kê và Ra-ma Khiên." },
+          { key: "C", text: "I-li-át và Ô-đi-xê." },
+          { key: "D", text: "Đăm Săn và Gin-ga-mét." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-33",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 33",
+        question: "Các thành tựu văn hóa Ấn Độ có ảnh hưởng mạnh mẽ đến khu vực nào trên thế giới?",
+        options: [
+          { key: "A", text: "Đông Bắc châu Phi." },
+          { key: "B", text: "Trung Mỹ và Nam Mỹ." },
+          { key: "C", text: "Đông Âu và Nam Âu." },
+          { key: "D", text: "Đông Nam Á." }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-34",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 34",
+        question: "Các thành tựu nghệ thuật kiến trúc - điêu khắc của Ấn Độ thời cổ - trung đại phản ánh điều gì?",
+        options: [
+          { key: "A", text: "Quyền lực và tính chuyên chế của các Pha-ra-ông." },
+          { key: "B", text: "Ảnh hưởng của Thiên Chúa giáo tới đời sống của con người." },
+          { key: "C", text: "Trình độ phát triển cao của con người và ảnh hưởng của tôn giáo." },
+          { key: "D", text: "Sự giao lưu, tiếp biến giữa văn hóa Ấn Độ với văn hóa Trung Quốc." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-35",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 35",
+        question: "Hin-đu giáo được hình thành trên cơ sở của",
+        options: [
+          { key: "A", text: "Bà La Môn giáo." },
+          { key: "B", text: "Thiên Chúa giáo." },
+          { key: "C", text: "Hồi giáo." },
+          { key: "D", text: "Phật giáo." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-36",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 36",
+        question: "Loại hình kiến trúc Phật giáo tiêu biểu của văn minh Ấn Độ cổ - trung đại là",
+        options: [
+          { key: "A", text: "pháo đài" },
+          { key: "B", text: "lăng mộ" },
+          { key: "C", text: "chùa hang" },
+          { key: "D", text: "thánh đường" }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-37",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 37",
+        question: "Lăng ta-giơ Ma-han, Pháo đài Đỏ là những thành tựu tiêu biểu của văn minh Ấn Độ trên lĩnh vực nào sau đây?",
+        options: [
+          { key: "A", text: "Văn học" },
+          { key: "B", text: "Y học" },
+          { key: "C", text: "Toán học" },
+          { key: "D", text: "Kiến trúc" }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-38",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 38",
+        question: "Phát minh ra chữ số tự nhiên và số 0 là thành tựu nổi bật của nền văn minh nào sau đây?",
+        options: [
+          { key: "A", text: "Ai Cập." },
+          { key: "B", text: "Ấn Độ." },
+          { key: "C", text: "Trung Quốc." },
+          { key: "D", text: "Lưỡng Hà." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-39",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 39",
+        question: "Văn minh Trung Quốc cổ - trung đại tồn tại trong khoảng thời gian nào?",
+        options: [
+          { key: "A", text: "Năm 3200 TCN đến năm 30 TCN" },
+          { key: "B", text: "Giữa thiên niên kỉ III TCN đến năm 1857." },
+          { key: "C", text: "Thế kỉ XXI TCN đến năm 1911." },
+          { key: "D", text: "Cuối thiên niên kỉ III TCN đến năm 476." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-40",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 40",
+        question: "Nền văn minh Trung Quốc cổ - trung đại hình thành và phát triển gắn liền với dòng sông nào?",
+        options: [
+          { key: "A", text: "Sông Ti-grơ và Ơ-phrát." },
+          { key: "B", text: "Sông Nin và sông Công-gô." },
+          { key: "C", text: "Hoàng Hà và Trường Giang." },
+          { key: "D", text: "Sông Ấn và sông Hằng." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-41",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 41",
+        question: "\"Tứ đại phát minh\" (kĩ thuật làm giấy, kĩ thuật in, thuốc súng và la bàn) là phát minh của cư dân",
+        options: [
+          { key: "A", text: "Ai Cập." },
+          { key: "B", text: "Trung Hoa." },
+          { key: "C", text: "Ấn Độ." },
+          { key: "D", text: "Hy Lạp." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-42",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 42",
+        question: "Trường phái tư tưởng nào sau đây không phải là thành tựu của cư dân Trung Quốc thời cổ đại?",
+        options: [
+          { key: "A", text: "Nho gia." },
+          { key: "B", text: "Pháp gia." },
+          { key: "C", text: "Mặc gia." },
+          { key: "D", text: "Phật giáo." }
+        ],
+        correctKey: "D",
+        explanation: "Phật giáo có nguồn gốc từ Ấn Độ và được du nhập vào Trung Quốc sau này."
+      },
+      {
+        id: "p1-43",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 43",
+        question: "Ở Trung Quốc thời cổ đại, loại chữ viết khắc trên mai rùa, xương thú được gọi là gì?",
+        options: [
+          { key: "A", text: "Kim văn." },
+          { key: "B", text: "Thạch cổ văn." },
+          { key: "C", text: "Giáp cốt văn." },
+          { key: "D", text: "Trúc thư." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-44",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 44",
+        question: "Trung Hoa có bốn phát minh kĩ thuật quan trọng là",
+        options: [
+          { key: "A", text: "Kĩ thuật in, làm giấy, la bàn, thuốc súng." },
+          { key: "B", text: "Luyện kim, bom nguyên tử, la bàn, thuốc súng." },
+          { key: "C", text: "Kĩ thuật in, la bàn, bom nguyên tử, giấy." },
+          { key: "D", text: "Thuốc súng, súng tiểu liên, bom nguyên tử, la bàn." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-45",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 45",
+        question: "Các nhà thơ tiêu biểu dưới thời Đường là",
+        options: [
+          { key: "A", text: "Lý Bạch, Đỗ Phủ, Bạch Cư Dị,..." },
+          { key: "B", text: "Đổng Trọng Thư, Đỗ Phủ, Lý Bạch,..." },
+          { key: "C", text: "Tô Đông Pha, Lý Bạch, Bạch Cư Dị,..." },
+          { key: "D", text: "Tào Tuyết Cần, Thi Nại Am, Đỗ Phủ,..." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-46",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 46",
+        question: "Tác phẩm nào dưới đây không thuộc tứ đại danh tác của văn học Trung Hoa thời trung đại?",
+        options: [
+          { key: "A", text: "Hồng lâu mộng." },
+          { key: "B", text: "Tam quốc diễn nghĩa." },
+          { key: "C", text: "Đậu Nga oan." },
+          { key: "D", text: "Tây du kí." }
+        ],
+        correctKey: "C",
+        explanation: "Tứ đại danh tác gồm: Tam quốc diễn nghĩa, Thủy hử, Tây du kí, Hồng lâu mộng. Đậu Nga oan là vở tạp kịch của Quan Hán Khanh."
+      },
+      {
+        id: "p1-47",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 47",
+        question: "Hệ chữ cái La-tinh là thành tựu của",
+        options: [
+          { key: "A", text: "cư dân Hy Lạp cổ đại." },
+          { key: "B", text: "cư dân La Mã cổ đại." },
+          { key: "C", text: "cư dân Ấn Độ cổ đại." },
+          { key: "D", text: "cư dân Trung Quốc cổ đại." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-48",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 48",
+        question: "Logo của tổ chức UNESCO được lấy cảm hứng từ công trình kiến trúc nổi tiếng nào?",
+        options: [
+          { key: "A", text: "Đền Pác-tê-nông." },
+          { key: "B", text: "Kim tự tháp Ai Cập." },
+          { key: "C", text: "Vườn treo Ba-bi-lon." },
+          { key: "D", text: "Tượng nữ thần tự do." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-49",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 49",
+        question: "\"Hãy cho tôi một điểm tựa tôi sẽ nhấc bổng Trái Đất lên\", là câu nói của ai?",
+        options: [
+          { key: "A", text: "Ác-si-mét." },
+          { key: "B", text: "Ta-lét." },
+          { key: "C", text: "Tu-xi-đít." },
+          { key: "D", text: "A-ri-xtốt." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-50",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 50",
+        question: "Chữ Quốc ngữ ở Việt Nam hiện nay đã sử dụng các kí tự thuộc hệ thống chữ viết nào?",
+        options: [
+          { key: "A", text: "Chữ Hán." },
+          { key: "B", text: "Chữ Phạn." },
+          { key: "C", text: "Chữ hình nêm." },
+          { key: "D", text: "Chữ La-tinh." }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-51",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 51",
+        question: "Người Hy Lạp và người La Mã sáng tạo ra loại lịch nào?",
+        options: [
+          { key: "A", text: "Âm lịch" },
+          { key: "B", text: "Dương lịch" },
+          { key: "C", text: "Phật lịch." },
+          { key: "D", text: "Lịch vạn sự." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-52",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 52",
+        question: "Hai bộ sử thi nổi tiếng của cư dân Hy Lạp cổ đại là",
+        options: [
+          { key: "A", text: "I-li-át và Ô-đi-xê." },
+          { key: "B", text: "Đăm săn và Gin-ga-mét." },
+          { key: "C", text: "Ra-ma-ya-na và Ma-ha-bha-ra-ta." },
+          { key: "D", text: "Ram-ma Khiên và Riêm-kê." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-53",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 53",
+        question: "Nhà khoa học nổi tiếng trên lĩnh vực y học của Hy Lạp cổ đại là",
+        options: [
+          { key: "A", text: "Py-ta-go." },
+          { key: "B", text: "Hi-pô-crat." },
+          { key: "C", text: "Hê-rô-đốt." },
+          { key: "D", text: "Xô-phốc-lơ." }
+        ],
+        correctKey: "B",
+        explanation: ""
+      },
+      {
+        id: "p1-54",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 54",
+        question: "Một trong những nhà sử học nổi tiếng của Hy Lạp cổ đại là",
+        options: [
+          { key: "A", text: "Py-ta-go." },
+          { key: "B", text: "Hi-pô-crat." },
+          { key: "C", text: "Hê-rô-đốt." },
+          { key: "D", text: "Xô-phốc-lơ." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-55",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 55",
+        question: "Lĩnh vực nổi bật của khoa học thời Phục hưng là gì?",
+        options: [
+          { key: "A", text: "Thiên văn học." },
+          { key: "B", text: "Vật lí học." },
+          { key: "C", text: "Khảo cổ học." },
+          { key: "D", text: "Sinh vật học." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-56",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 56",
+        question: "Phong trào văn hóa phục hưng là cuộc đấu tranh công khai của giai cấp tư sản chống lại chế độ phong kiến trên lĩnh vực nào?",
+        options: [
+          { key: "A", text: "Văn hóa, tư tưởng." },
+          { key: "B", text: "Giáo dục." },
+          { key: "C", text: "Quân sự." },
+          { key: "D", text: "Kinh tế." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+      {
+        id: "p1-57",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 57",
+        question: "Phong trào văn hóa Phục hưng lên án trực tiếp đối tượng nào?",
+        options: [
+          { key: "A", text: "Giai cấp tư sản." },
+          { key: "B", text: "Nông dân và thợ thủ công." },
+          { key: "C", text: "Giáo hội Thiên chúa giáo." },
+          { key: "D", text: "Quý tộc tư sản hóa." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-58",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 58",
+        question: "Các nhà văn hóa Phục hưng đã tiếp thu và muốn khôi phục lại những giá trị của nền văn minh nào?",
+        options: [
+          { key: "A", text: "Văn minh Ai Cập cổ đại." },
+          { key: "B", text: "Văn minh Trung Quốc cổ - trung đại." },
+          { key: "C", text: "Văn minh Lưỡng Hà cổ đại." },
+          { key: "D", text: "Văn minh Hy Lạp - La Mã cổ đại." }
+        ],
+        correctKey: "D",
+        explanation: ""
+      },
+      {
+        id: "p1-59",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 59",
+        question: "Văn minh thời Phục hưng đề cao điều gì?",
+        options: [
+          { key: "A", text: "Giáo lí của Thiên Chúa giáo." },
+          { key: "B", text: "Uy quyền và tính chuyên chế của các vị vua." },
+          { key: "C", text: "Giá trị con người và quyền tự do cá nhân." },
+          { key: "D", text: "Vai trò quan trọng của Giáo hội Thiên Chúa." }
+        ],
+        correctKey: "C",
+        explanation: ""
+      },
+      {
+        id: "p1-60",
+        part: "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn",
+        partShort: "Trắc nghiệm (Phần I)",
+        type: "mcq",
+        numberLabel: "Câu 60",
+        question: "Cuộc đấu tranh công khai đầu tiên của giai cấp tư sản chống lại chế độ phong kiến trên lĩnh vực văn hóa, tư tưởng là",
+        options: [
+          { key: "A", text: "phong trào văn hóa Phục hưng." },
+          { key: "B", text: "cuộc chiến tranh nông dân Đức." },
+          { key: "C", text: "phong trào cải cách tôn giáo." },
+          { key: "D", text: "phong trào thập tự chinh." }
+        ],
+        correctKey: "A",
+        explanation: ""
+      },
+
+      // ==================== PHẦN II ====================
+      {
+        id: "p2-1",
+        part: "PHẦN II. Câu trắc nghiệm đúng sai",
+        partShort: "Đúng / Sai (Phần II)",
+        type: "tf",
+        numberLabel: "Câu 1",
+        lead: "Đọc đoạn tư liệu sau đây:",
+        sourceText: "\"Vào thế kỉ VIII, người Ả Rập nhờ dịch tác phẩm Sít-han-ta mà học tập được chữ số Ấn Độ. Từ Ả Rập, hệ thống chữ số này được truyền sang châu Âu, do đó những chữ số này thường bị gọi nhầm là chữ số Ả Rập. Tư liệu sớm nhất về những chữ số này là các bia đá của A-sô-ca khắc từ thế kỉ III TCN. Tuy nhiên, con số 0 được thấy sớm nhất trong một tài liệu Ả rập năm 873, sau đó 3 năm mới thấy trong tài liệu Ấn Độ. Mặc dầu vậy, người ta vẫn cho rằng, số 0 cũng do người Ấn Độ sáng tạo.\"(Theo Vũ Dương Ninh (Chủ biên), Lịch sử văn minh thế giới, NXB Giáo dục, Hà Nội, 1991, tr.81)",
+        prompt: "Yêu cầu: Xác định tính đúng/sai của các nhận định sau đây:",
+        items: [
+          {
+            label: "a)",
+            statement: "Việc sáng tạo ra hệ thống chữ số tự nhiên là một thành tựu nổi bật của văn minh Ấn Độ trên lĩnh vực Toán học.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "b)",
+            statement: "Hệ thống chữ số tự nhiên được cư dân Ấn Độ sáng tạo ra vào khoảng thế kỉ VIII.",
+            answer: "S",
+            explanation: "Sớm nhất đã có từ thế kỉ III TCN trên bia đá A-sô-ca; thế kỉ VIII là lúc người Ả Rập học tập."
+          },
+          {
+            label: "c)",
+            statement: "Dựa trên các tư liệu lịch sử, hiện nay, hầu hết ý kiến đều cho rằng chữ số 0 là do người Ả Rập sáng tạo nên.",
+            answer: "S",
+            explanation: "Người ta vẫn cho rằng số 0 do người Ấn Độ sáng tạo."
+          },
+          {
+            label: "d)",
+            statement: "Chữ số tự nhiên được sáng tạo từ phương Đông, sau đó được lan truyền rộng rãi sang phương Tây.",
+            answer: "Đ",
+            explanation: ""
+          }
+        ]
+      },
+      {
+        id: "p2-2",
+        part: "PHẦN II. Câu trắc nghiệm đúng sai",
+        partShort: "Đúng / Sai (Phần II)",
+        type: "tf",
+        numberLabel: "Câu 2",
+        lead: "Đọc đoạn tư liệu sau đây:",
+        sourceText: "\"Kheops là đại kim tự tháp, lớn nhất Ai Cập. Qua thời gian, nó từng bị tàn phá và hư hỏng, bề mặt và kích thước thay đổi một phần. Kim tự tháp này được làm từ hơn 2,3 triệu khối đá, mỗi khối nặng từ 2 tới 30 tấn, một số nặng hơn 50 tấn.... Kim tự tháp là lăng mộ của pharaoh, ẩn chứa những thông tin về tôn giáo, tín ngưỡng, phản chiếu đời sống văn hóa vật chất và tinh thần của người Ai Cập cổ đại. Cho đến nay, nó vẫn chưa thực sự được khám phá và giải mã hoàn toàn.Kim tự tháp Ai Cập phản ánh trí tuệ, năng lực của con người cổ đại trong hành trình chinh phục thiên nhiên và xây dựng những thành tựu văn minh. Các khám phá về kim tự tháp đã gợi mở những tri thức khoa học phong phú và khơi gợi niềm cảm hứng sáng tạo bất tận cho con người (điện ảnh, thời trang, hội họa, kiến trúc,...).\"(Sách giáo viên Lịch sử 10, bộ chân trời sáng tạo, tr.53)",
+        prompt: "Yêu cầu: Xác định tính đúng/sai của các nhận định sau đây:",
+        items: [
+          {
+            label: "a)",
+            statement: "Kheops là kim tự tháp lớn nhất của Ai Cập, còn tồn tại nguyên vẹn đến ngày nay.",
+            answer: "S",
+            explanation: "Qua thời gian, nó từng bị tàn phá và hư hỏng, bề mặt và kích thước thay đổi một phần."
+          },
+          {
+            label: "b)",
+            statement: "Những tri thức về toán học là một trong những cơ sở giúp cư dân Ai Cập có thể xây dựng kim tự tháp Kheops.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "c)",
+            statement: "Điểm khác biệt của kim tự tháp Kheops so với các kim tự tháp khác ở Ai Cập thể hiện ở chỗ, đây chính là lăng mộ của nhà vua.",
+            answer: "S",
+            explanation: "Các kim tự tháp ở Ai Cập đều là lăng mộ của các pharaoh; điểm khác biệt của Kheops là quy mô lớn nhất."
+          },
+          {
+            label: "d)",
+            statement: "Hiện nay, kim tự tháp vừa là đối tượng nghiên cứu, vừa là nguồn cảm hứng sáng tạo cho nhiều ngành khoa học, nghệ thuật.",
+            answer: "Đ",
+            explanation: ""
+          }
+        ]
+      },
+      {
+        id: "p2-3",
+        part: "PHẦN II. Câu trắc nghiệm đúng sai",
+        partShort: "Đúng / Sai (Phần II)",
+        type: "tf",
+        numberLabel: "Câu 3",
+        lead: "Đọc đoạn tư liệu sau đây:",
+        sourceText: "\"Sử thi Ra-ma-ya-na có ảnh hưởng lớn ở các quốc gia Đông Nam Á. Hầu như mỗi nước đều có một phiên bản Ra-ma-ya-na được bản địa hóa: truyện Ra-ma-kiên của Thái Lan; truyện Ra-ma-ya-na của In-đô-nê-xi-a; kịch Ra-ma của Mi-an-ma; trường ca Riêm Kê của Cam-pu-chia; trường ca Phạ - lắc Phạ - lam và Xin-xay của Lào; truyện Ra-ma-ya-na, Dạ Thoa Vương của Việt Nam.\"(Sách giáo khoa Lịch sử 10, bộ chân trời sáng tạo, tr. 34)",
+        prompt: "Yêu cầu: Xác định tính đúng/sai của các nhận định sau đây:",
+        items: [
+          {
+            label: "a)",
+            statement: "Đoạn tư liệu phản ánh sự phát triển văn học Đông Nam Á theo nhiều dòng văn học khác nhau.",
+            answer: "S",
+            explanation: "Phản ánh sức ảnh hưởng sâu rộng của sử thi Ra-ma-ya-na (Ấn Độ) và sự tiếp thu, bản địa hóa của các nước Đông Nam Á."
+          },
+          {
+            label: "b)",
+            statement: "Sử thi Ra-ma-ya-na là một tác phẩm văn học tiêu biểu của văn minh Ai Cập thời kì cổ đại.",
+            answer: "S",
+            explanation: "Là tác phẩm tiêu biểu của văn minh Ấn Độ cổ đại."
+          },
+          {
+            label: "c)",
+            statement: "Sử thi Ra-ma-ya-na có ảnh hưởng tới văn học dân gian của một số quốc gia Đông Nam Á.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "d)",
+            statement: "Trường ca Phạ - lắc Phạ - lam chính là bản chuyển thể nguyên vẹn sử thi Ra-ma-ya-na từ chữ Phạn sang chữ Lào cổ.",
+            answer: "S",
+            explanation: "Là phiên bản đã được bản địa hóa, sáng tạo lại cho phù hợp với văn hóa Lào chứ không phải chuyển thể nguyên vẹn."
+          }
+        ]
+      },
+      {
+        id: "p2-4",
+        part: "PHẦN II. Câu trắc nghiệm đúng sai",
+        partShort: "Đúng / Sai (Phần II)",
+        type: "tf",
+        numberLabel: "Câu 4",
+        lead: "Đọc đoạn tư liệu sau đây:",
+        sourceText: "\"Thời cổ đại, phương Đông hình thành bốn trung tâm văn minh lớn là Ai Cập, Lưỡng Hà, Ấn Độ, Trung Hoa. Do điều kiện tự nhiên thuận lợi, cư dân phương Đông cổ đại đã sớm hình thành nên văn minh ở lưu vực các con sông lớn. Một số nền văn minh phát triển rực rỡ đến thời trung đại. Văn minh phương Tây ở khu vực Địa Trung Hải ra đời muộn hơn, đầu tiên ở Hi Lạp và sau đó ở La Mã. Nền văn minh Hi Lạp-La Mã cổ đại đạt được nhiều thành tựu to lớn, tiếp tục phát triển ở thời Phục hưng, tạo nền tảng cho văn minh châu Âu sau này.\"(Sách giáo khoa Lịch sử 10, bộ chân trời sáng tạo, tr. 17)",
+        prompt: "Yêu cầu: Xác định tính đúng/sai của các nhận định sau đây:",
+        items: [
+          {
+            label: "a)",
+            statement: "Thời cổ đại, ở phương Đông hình thành được tất cả bốn nền văn minh, bao gồm Ai Cập, Lưỡng Hà, Ấn Độ, Trung Hoa.",
+            answer: "S",
+            explanation: "Tư liệu chỉ nêu bốn trung tâm văn minh lớn tiêu biểu ở phương Đông, không khẳng định chỉ có tất cả bốn nền văn minh."
+          },
+          {
+            label: "b)",
+            statement: "Trung Hoa là nền văn minh duy nhất ở phương Đông phát triển liên tục từ thời cổ đại đến thời trung đại.",
+            answer: "S",
+            explanation: "Tư liệu cho biết một số nền văn minh phương Đông phát triển rực rỡ đến thời trung đại, không chỉ riêng Trung Hoa."
+          },
+          {
+            label: "c)",
+            statement: "Đặc điểm chung của các nền văn minh ở phương Đông là đều được hình thành trên lưu vực các con sông lớn.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "d)",
+            statement: "Văn minh phương Tây ra đời muộn hơn văn minh phương Đông và kế thừa toàn bộ những thành tựu của văn minh phương Đông.",
+            answer: "S",
+            explanation: "Văn minh phương Tây chỉ tiếp thu, kế thừa có chọn lọc một số thành tựu chứ không phải 'toàn bộ'."
+          }
+        ]
+      },
+      {
+        id: "p2-5",
+        part: "PHẦN II. Câu trắc nghiệm đúng sai",
+        partShort: "Đúng / Sai (Phần II)",
+        type: "tf",
+        numberLabel: "Câu 5",
+        lead: "Đọc đoạn tư liệu sau đây:",
+        sourceText: "\"Người Ai Cập cổ đại viết chữ trên giấy pa-pi-rút, người Lưỡng Hà cổ đại viết trên các phiến đất sét ướt rồi đem nung hoặc phơi khô. Người Trung Quốc lại khắc chữ trên các mai rùa, xương thú hoặc thẻ tre. Đến đời Thương, chữ viết của người Trung Quốc mới ra đời. Loại chữ đầu tiên này khắc trên mai rùa và xương thú, được phát hiện lần đầu tiên vào năm 1899 và được gọi là văn tự giáp cốt....Cho đến nay, người ta đã phát hiện được hơn 100 000 mảnh mai rùa và xương thú có khắc chữ giáp cốt. Tổng số chữ giáp cốt đã phát hiện khoảng 4500 chữ, trong đó đã đọc được 1700 chữ. Chữ giáp cốt đã ghép được những đoạn văn tương đối dài, có đoạn lên tới 100 chữ.\"(Nguyễn Thị Côi, Trịnh Đình Tùng, Nguyễn Mạnh Hưởng, Hướng dẫn sử dụng kênh hình trong sách giáo khoa Lịch sử lớp 10 Trung học phổ thông, NXB Giáo dục, 2009, tr. 17)",
+        prompt: "Yêu cầu: Xác định tính đúng/sai của các nhận định sau đây:",
+        items: [
+          {
+            label: "a)",
+            statement: "Chữ giáp cốt là một thành tựu về văn học của người Trung Quốc thời cổ đại.",
+            answer: "S",
+            explanation: "Là thành tựu về chữ viết, không phải văn học."
+          },
+          {
+            label: "b)",
+            statement: "Người Ai Cập, người Lưỡng Hà và người Trung Quốc đều sáng tạo ra được chữ viết riêng của mình.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "c)",
+            statement: "Chữ viết của người Ai Cập, Lưỡng Hà và Trung Quốc thời cổ đại lúc đầu được viết trên các chất liệu giấy khác nhau.",
+            answer: "S",
+            explanation: "Chất liệu viết khác nhau (giấy pa-pi-rút, phiến đất sét, mai rùa/xương thú/thẻ tre), không phải đều là 'chất liệu giấy'."
+          },
+          {
+            label: "d)",
+            statement: "Hiện nay, các nhà khảo cổ học đã phát hiện được rất nhiều chữ giáp cốt và các tác phẩm văn học đồ sộ viết bằng chữ giáp cốt.",
+            answer: "S",
+            explanation: "Chữ giáp cốt chỉ ghép được những đoạn văn tương đối dài (có đoạn lên tới 100 chữ), chưa có tác phẩm văn học đồ sộ."
+          }
+        ]
+      },
+      {
+        id: "p2-6",
+        part: "PHẦN II. Câu trắc nghiệm đúng sai",
+        partShort: "Đúng / Sai (Phần II)",
+        type: "tf",
+        numberLabel: "Câu 6",
+        lead: "Cho bảng dữ kiện về một số thành tựu tiêu biểu về chữ viết và tư tưởng-tôn giáo của văn minh Ấn Độ và Trung Hoa thời kì cổ - trung đại:",
+        table: {
+          headers: ["", "Văn minh Ấn Độ", "Văn minh Trung Hoa"],
+          rows: [
+            [
+              "Chữ viết",
+              "- Chữ Bra-mi, chữ San-krít (Phạn)\n- Ảnh hưởng đến chữ viết của nhiều quốc gia như Thái Lan, Lào, Cam-pu-chia",
+              "- Chữ Giáp cốt, Tiểu triện, Đại triện, Lệ thư, Khải thư...\n- Ảnh hưởng đến chữ viết của nhiều nước lân cận như Nhật Bản, Việt Nam..."
+            ],
+            [
+              "Tư tưởng, tôn giáo",
+              "Là nơi ra đời nhiều tôn giáo lớn như Hin-đu giáo, Phật giáo, đồng thời cũng là nơi du nhập và phát triển của Hồi giáo",
+              "Nho giáo, Đạo giáo, Mặc gia, Pháp gia, Phật giáo..."
+            ]
+          ]
+        },
+        prompt: "Yêu cầu: Xác định tính đúng/sai của các nhận định sau đây:",
+        items: [
+          {
+            label: "a)",
+            statement: "Ấn Độ và Trung Hoa vừa là quê hương của một số tôn giáo lớn, vừa là nơi du nhập và phát triển tôn giáo từ bên ngoài.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "b)",
+            statement: "Khác với văn minh Trung Hoa, văn minh Ấn Độ là một nền văn minh mang đậm tính tôn giáo huyền bí và khép kín.",
+            answer: "S",
+            explanation: "Văn minh Ấn Độ không khép kín mà giao lưu, ảnh hưởng rộng rãi ra bên ngoài (như Đông Nam Á, Trung Quốc)."
+          },
+          {
+            label: "c)",
+            statement: "Chữ viết của cư dân Ấn Độ và Trung Hoa đều có ảnh hưởng đến chữ viết của cư dân một số nước ở khu vực châu Á.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "d)",
+            statement: "Từ loại hình chữ viết cổ nhất, cư dân Ấn Độ và Trung Hoa đều có sự chỉnh lí và phát triển chữ viết của mình ngày càng hoàn thiện.",
+            answer: "Đ",
+            explanation: ""
+          }
+        ]
+      },
+      {
+        id: "p2-7",
+        part: "PHẦN II. Câu trắc nghiệm đúng sai",
+        partShort: "Đúng / Sai (Phần II)",
+        type: "tf",
+        numberLabel: "Câu 7",
+        lead: "Khai thác bảng dữ kiện về một số thành tựu của các nền văn minh Hy Lạp – La Mã thời cổ đại để xác định tính đúng hoặc sai ở mỗi ý a, b, c, d trong câu sau:",
+        table: {
+          headers: ["Lĩnh vực", "Thành tựu tiêu biểu"],
+          rows: [
+            [
+              "Chữ viết",
+              "Cư dân Hy Lạp đã sáng tạo ra hệ chữ cái a, b, c và La Mã đã kế thừa, phát triển thành chữ La-tinh."
+            ],
+            [
+              "Lịch pháp và thiên văn học",
+              "- Làm lịch dựa theo sự chuyển động của Trái Đất quanh Mặt Trời;\n- Tính được một năm có 365 ngày 6 giờ, chia thành 12 tháng."
+            ],
+            [
+              "Khoa học",
+              "Đạt được nhiều thành tựu nổi bật trên các lĩnh vực khác nhau, gắn liền với tên tuổi của các nhà khoa học nổi tiếng, như: Pi-ta-go, Ta-lét, Ơ-clít; Ác-si-mét; Hi-pô-crát..."
+            ],
+            [
+              "Kiến trúc - điêu khắc",
+              "Sáng tạo ra nhiều công trình tinh xảo, tráng lệ, như đền Pác-tê-nông; tượng Lực sĩ ném đĩa; Đấu trường Cô-li-dê ở Rô-ma..."
+            ]
+          ]
+        },
+        prompt: "Yêu cầu: Xác định tính đúng/sai của các nhận định sau đây:",
+        items: [
+          {
+            label: "a)",
+            statement: "Chữ viết của Hy Lạp và La Mã đơn giản, linh hoạt, là nền tảng cho chữ viết theo ngữ hệ chữ La-tinh hiện nay.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "b)",
+            statement: "Văn minh Hi Lạp và La Mã cổ đại đã phát triển rực rỡ và trở thành cơ sở của văn minh phương Tây sau này.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "c)",
+            statement: "Nhiều thành tựu của văn minh Hi Lạp và La Mã cổ đại vẫn được bảo tồn và ứng dụng trong đời sống hiện nay.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "d)",
+            statement: "Trong thời cổ đại, cả hai nền văn minh Hy Lạp và La Mã cổ đều có ảnh hưởng sâu sắc đến văn hóa Việt Nam.",
+            answer: "S",
+            explanation: "Thời cổ đại văn minh Hy Lạp - La Mã chưa ảnh hưởng sâu sắc đến văn hóa Việt Nam (chủ yếu ảnh hưởng ở phương Tây)."
+          }
+        ]
+      },
+      {
+        id: "p2-8",
+        part: "PHẦN II. Câu trắc nghiệm đúng sai",
+        partShort: "Đúng / Sai (Phần II)",
+        type: "tf",
+        numberLabel: "Câu 8",
+        lead: "Đọc tư liệu và lựa chọn đúng hoặc sai ở mỗi ý a, b, c, d trong câu sau:",
+        sourceText: "Tư liệu: \"Những kết quả nghiên cứu của các nhà bác học thời Phục hưng không những đã góp phần cống hiến to lớn vào sự phát triển khoa học của nhân loại, mà đã thực sự làm một cuộc cách mạng trong lĩnh vực tư tưởng, đã đập tan thế giới quan duy tâm thần bí của Giáo hội, xây dựng thế giới quan duy vật, tiến bộ.\"(Lương Ninh, Đặng Đức An, Lịch sử thế giới trung đại, Quyển 2, NXB Giáo dục, Hà Nội, 1978, tr.39)",
+        prompt: "Yêu cầu: Xác định tính đúng/sai của các nhận định sau đây:",
+        items: [
+          {
+            label: "a)",
+            statement: "Tư liệu trên phản ánh về ý nghĩa của các thành tựu văn minh thời Phục hưng.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "b)",
+            statement: "Văn minh thời Phục hưng là một bước tiến lớn trong lịch sử văn minh ở Tây Âu.",
+            answer: "Đ",
+            explanation: ""
+          },
+          {
+            label: "c)",
+            statement: "Các nhà văn hóa Phục hưng đã dũng cảm đấu tranh để bảo vệ Giáo hội Thiên Chúa giáo và chế độ phong kiến chuyên chế.",
+            answer: "S",
+            explanation: "Họ đấu tranh chống lại (lên án, đả kích) Giáo hội Thiên Chúa giáo và chế độ phong kiến chuyên chế, không phải bảo vệ."
+          },
+          {
+            label: "d)",
+            statement: "Văn minh thời Phục hưng được coi là cầu nối từ văn hóa thời phong kiến sang văn hóa tư sản.",
+            answer: "Đ",
+            explanation: ""
+          }
+        ]
+      }
+    ];
+
+    // ==================== TRẠNG THÁI ỨNG DỤNG ====================
+    const state = {
+      screen: "lobby", // 'lobby' | 'quiz' | 'summary'
+      filterMode: "all", // 'all' | 'mcq' | 'tf'
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      autoAdvance: true,
+      autoAdvanceDelayMs: 1300,
+
+      sessionQuestions: [],
+      currentIndex: 0,
+      score: 0,
+
+      // Lưu kết quả từng câu theo question.id
+      // mcq: { selectedKey, isCorrect, scored }
+      // tf:  { selections: { a: 'Đ'|'S', ... }, results: { a: boolean, ... }, completed: boolean, scored: boolean }
+      answers: {},
+      autoAdvanceTimer: null
+    };
+
+    const appEl = document.getElementById("app");
+    const liveHudEl = document.getElementById("live-hud");
+    const hudScoreEl = document.getElementById("hud-score");
+    const hudProgressTextEl = document.getElementById("hud-progress-text");
+    const progressBarEl = document.getElementById("progress-bar");
+
+    function clearAutoAdvanceTimer() {
+      if (state.autoAdvanceTimer) {
+        clearTimeout(state.autoAdvanceTimer);
+        state.autoAdvanceTimer = null;
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Chuẩn bị danh sách câu hỏi theo bộ lọc và tùy chọn xáo trộn
+    function buildSessionQuestions() {
+      let base = QUIZ_DATA.filter((q) => {
+        if (state.filterMode === "mcq") return q.type === "mcq";
+        if (state.filterMode === "tf") return q.type === "tf";
+        return true;
+      });
+
+      if (state.shuffleQuestions) {
+        base = shuffleArray(base);
+      }
+
+      const displayLetters = ["A", "B", "C", "D"];
+
+      return base.map((q) => {
+        if (q.type === "mcq") {
+          const orderedRawOptions = state.shuffleOptions ? shuffleArray(q.options) : [...q.options];
+          // Gán lại nhãn hiển thị A, B, C, D trên giao diện nhưng giữ nguyên originalKey để đối chiếu đáp án đúng chuẩn xác
+          const mappedOptions = orderedRawOptions.map((opt, idx) => ({
+            displayKey: displayLetters[idx],
+            originalKey: opt.key,
+            text: opt.text,
+            isCorrect: opt.key === q.correctKey
+          }));
+          return {
+            ...q,
+            renderedOptions: mappedOptions
+          };
+        }
+        return { ...q };
+      });
+    }
+
+    function startQuiz() {
+      clearAutoAdvanceTimer();
+      state.answers = {};
+      state.score = 0;
+      state.currentIndex = 0;
+      state.sessionQuestions = buildSessionQuestions();
+      state.screen = "quiz";
+      render();
+    }
+
+    function updateHud() {
+      if (state.screen !== "quiz") {
+        liveHudEl.classList.add("hidden");
+        liveHudEl.classList.remove("flex");
+        progressBarEl.style.width = state.screen === "summary" ? "100%" : "0%";
+        return;
+      }
+
+      liveHudEl.classList.remove("hidden");
+      liveHudEl.classList.add("flex");
+      const total = state.sessionQuestions.length;
+      const currentNum = state.currentIndex + 1;
+      hudScoreEl.textContent = state.score;
+      hudProgressTextEl.textContent = `${currentNum}/${total}`;
+      const pct = Math.round((currentNum / total) * 100);
+      progressBarEl.style.width = `${pct}%`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatMultiline(str) {
+      return escapeHtml(str).replace(/\n/g, "<br>");
+    }
+
+    // ==================== MÀN HÌNH THIẾT LẬP (LOBBY) ====================
+    function renderLobby() {
+      updateHud();
+      const mcqCount = QUIZ_DATA.filter((q) => q.type === "mcq").length;
+      const tfCount = QUIZ_DATA.filter((q) => q.type === "tf").length;
+      const totalCount = QUIZ_DATA.length;
+
+      const selectedCount =
+        state.filterMode === "all" ? totalCount : state.filterMode === "mcq" ? mcqCount : tfCount;
+
+      appEl.innerHTML = `
+        <div class="glass-card rounded-3xl shadow-2xl border border-white/60 p-5 sm:p-8 animate-pop-in">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200/80">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-800 mb-2">
+                Lịch Sử 10 • Cuối Kì I (2026 - 2027)
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                NỘI DUNG ÔN TẬP SỬ 10 CUỐI KÌ I NĂM HỌC 2026 - 2027
+              </h1>
+              <p class="text-sm sm:text-base text-slate-600 mt-1.5">
+                Đầy đủ <strong class="text-indigo-700">${mcqCount} câu trắc nghiệm</strong> (Câu 1–17, nhảy Câu 19–60 đúng đề gốc) và
+                <strong class="text-purple-700">${tfCount} câu Đúng/Sai</strong> (mỗi câu 4 ý a, b, c, d — chọn trực tiếp Đ hoặc S). Không tự luận.
+              </p>
+            </div>
+            <div class="shrink-0 bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 rounded-2xl px-4 py-3 text-center shadow-md">
+              <div class="text-2xl font-black leading-none">${selectedCount}</div>
+              <div class="text-[11px] font-bold uppercase tracking-wide mt-1">Câu trong lượt</div>
+            </div>
+          </div>
+
+          <!-- Bộ lọc chế độ câu hỏi -->
+          <div class="mt-6">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+              1. Chọn chế độ ôn tập
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button type="button" data-filter="all" class="filter-btn p-4 rounded-2xl border-2 text-left transition cursor-pointer ${
+                state.filterMode === "all"
+                  ? "border-indigo-600 bg-indigo-50/90 shadow-sm"
+                  : "border-slate-200 bg-white hover:border-indigo-300"
+              }">
+                <div class="font-extrabold text-slate-900">Tất cả câu hỏi</div>
+                <div class="text-xs text-slate-600 mt-0.5">${totalCount} câu (Phần I + Phần II)</div>
+              </button>
+
+              <button type="button" data-filter="mcq" class="filter-btn p-4 rounded-2xl border-2 text-left transition cursor-pointer ${
+                state.filterMode === "mcq"
+                  ? "border-indigo-600 bg-indigo-50/90 shadow-sm"
+                  : "border-slate-200 bg-white hover:border-indigo-300"
+              }">
+                <div class="font-extrabold text-slate-900">Chỉ Trắc nghiệm (Phần I)</div>
+                <div class="text-xs text-slate-600 mt-0.5">${mcqCount} câu nhiều lựa chọn A/B/C/D</div>
+              </button>
+
+              <button type="button" data-filter="tf" class="filter-btn p-4 rounded-2xl border-2 text-left transition cursor-pointer ${
+                state.filterMode === "tf"
+                  ? "border-indigo-600 bg-indigo-50/90 shadow-sm"
+                  : "border-slate-200 bg-white hover:border-indigo-300"
+              }">
+                <div class="font-extrabold text-slate-900">Chỉ Đúng / Sai (Phần II)</div>
+                <div class="text-xs text-slate-600 mt-0.5">${tfCount} câu tư liệu & bảng dữ kiện</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tùy chọn xáo trộn & tự động chuyển câu -->
+          <div class="mt-6">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+              2. Tùy chỉnh làm bài
+            </label>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <button type="button" id="toggle-shuffle-q" class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer">
+                <div class="text-left pr-2">
+                  <div class="font-bold text-sm text-slate-900">Xáo trộn thứ tự câu</div>
+                  <div class="text-xs text-slate-500">Đổi vị trí các câu hỏi</div>
+                </div>
+                <span class="w-12 h-7 rounded-full p-1 transition ${state.shuffleQuestions ? "bg-emerald-500" : "bg-slate-300"} flex items-center ${state.shuffleQuestions ? "justify-end" : "justify-start"}">
+                  <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                </span>
+              </button>
+
+              <button type="button" id="toggle-shuffle-o" class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer">
+                <div class="text-left pr-2">
+                  <div class="font-bold text-sm text-slate-900">Xáo trộn đáp án A/B/C/D</div>
+                  <div class="text-xs text-slate-500">Vẫn đối chiếu chuẩn đáp án gốc</div>
+                </div>
+                <span class="w-12 h-7 rounded-full p-1 transition ${state.shuffleOptions ? "bg-emerald-500" : "bg-slate-300"} flex items-center ${state.shuffleOptions ? "justify-end" : "justify-start"}">
+                  <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                </span>
+              </button>
+
+              <button type="button" id="toggle-auto-next" class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer">
+                <div class="text-left pr-2">
+                  <div class="font-bold text-sm text-slate-900">Tự động qua câu tiếp theo</div>
+                  <div class="text-xs text-slate-500">Sau ~1.3s khi hoàn tất câu</div>
+                </div>
+                <span class="w-12 h-7 rounded-full p-1 transition ${state.autoAdvance ? "bg-emerald-500" : "bg-slate-300"} flex items-center ${state.autoAdvance ? "justify-end" : "justify-start"}">
+                  <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hướng dẫn ngắn gọn -->
+          <div class="mt-6 rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-950 space-y-1">
+            <div class="font-extrabold text-amber-900">Quy tắc chấm & phản hồi tức thì:</div>
+            <div>• <strong>Trắc nghiệm (Phần I):</strong> Chọn sai sẽ báo sai, tô đỏ lựa chọn sai, tô xanh đáp án đúng và hiện giải thích (nếu có).</div>
+            <div>• <strong>Đúng / Sai (Phần II):</strong> Mỗi ý <strong>a, b, c, d</strong> có nút <strong>Đ</strong> và <strong>S</strong> để bạn chọn trực tiếp. Chọn sai ý nào sẽ lập tức tô xanh đáp án đúng của ý đó và hiện giải thích.</div>
+          </div>
+
+          <div class="mt-7 flex justify-center">
+            <button id="btn-start-quiz" type="button" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-black text-base sm:text-lg shadow-xl shadow-purple-900/25 hover:scale-[1.02] active:scale-[0.99] transition cursor-pointer">
+              BẮT ĐẦU LÀM BÀI NGAY →
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filterMode = btn.dataset.filter;
+          renderLobby();
+        });
+      });
+
+      document.getElementById("toggle-shuffle-q").addEventListener("click", () => {
+        state.shuffleQuestions = !state.shuffleQuestions;
+        renderLobby();
+      });
+
+      document.getElementById("toggle-shuffle-o").addEventListener("click", () => {
+        state.shuffleOptions = !state.shuffleOptions;
+        renderLobby();
+      });
+
+      document.getElementById("toggle-auto-next").addEventListener("click", () => {
+        state.autoAdvance = !state.autoAdvance;
+        renderLobby();
+      });
+
+      document.getElementById("btn-start-quiz").addEventListener("click", startQuiz);
+    }
+
+    // ==================== MÀN HÌNH LÀM BÀI (QUIZ) ====================
+    function renderQuiz() {
+      updateHud();
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q) {
+        state.screen = "summary";
+        renderSummary();
+        return;
+      }
+
+      const isFirst = state.currentIndex === 0;
+      const isLast = state.currentIndex === state.sessionQuestions.length - 1;
+
+      appEl.innerHTML = `
+        <div class="glass-card rounded-3xl shadow-2xl border border-white/60 p-4 sm:p-7 animate-pop-in">
+          <!-- Header câu hỏi -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-black text-xs sm:text-sm shadow-sm">
+                ${escapeHtml(q.numberLabel)}
+              </span>
+              <span class="px-3 py-1 rounded-xl bg-purple-100 text-purple-800 font-bold text-xs">
+                ${escapeHtml(q.partShort)}
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              <button id="inline-auto-toggle" type="button" class="px-2.5 py-1 rounded-lg border ${
+                state.autoAdvance
+                  ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                  : "bg-slate-100 border-slate-200 text-slate-600"
+              } cursor-pointer">
+                Tự chuyển câu: ${state.autoAdvance ? "BẬT" : "TẮT"}
+              </button>
+            </div>
+          </div>
+
+          <!-- Nội dung câu hỏi -->
+          <div id="question-body" class="mt-5">
+            ${q.type === "mcq" ? renderMcqBody(q) : renderTfBody(q)}
+          </div>
+
+          <!-- Điều hướng dưới cùng -->
+          <div class="mt-7 pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <button id="btn-prev" type="button" ${
+              isFirst ? "disabled" : ""
+            } class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-sm text-slate-700 transition cursor-pointer">
+              ← Câu trước
+            </button>
+
+            <div class="text-xs text-slate-500 font-medium">
+              ${state.autoAdvance ? "Tự động chuyển sau khi trả lời" : "Chế độ tự chuyển đang tắt"}
+            </div>
+
+            <button id="btn-next" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition cursor-pointer">
+              ${isLast ? "Xem kết quả →" : "Câu tiếp theo →"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (q.type === "mcq") {
+        attachMcqEvents(q);
+      } else {
+        attachTfEvents(q);
+      }
+
+      document.getElementById("inline-auto-toggle").addEventListener("click", () => {
+        state.autoAdvance = !state.autoAdvance;
+        clearAutoAdvanceTimer();
+        renderQuiz();
+      });
+
+      document.getElementById("btn-prev").addEventListener("click", () => {
+        clearAutoAdvanceTimer();
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderQuiz();
+        }
+      });
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        clearAutoAdvanceTimer();
+        goNextOrSummary();
+      });
+    }
+
+    function goNextOrSummary() {
+      clearAutoAdvanceTimer();
+      if (state.currentIndex < state.sessionQuestions.length - 1) {
+        state.currentIndex++;
+        renderQuiz();
+      } else {
+        state.screen = "summary";
+        renderSummary();
+      }
+    }
+
+    function scheduleAutoAdvance() {
+      clearAutoAdvanceTimer();
+      if (!state.autoAdvance) return;
+      state.autoAdvanceTimer = setTimeout(() => {
+        goNextOrSummary();
+      }, state.autoAdvanceDelayMs);
+    }
+
+    // ---------- PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN ----------
+    function renderMcqBody(q) {
+      const ans = state.answers[q.id];
+      const hasAnswered = Boolean(ans && ans.selectedKey);
+
+      const palette = [
+        "from-rose-500 to-red-600",
+        "from-sky-500 to-blue-600",
+        "from-amber-400 to-orange-500",
+        "from-emerald-500 to-teal-600"
+      ];
+
+      const optionsHtml = q.renderedOptions
+        .map((opt, idx) => {
+          let cardStyle = "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40";
+          let badgeStyle = `${palette[idx % palette.length]} text-white`;
+          let statusTag = "";
+
+          if (hasAnswered) {
+            const isSelected = ans.selectedKey === opt.originalKey;
+            if (opt.isCorrect) {
+              cardStyle = "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400/50";
+              badgeStyle = "bg-emerald-600 text-white";
+              statusTag = `<span class="ml-auto shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">ĐÁP ÁN ĐÚNG</span>`;
+            } else if (isSelected && !opt.isCorrect) {
+              cardStyle = "border-rose-500 bg-rose-50 ring-2 ring-rose-400/40";
+              badgeStyle = "bg-rose-600 text-white";
+              statusTag = `<span class="ml-auto shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white">BẠN CHỌN SAI</span>`;
+            } else {
+              cardStyle = "border-slate-200 bg-slate-50/70 opacity-75";
+            }
+          }
+
+          return `
+            <button type="button" ${
+              hasAnswered ? "disabled" : ""
+            } data-orig-key="${escapeHtml(opt.originalKey)}" class="mcq-opt option-card w-full p-3.5 sm:p-4 rounded-2xl border-2 ${cardStyle} flex items-center gap-3.5 text-left ${
+            hasAnswered ? "cursor-default" : "cursor-pointer"
+          }">
+              <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${badgeStyle} font-black text-sm sm:text-base flex items-center justify-center shrink-0 shadow-sm">
+                ${escapeHtml(opt.displayKey)}
+              </span>
+              <span class="text-sm sm:text-base font-semibold text-slate-800 leading-snug flex-1">
+                ${escapeHtml(opt.text)}
+              </span>
+              ${statusTag}
+            </button>
+          `;
+        })
+        .join("");
+
+      const correctOptObj = q.renderedOptions.find((o) => o.isCorrect);
+      const correctDisplayText = correctOptObj
+        ? `${correctOptObj.displayKey} (${correctOptObj.originalKey}). ${correctOptObj.text}`
+        : q.correctKey;
+
+      let feedbackHtml = "";
+      if (hasAnswered) {
+        if (ans.isCorrect) {
+          feedbackHtml = `
+            <div class="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 animate-pop-in">
+              <div class="font-extrabold text-sm sm:text-base flex items-center gap-2 text-emerald-800">
+                <span>✓ Chính xác! +10 điểm</span>
+              </div>
+              ${
+                q.explanation
+                  ? `<p class="text-xs sm:text-sm text-emerald-900 mt-1.5 leading-relaxed"><strong>Giải thích:</strong> ${escapeHtml(q.explanation)}</p>`
+                  : ""
+              }
+            </div>
+          `;
+        } else {
+          feedbackHtml = `
+            <div class="mt-4 p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-950 animate-pop-in">
+              <div class="font-extrabold text-sm sm:text-base text-rose-800">
+                ✕ Chưa chính xác! Đáp án đúng là: <span class="underline">${escapeHtml(correctDisplayText)}</span>
+              </div>
+              ${
+                q.explanation
+                  ? `<p class="text-xs sm:text-sm text-rose-950 mt-1.5 leading-relaxed"><strong>Giải thích:</strong> ${escapeHtml(q.explanation)}</p>`
+                  : ""
+              }
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+          ${escapeHtml(q.question)}
+        </h2>
+        <div class="mt-4 grid grid-cols-1 gap-3">
+          ${optionsHtml}
+        </div>
+        ${feedbackHtml}
+      `;
+    }
+
+    function attachMcqEvents(q) {
+      const existing = state.answers[q.id];
+      if (existing && existing.selectedKey) return;
+
+      document.querySelectorAll(".mcq-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const chosenOrigKey = btn.dataset.origKey;
+          const isCorrect = chosenOrigKey === q.correctKey;
+
+          state.answers[q.id] = {
+            selectedKey: chosenOrigKey,
+            isCorrect,
+            scored: isCorrect
+          };
+
+          if (isCorrect) {
+            state.score += 10;
+          }
+
+          renderQuiz();
+          scheduleAutoAdvance();
+        });
+      });
+    }
+
+    // ---------- PHẦN II: ĐÚNG / SAI (CHỌN TRỰC TIẾP Đ HOẶC S CHO TỪNG Ý) ----------
+    function renderSourceAndTable(q) {
+      let html = "";
+      if (q.lead) {
+        html += `<p class="font-bold text-slate-800 text-sm sm:text-base mb-2.5">${escapeHtml(q.lead)}</p>`;
+      }
+      if (q.sourceText) {
+        html += `
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/90 text-slate-800 text-xs sm:text-sm leading-relaxed whitespace-pre-line mb-4">
+            ${escapeHtml(q.sourceText)}
+          </div>
+        `;
+      }
+      if (q.table) {
+        const ths = q.table.headers
+          .map(
+            (h, i) =>
+              `<th class="px-3.5 py-2.5 text-left text-xs sm:text-sm font-extrabold text-indigo-950 bg-indigo-100/80 border border-indigo-200 ${
+                i === 0 ? "w-28 sm:w-44" : ""
+              }">${escapeHtml(h)}</th>`
+          )
+          .join("");
+
+        const trs = q.table.rows
+          .map((row) => {
+            const tds = row
+              .map(
+                (cell, i) =>
+                  `<td class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 border border-slate-200 align-top leading-relaxed ${
+                    i === 0 ? "font-bold text-slate-900 bg-slate-50/80" : "bg-white"
+                  }">${formatMultiline(cell)}</td>`
+              )
+              .join("");
+            return `<tr>${tds}</tr>`;
+          })
+          .join("");
+
+        html += `
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm mb-4">
+            <table class="w-full border-collapse">
+              <thead><tr>${ths}</tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </div>
+        `;
+      }
+      if (q.prompt) {
+        html += `<p class="font-extrabold text-indigo-900 text-sm sm:text-base mb-3">${escapeHtml(q.prompt)}</p>`;
+      }
+      return html;
+    }
+
+    function renderTfBody(q) {
+      const currentAns = state.answers[q.id] || {
+        selections: {},
+        results: {},
+        completed: false,
+        scored: false
+      };
+
+      const itemsHtml = q.items
+        .map((item) => {
+          const idxLetter = item.label.replace(")", "").trim(); // 'a', 'b', 'c', 'd'
+          const userPick = currentAns.selections[idxLetter]; // 'Đ' hoặc 'S' hoặc undefined
+          const hasPicked = Boolean(userPick);
+          const isItemCorrect = hasPicked ? userPick === item.answer : null;
+
+          let rowBorder = "border-slate-200 bg-white";
+          if (hasPicked) {
+            rowBorder = isItemCorrect
+              ? "border-emerald-400 bg-emerald-50/50"
+              : "border-rose-400 bg-rose-50/50";
+          }
+
+          // Nút Đ và Nút S đều cho phép chọn trực tiếp
+          const getBtnClass = (choice) => {
+            const base =
+              "tf-choice-btn px-4 py-2 rounded-xl font-black text-xs sm:text-sm border-2 transition cursor-pointer min-w-[48px] text-center shadow-xs";
+            if (!hasPicked) {
+              return `${base} border-slate-300 bg-white text-slate-700 hover:border-indigo-500 hover:bg-indigo-50`;
+            }
+            const isThisPicked = userPick === choice;
+            const isThisCorrect = item.answer === choice;
+
+            if (isThisCorrect) {
+              // Luôn tô xanh đáp án đúng (kể cả khi người dùng chọn sai ý đó)
+              return `${base} border-emerald-600 bg-emerald-600 text-white shadow`;
+            }
+            if (isThisPicked && !isThisCorrect) {
+              return `${base} border-rose-600 bg-rose-600 text-white`;
+            }
+            return `${base} border-slate-200 bg-slate-100 text-slate-400 opacity-70`;
+          };
+
+          let itemFeedback = "";
+          if (hasPicked) {
+            const ansWord = item.answer === "Đ" ? "ĐÚNG (Đ)" : "SAI (S)";
+            if (isItemCorrect) {
+              itemFeedback = `
+                <div class="mt-2.5 text-xs sm:text-sm text-emerald-800 font-semibold flex flex-wrap items-center gap-1.5">
+                  <span>✓ Chính xác (${ansWord})</span>
+                  ${
+                    item.explanation
+                      ? `<span class="text-slate-700 font-normal">— ${escapeHtml(item.explanation)}</span>`
+                      : ""
+                  }
+                </div>
+              `;
+            } else {
+              itemFeedback = `
+                <div class="mt-2.5 p-2.5 rounded-xl bg-rose-100/80 border border-rose-300 text-xs sm:text-sm text-rose-950">
+                  <div class="font-extrabold text-rose-800">
+                    ✕ Sai! Đáp án đúng của ý ${escapeHtml(item.label)} là: <span class="underline">${ansWord}</span>
+                  </div>
+                  ${
+                    item.explanation
+                      ? `<div class="mt-1 text-rose-950"><strong>Giải thích:</strong> ${escapeHtml(item.explanation)}</div>`
+                      : ""
+                  }
+                </div>
+              `;
+            }
+          }
+
+          return `
+            <div class="p-3.5 sm:p-4 rounded-2xl border-2 ${rowBorder} transition">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-sm sm:text-base text-slate-900 leading-snug flex-1">
+                  <strong class="text-indigo-700 mr-1">${escapeHtml(item.label)}</strong>
+                  <span>${escapeHtml(item.statement)}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <button type="button" data-sub="${escapeHtml(idxLetter)}" data-val="Đ" class="${getBtnClass("Đ")}" aria-label="Ý ${escapeHtml(item.label)} Đúng">
+                    Đ
+                  </button>
+                  <button type="button" data-sub="${escapeHtml(idxLetter)}" data-val="S" class="${getBtnClass("S")}" aria-label="Ý ${escapeHtml(item.label)} Sai">
+                    S
+                  </button>
+                </div>
+              </div>
+              ${itemFeedback}
+            </div>
+          `;
+        })
+        .join("");
+
+      const pickedCount = Object.keys(currentAns.selections).length;
+      const totalItems = q.items.length;
+
+      return `
+        ${renderSourceAndTable(q)}
+        <div class="space-y-3">
+          ${itemsHtml}
+        </div>
+        <div class="mt-4 flex items-center justify-between text-xs sm:text-sm text-slate-600 font-semibold">
+          <span>Đã chọn: <strong class="text-indigo-700">${pickedCount}/${totalItems}</strong> ý</span>
+          ${
+            currentAns.completed
+              ? `<span class="text-emerald-700 font-extrabold">✓ Đã hoàn tất câu hỏi</span>`
+              : `<span>Chọn Đ hoặc S cho từng ý</span>`
+          }
+        </div>
+      `;
+    }
+
+    function attachTfEvents(q) {
+      document.querySelectorAll(".tf-choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const subKey = btn.dataset.sub;
+          const val = btn.dataset.val; // 'Đ' hoặc 'S'
+          const targetItem = q.items.find((it) => it.label.replace(")", "").trim() === subKey);
+          if (!targetItem) return;
+
+          const prev = state.answers[q.id] || {
+            selections: {},
+            results: {},
+            completed: false,
+            scored: false
+          };
+
+          const wasCorrectBefore = prev.results[subKey] === true;
+          const isCorrectNow = val === targetItem.answer;
+
+          // Cộng/trừ điểm linh hoạt nếu người dùng đổi lựa chọn trên ý đó
+          if (!wasCorrectBefore && isCorrectNow) {
+            state.score += 2.5; // Mỗi ý đúng +2.5 điểm (4 ý = 10 điểm/câu)
+          } else if (wasCorrectBefore && !isCorrectNow) {
+            state.score = Math.max(0, state.score - 2.5);
+          }
+
+          const nextSelections = { ...prev.selections, [subKey]: val };
+          const nextResults = { ...prev.results, [subKey]: isCorrectNow };
+          const allDone = q.items.every((it) => {
+            const k = it.label.replace(")", "").trim();
+            return Boolean(nextSelections[k]);
+          });
+
+          state.answers[q.id] = {
+            selections: nextSelections,
+            results: nextResults,
+            completed: allDone,
+            scored: true
+          };
+
+          renderQuiz();
+
+          if (allDone) {
+            scheduleAutoAdvance();
+          }
+        });
+      });
+    }
+
+    // ==================== MÀN HÌNH TỔNG KẾT ====================
+    function renderSummary() {
+      clearAutoAdvanceTimer();
+      updateHud();
+
+      const totalQuestions = state.sessionQuestions.length;
+      const maxScore = totalQuestions * 10;
+      const roundedScore = Math.round(state.score * 10) / 10;
+
+      let fullCorrectQuestions = 0;
+      let totalTfSubItems = 0;
+      let correctTfSubItems = 0;
+
+      state.sessionQuestions.forEach((q) => {
+        const ans = state.answers[q.id];
+        if (q.type === "mcq") {
+          if (ans && ans.isCorrect) fullCorrectQuestions++;
+        } else if (q.type === "tf") {
+          totalTfSubItems += q.items.length;
+          if (ans && ans.results) {
+            const rightCount = Object.values(ans.results).filter(Boolean).length;
+            correctTfSubItems += rightCount;
+            if (rightCount === q.items.length) fullCorrectQuestions++;
+          }
+        }
+      });
+
+      const pct = maxScore > 0 ? Math.round((roundedScore / maxScore) * 100) : 0;
+
+      const reviewHtml = state.sessionQuestions
+        .map((q, idx) => {
+          const ans = state.answers[q.id];
+          if (q.type === "mcq") {
+            const isOk = ans && ans.isCorrect;
+            const correctOpt = q.options.find((o) => o.key === q.correctKey);
+            return `
+              <div class="p-4 rounded-2xl border ${
+                isOk ? "border-emerald-200 bg-emerald-50/50" : "border-rose-200 bg-rose-50/50"
+              }">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900">
+                    #${idx + 1} • ${escapeHtml(q.numberLabel)} (${escapeHtml(q.partShort)})
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                    isOk ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
+                  }">
+                    ${isOk ? "Đúng" : ans && ans.selectedKey ? "Sai" : "Chưa làm"}
+                  </span>
+                </div>
+                <p class="text-sm font-semibold text-slate-800 mt-1.5">${escapeHtml(q.question)}</p>
+                <div class="mt-2 text-xs sm:text-sm">
+                  <span class="text-slate-600">Bạn chọn: </span>
+                  <strong class="${isOk ? "text-emerald-700" : "text-rose-700"}">
+                    ${ans && ans.selectedKey ? escapeHtml(ans.selectedKey) : "Chưa chọn"}
+                  </strong>
+                  <span class="mx-2 text-slate-300">|</span>
+                  <span class="text-slate-600">Đáp án đúng: </span>
+                  <strong class="text-emerald-700">
+                    ${escapeHtml(q.correctKey)}${correctOpt ? ". " + escapeHtml(correctOpt.text) : ""}
+                  </strong>
+                </div>
+                ${
+                  q.explanation
+                    ? `<p class="text-xs text-slate-600 mt-1.5"><strong>Giải thích:</strong> ${escapeHtml(q.explanation)}</p>`
+                    : ""
+                }
+              </div>
+            `;
+          } else {
+            const subRows = q.items
+              .map((it) => {
+                const k = it.label.replace(")", "").trim();
+                const picked = ans && ans.selections ? ans.selections[k] : null;
+                const ok = picked === it.answer;
+                return `
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-semibold text-slate-800"><strong>${escapeHtml(it.label)}</strong> ${escapeHtml(it.statement)}</span>
+                      <span class="shrink-0 font-extrabold ${ok ? "text-emerald-700" : "text-rose-700"}">
+                        Bạn: ${picked || "—"} • Đúng: ${it.answer} ${ok ? "✓" : "✕"}
+                      </span>
+                    </div>
+                    ${
+                      it.explanation
+                        ? `<div class="text-xs text-slate-600 mt-1">Giải thích: ${escapeHtml(it.explanation)}</div>`
+                        : ""
+                    }
+                  </div>
+                `;
+              })
+              .join("");
+
+            return `
+              <div class="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/40">
+                <div class="text-xs sm:text-sm font-extrabold text-indigo-950 mb-2">
+                  #${idx + 1} • ${escapeHtml(q.numberLabel)} (${escapeHtml(q.partShort)})
+                </div>
+                <div class="space-y-2">${subRows}</div>
+              </div>
+            `;
+          }
+        })
+        .join("");
+
+      appEl.innerHTML = `
+        <div class="glass-card rounded-3xl shadow-2xl border border-white/60 p-5 sm:p-8 animate-pop-in">
+          <div class="text-center pb-6 border-b border-slate-200">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-indigo-100 text-indigo-800 mb-2">
+              Hoàn Thành Ôn Tập
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">
+              Kết Quả Làm Bài Của Bạn
+            </h2>
+            <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto">
+              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                <div class="text-2xl sm:text-3xl font-black text-indigo-700">${roundedScore}</div>
+                <div class="text-xs font-bold text-slate-600 mt-1">/ ${maxScore} điểm (${pct}%)</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="text-2xl sm:text-3xl font-black text-emerald-700">${fullCorrectQuestions}/${totalQuestions}</div>
+                <div class="text-xs font-bold text-slate-600 mt-1">Câu đạt trọn vẹn</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+                <div class="text-2xl sm:text-3xl font-black text-purple-700">
+                  ${totalTfSubItems > 0 ? `${correctTfSubItems}/${totalTfSubItems}` : "—"}
+                </div>
+                <div class="text-xs font-bold text-slate-600 mt-1">Ý Đúng/Sai đúng</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-2xl sm:text-3xl font-black text-amber-700">${pct >= 80 ? "Giỏi" : pct >= 50 ? "Đạt" : "Cần ôn"}</div>
+                <div class="text-xs font-bold text-slate-600 mt-1">Mức độ ôn tập</div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <button id="btn-retry" type="button" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-sm sm:text-base shadow-lg transition cursor-pointer">
+                ↻ Làm lại lượt mới
+              </button>
+              <button id="btn-back-lobby" type="button" class="px-6 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer">
+                Đổi chế độ / Tùy chọn
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 mb-3">Xem lại chi tiết từng câu</h3>
+            <div class="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+              ${reviewHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-retry").addEventListener("click", startQuiz);
+      document.getElementById("btn-back-lobby").addEventListener("click", () => {
+        state.screen = "lobby";
+        renderLobby();
+      });
+    }
+
+    function render() {
+      if (state.screen === "lobby") {
+        renderLobby();
+      } else if (state.screen === "quiz") {
+        renderQuiz();
+      } else {
+        renderSummary();
+      }
+    }
+
+    document.getElementById("btn-home").addEventListener("click", () => {
+      clearAutoAdvanceTimer();
+      state.screen = "lobby";
+      renderLobby();
+    });
+
+    document.getElementById("btn-finish-early").addEventListener("click", () => {
+      clearAutoAdvanceTimer();
+      state.screen = "summary";
+      renderSummary();
+    });
+
+    // Khởi chạy ứng dụng
+    render();
+  </script>
+</body>
+</html>
