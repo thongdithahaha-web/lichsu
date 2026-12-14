@@ -134,84 +134,132 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    /* Trang bảo trì tối giản, gọn gàng */
+    /* Trang bảo trì trong suốt 3D Giáng Sinh (cây thông 3D hiện sắc nét phía sau, không blur) */
     #maintenance-overlay {
       position: fixed;
       inset: 0;
-      z-index: 9999;
+      z-index: 60;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: #f4f4f5;
-      color: #18181b;
+      padding: 16px;
+      background: rgba(4, 12, 28, 0.14);
+      color: #f8fafc;
       overflow-y: auto;
+      pointer-events: none;
     }
     #maintenance-overlay.is-active {
       display: flex;
     }
+    body.maint-locked #quiz-stage,
+    body.maint-locked header {
+      opacity: 0;
+      pointer-events: none !important;
+      visibility: hidden;
+    }
     .maint-card {
+      pointer-events: auto;
       width: 100%;
-      max-width: 460px;
-      background: #ffffff;
-      border: 1px solid #e4e4e7;
-      border-radius: 10px;
-      padding: 28px 24px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      max-width: 470px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(6, 18, 41, 0.40);
+      box-shadow: 0 22px 60px rgba(3, 10, 26, 0.52);
+      padding: 24px 22px;
+      color: #f8fafc;
     }
     .maint-badge {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      font-size: 11.5px;
+      background: rgba(255, 90, 112, 0.22);
+      border: 1px solid rgba(255, 160, 175, 0.55);
+      color: #ffe4e8;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .maint-badge-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #dc2626;
+      background: #ff5a70;
+      box-shadow: 0 0 8px rgba(255, 90, 112, 0.9);
     }
     .maint-title {
-      margin: 14px 0 8px;
-      font-size: 21px;
-      font-weight: 800;
-      color: #18181b;
-      line-height: 1.3;
+      margin: 12px 0 6px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffe5a3;
+      line-height: 1.25;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
     }
     .maint-message {
       margin: 0;
-      font-size: 14px;
-      color: #3f3f46;
+      font-size: 13.5px;
+      color: rgba(248, 250, 252, 0.94);
       line-height: 1.6;
       white-space: pre-line;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
     }
-    .maint-eta {
+    .maint-countdown-box {
       margin-top: 12px;
-      padding: 9px 12px;
-      border-radius: 6px;
-      background: #fafafa;
-      border: 1px solid #e4e4e7;
-      font-size: 13px;
-      color: #27272a;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(5, 16, 36, 0.58);
+      border: 1px solid rgba(255, 229, 163, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .maint-countdown-box.is-visible {
+      display: flex;
+    }
+    .maint-countdown-label {
+      font-size: 11.5px;
+      color: #bae6fd;
       font-weight: 600;
     }
+    .maint-countdown-at {
+      font-size: 11px;
+      color: rgba(226, 232, 240, 0.82);
+      margin-top: 2px;
+    }
+    .maint-countdown-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffe5a3;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+    .maint-eta {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(5, 16, 36, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12.5px;
+      color: #e0f2fe;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+    }
     .maint-contact-box {
-      margin-top: 18px;
-      padding-top: 16px;
-      border-top: 1px solid #e4e4e7;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
     }
     .maint-contact-note {
       margin: 0 0 10px;
-      font-size: 13px;
-      color: #52525b;
+      font-size: 12.5px;
+      color: rgba(224, 242, 254, 0.9);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
     }
     .maint-actions {
       display: flex;
@@ -219,67 +267,72 @@
       gap: 8px;
     }
     .maint-btn-fb {
-      flex: 1 1 200px;
+      flex: 1 1 190px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       padding: 10px 14px;
-      border-radius: 6px;
-      background: #1877f2;
+      border-radius: 12px;
+      background: rgba(24, 119, 242, 0.92);
+      border: 1px solid rgba(191, 219, 254, 0.45);
       color: #ffffff;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       text-decoration: none;
+      box-shadow: 0 8px 22px rgba(24, 119, 242, 0.34);
+      transition: background-color 0.15s ease;
     }
-    .maint-btn-fb:hover { background: #166fe5; }
+    .maint-btn-fb:hover { background: #1877f2; }
     .maint-btn-recheck {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 10px 14px;
-      border-radius: 6px;
-      background: #ffffff;
-      border: 1px solid #d4d4d8;
-      color: #18181b;
-      font-size: 13.5px;
-      font-weight: 600;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
+      transition: background-color 0.15s ease;
     }
-    .maint-btn-recheck:hover { background: #f4f4f5; }
+    .maint-btn-recheck:hover { background: rgba(255, 255, 255, 0.24); }
     .maint-btn-recheck:disabled { opacity: 0.6; cursor: not-allowed; }
     .maint-footer {
       margin-top: 14px;
-      font-size: 12px;
-      color: #71717a;
+      font-size: 11.5px;
+      color: rgba(226, 232, 240, 0.78);
       display: flex;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
     }
     .maint-admin-return {
-      margin-top: 14px;
+      margin-top: 12px;
       padding-top: 12px;
-      border-top: 1px dashed #d4d4d8;
+      border-top: 1px dashed rgba(255, 255, 255, 0.28);
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      font-size: 12.5px;
-      color: #52525b;
+      font-size: 12px;
+      color: #ffe5a3;
     }
     .maint-admin-return.is-visible { display: flex; }
     .maint-btn-admin-enter {
       padding: 6px 12px;
-      border-radius: 6px;
-      background: #18181b;
+      border-radius: 999px;
+      background: rgba(255, 90, 112, 0.88);
+      border: 1px solid rgba(255, 200, 210, 0.45);
       color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 600;
-      border: none;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
+    .maint-btn-admin-enter:hover { background: #ff5a70; }
     #admin-maint-banner {
       display: none;
       position: fixed;
@@ -287,26 +340,28 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 45;
-      background: rgba(24, 24, 27, 0.92);
-      color: #f4f4f5;
-      border: 1px solid #3f3f46;
+      background: rgba(6, 18, 41, 0.76);
+      color: #ffe5a3;
+      border: 1px solid rgba(255, 229, 163, 0.42);
       border-radius: 999px;
       font-size: 11.5px;
       padding: 5px 12px;
+      box-shadow: 0 10px 26px rgba(3, 10, 26, 0.5);
     }
-    #admin-maint-banner.is-active { display: flex; align-items: center; gap: 10px; }
-    .admin-banner-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
+    #admin-maint-banner.is-active { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: center; }
+    .admin-banner-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff5a70; flex-shrink: 0; }
     .admin-banner-btn {
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      border: 1px solid #52525b;
-      background: #27272a;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-decoration: none;
       cursor: pointer;
     }
+    .admin-banner-btn:hover { background: rgba(255, 255, 255, 0.25); }
   </style>
 </head>
 <body class="bg-[#08152e] text-slate-100 selection:bg-amber-400/30 selection:text-amber-100">
@@ -670,20 +725,32 @@
   <!-- Thanh báo Admin khi đang bật bảo trì -->
   <div id="admin-maint-banner">
     <span class="admin-banner-dot"></span>
-    <span>Bảo trì đang BẬT (Admin)</span>
+    <span id="admin-banner-label">Bảo trì đang BẬT (Admin)</span>
     <button id="btn-admin-preview-maint" type="button" class="admin-banner-btn">Xem thử</button>
     <a href="./admin/" class="admin-banner-btn">/admin</a>
   </div>
 
-  <!-- Màn hình bảo trì toàn trang -->
+  <!-- Màn hình bảo trì trong suốt trên nền Cây Thông Giáng Sinh 3D -->
   <div id="maintenance-overlay" role="dialog" aria-modal="true" aria-labelledby="maint-title">
-    <div class="maint-card">
-      <div class="maint-badge">
-        <span class="maint-badge-dot"></span>
-        <span>Bảo trì hệ thống</span>
+    <div class="maint-card animate-pop-in">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="maint-badge">
+          <span class="maint-badge-dot"></span>
+          <span>Bảo trì hệ thống</span>
+        </div>
+        <span class="font-hand text-xs font-bold text-[#ffe5a3] txt-shadow">Lê Kim Lâm DEV</span>
       </div>
       <h1 id="maint-title" class="maint-title">Hệ thống đang bảo trì</h1>
       <p id="maint-message" class="maint-message">Trang ôn tập đang được cập nhật dữ liệu và bảo trì. Vui lòng quay lại sau ít phút.</p>
+
+      <div id="maint-countdown-box" class="maint-countdown-box">
+        <div>
+          <div class="maint-countdown-label">Tự động mở lại sau</div>
+          <div id="maint-countdown-at" class="maint-countdown-at"></div>
+        </div>
+        <div id="maint-countdown-value" class="maint-countdown-value">00:00:00</div>
+      </div>
+
       <div id="maint-eta" class="maint-eta" style="display: none;"></div>
       <div class="maint-contact-box">
         <p class="maint-contact-note">Để xử lý nhanh, vui lòng nhắn tin (IB) trực tiếp Admin (Lê Kim Lâm DEV):</p>
@@ -698,7 +765,7 @@
         </div>
       </div>
       <div class="maint-footer">
-        <span>Lê Kim Lâm DEV • Tự động kiểm tra trạng thái</span>
+        <span>Kéo nền để xoay cây thông 3D trong lúc chờ</span>
         <span id="maint-updated-at"></span>
       </div>
       <div id="maint-admin-return" class="maint-admin-return">
@@ -713,15 +780,16 @@
   <script type="module" src="./christmas-scene.js"></script>
   <script src="./christmas-gift.js"></script>
 
-  <!-- Dữ liệu 4 môn học -->
+  <!-- Dữ liệu 5 môn học -->
   <script src="./data-su.js"></script>
   <script src="./data-congnghe.js"></script>
   <script src="./data-sinh.js"></script>
+  <script src="./data-ly.js"></script>
   <script src="./data-anh-1.js"></script>
   <script src="./data-anh-2.js"></script>
 
   <script>
-    const SUBJECT_ORDER = ["su", "congnghe", "sinh", "anh"];
+    const SUBJECT_ORDER = ["su", "congnghe", "sinh", "ly", "anh"];
 
     function getSubjects() {
       const store = window.SUBJECT_DATA || {};
@@ -946,9 +1014,17 @@
     function isShortAnswerCorrect(userInput, acceptedAnswers) {
       const normUser = normalizeAnswerText(userInput);
       if (!normUser) return false;
+      const userNumStr = String(userInput || "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+      const userNumVal = Number(userNumStr);
+      const userIsNum = userNumStr !== "" && /^[+-]?\d+(\.\d+)?$/.test(userNumStr) && Number.isFinite(userNumVal);
       return (acceptedAnswers || []).some((ans) => {
         const normAns = normalizeAnswerText(ans);
-        return normUser === normAns || normUser.replace(/,/g, "") === normAns.replace(/,/g, "");
+        if (normUser === normAns || normUser.replace(/,/g, "") === normAns.replace(/,/g, "")) return true;
+        if (userIsNum) {
+          const ansNumStr = String(ans || "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+          if (/^[+-]?\d+(\.\d+)?$/.test(ansNumStr) && Number(ansNumStr) === userNumVal) return true;
+        }
+        return false;
       });
     }
 
@@ -1711,11 +1787,15 @@
 
       const overlayEl = document.getElementById("maintenance-overlay");
       const adminBannerEl = document.getElementById("admin-maint-banner");
+      const adminBannerLabel = document.getElementById("admin-banner-label");
       const adminPreviewBtn = document.getElementById("btn-admin-preview-maint");
       const adminReturnWrap = document.getElementById("maint-admin-return");
       const adminBypassEnterBtn = document.getElementById("btn-admin-bypass-enter");
       const titleEl = document.getElementById("maint-title");
       const msgEl = document.getElementById("maint-message");
+      const countdownBoxEl = document.getElementById("maint-countdown-box");
+      const countdownAtEl = document.getElementById("maint-countdown-at");
+      const countdownValEl = document.getElementById("maint-countdown-value");
       const etaEl = document.getElementById("maint-eta");
       const linkEl = document.getElementById("maint-contact-link");
       const labelEl = document.getElementById("maint-contact-label");
@@ -1726,7 +1806,8 @@
       let previewMaintenance = urlParams.get("preview_maintenance") === "1";
       let latestState = sync.DEFAULT_STATE;
       let pollTimer = null;
-      let activeRealtime = false;
+      let countdownInterval = null;
+      let fastPoll = false;
 
       function formatUpdated(iso) {
         if (!iso || iso.startsWith("1970-")) return "";
@@ -1735,17 +1816,68 @@
         return "Cập nhật: " + d.toLocaleTimeString("vi-VN", { hour12: false });
       }
 
-      function applyMaintenanceState(st) {
-        const data = sync.normalizeState(st);
+      function formatReopenTime(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        return "Mở lúc " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false }) + " • " + d.toLocaleDateString("vi-VN");
+      }
+
+      function updateCountdownDisplay() {
+        const rem = sync.getRemainingReopenMs(latestState);
+        if (rem === null) {
+          countdownBoxEl.classList.remove("is-visible");
+          if (adminBannerLabel) adminBannerLabel.textContent = "Bảo trì đang BẬT (Admin)";
+          return;
+        }
+        if (rem <= 0) {
+          // Tự động mở lại ngay khi hết giờ hẹn!
+          countdownBoxEl.classList.remove("is-visible");
+          latestState = sync.applyClientAutoReopen(latestState);
+          applyMaintenanceState(latestState);
+          checkRemoteState();
+          return;
+        }
+        const formatted = sync.formatCountdown(rem);
+        countdownBoxEl.classList.add("is-visible");
+        countdownValEl.textContent = formatted;
+        countdownAtEl.textContent = formatReopenTime(latestState.autoReopenAt);
+        if (adminBannerLabel) {
+          adminBannerLabel.textContent = "Bảo trì đang BẬT (Admin) • Mở sau " + formatted;
+        }
+      }
+
+      function ensureCountdownTimer() {
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+        const rem = sync.getRemainingReopenMs(latestState);
+        if (rem !== null && rem > 0) {
+          updateCountdownDisplay();
+          countdownInterval = setInterval(updateCountdownDisplay, 1000);
+        } else {
+          countdownBoxEl.classList.remove("is-visible");
+          if (adminBannerLabel) adminBannerLabel.textContent = "Bảo trì đang BẬT (Admin)";
+        }
+      }
+
+      function applyMaintenanceState(st, source) {
+        const data = sync.applyClientAutoReopen(st);
         latestState = data;
-        activeRealtime = Boolean(data.realtimeUrl);
+        if (source && (source.startsWith("vercel") || source === "realtime")) {
+          fastPoll = true;
+        } else if (data.realtimeUrl) {
+          fastPoll = true;
+        }
         const isAdmin = sync.isAdminBypassEnabled();
+        const effectivelyOn = sync.isEffectivelyEnabled(data);
 
         titleEl.textContent = data.title;
         msgEl.textContent = data.message;
 
         if (data.eta) {
-          etaEl.textContent = "Thời gian dự kiến: " + data.eta;
+          etaEl.textContent = "Ghi chú thời gian: " + data.eta;
           etaEl.style.display = "block";
         } else {
           etaEl.style.display = "none";
@@ -1755,18 +1887,22 @@
         labelEl.textContent = data.contactLabel || "IB Admin qua Facebook";
         updatedEl.textContent = formatUpdated(data.updatedAt);
 
-        const shouldShowOverlay = previewMaintenance || (data.enabled && !isAdmin);
+        const shouldShowOverlay = previewMaintenance || (effectivelyOn && !isAdmin);
 
         if (shouldShowOverlay) {
           if (typeof clearAutoAdvanceTimer === "function") clearAutoAdvanceTimer();
+          document.body.classList.add("maint-locked");
           overlayEl.classList.add("is-active");
           adminBannerEl.classList.remove("is-active");
           adminReturnWrap.classList.toggle("is-visible", isAdmin);
         } else {
+          document.body.classList.remove("maint-locked");
           overlayEl.classList.remove("is-active");
           adminReturnWrap.classList.remove("is-visible");
-          adminBannerEl.classList.toggle("is-active", data.enabled && isAdmin);
+          adminBannerEl.classList.toggle("is-active", effectivelyOn && isAdmin);
         }
+
+        ensureCountdownTimer();
       }
 
       adminPreviewBtn.addEventListener("click", () => {
@@ -1793,13 +1929,13 @@
         pollTimer = setTimeout(() => {
           if (document.visibilityState === "visible") checkRemoteState();
           else scheduleNextPoll();
-        }, activeRealtime ? 15000 : 60000);
+        }, fastPoll ? 12000 : 45000);
       }
 
       async function checkRemoteState() {
         try {
           const res = await sync.fetchMaintenanceState({ isAdminPage: false });
-          if (res && res.state) applyMaintenanceState(res.state);
+          if (res && res.state) applyMaintenanceState(res.state, res.source);
         } catch (_) {
         } finally {
           scheduleNextPoll();
@@ -1807,7 +1943,7 @@
       }
 
       const cached = sync.loadLocalState();
-      if (cached && cached.enabled) applyMaintenanceState(cached);
+      if (cached && sync.isEffectivelyEnabled(cached)) applyMaintenanceState(cached);
       sync.subscribeLocalUpdates((nextState) => applyMaintenanceState(nextState));
 
       recheckBtn.addEventListener("click", async () => {

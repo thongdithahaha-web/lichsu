@@ -1,12 +1,13 @@
 {
-  "enabled": true,
+  "enabled": false,
   "title": "Hệ thống đang bảo trì",
   "message": "Trang ôn tập đang được cập nhật dữ liệu và bảo trì. Vui lòng quay lại sau ít phút.",
-  "eta": "admin đang update code lên server đợi một tí",
+  "eta": "",
+  "autoReopenAt": "",
   "contactUrl": "https://www.facebook.com/lkimlam16511",
   "contactLabel": "IB Admin qua Facebook",
   "realtimeUrl": "",
   "repo": "thongdithahaha-web/lichsu",
   "branch": "main",
-  "updatedAt": "2026-12-14T13:40:24.241Z"
+  "updatedAt": "2026-12-14T14:20:00.000Z"
 }
