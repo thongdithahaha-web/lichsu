@@ -362,6 +362,156 @@
       cursor: pointer;
     }
     .admin-banner-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    /* Widget Liên hệ Admin nổi góc phải dưới (đồng bộ từ lkimlamdevcode) */
+    #contact-widget {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+    }
+    .widget-btn {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+      color: #ffffff;
+      cursor: pointer;
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.48);
+      transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.28s ease;
+    }
+    .widget-btn:hover {
+      transform: scale(1.09);
+      box-shadow: 0 10px 30px rgba(236, 72, 153, 0.68);
+    }
+    .widget-btn::before {
+      content: "";
+      pointer-events: none;
+      border: 2px solid rgba(236, 72, 153, 0.55);
+      border-radius: 50%;
+      position: absolute;
+      inset: -6px;
+      animation: 2.4s cubic-bezier(0.25, 0, 0.2, 1) infinite contactPulse;
+    }
+    @keyframes contactPulse {
+      0% { opacity: 0.85; transform: scale(0.9); }
+      55% { opacity: 0; transform: scale(1.32); }
+      100% { opacity: 0; transform: scale(0.9); }
+    }
+    .widget-menu {
+      position: absolute;
+      bottom: 60px;
+      right: 0;
+      min-width: 162px;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(18, 22, 34, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.58), 0 0 22px rgba(236, 72, 153, 0.18);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      animation: 0.22s cubic-bezier(0.16, 1, 0.3, 1) widgetMenuIn;
+    }
+    .widget-menu.show { display: flex; }
+    @keyframes widgetMenuIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .widget-menu a,
+    .widget-menu button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #f8fafc;
+      font-family: var(--font-hand);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+    .widget-menu a:hover {
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateX(3px);
+    }
+    .widget-menu button.donate-widget-item:hover {
+      background: rgba(236, 72, 153, 0.16);
+      transform: translateX(3px);
+    }
+    .widget-menu button.widget-close-item {
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f87171;
+      border-radius: 0 0 10px 10px;
+    }
+    .widget-menu button.widget-close-item:hover {
+      background: rgba(239, 68, 68, 0.16);
+    }
+    .widget-tooltip {
+      position: absolute;
+      bottom: 7px;
+      right: 60px;
+      white-space: nowrap;
+      padding: 7px 28px 7px 13px;
+      border-radius: 20px;
+      background: rgba(18, 22, 34, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      font-family: var(--font-hand);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+      animation: 2.2s ease-in-out infinite alternate pulseTooltip;
+    }
+    .widget-tooltip::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -6px;
+      transform: translateY(-50%);
+      border: 6px solid transparent;
+      border-left-color: rgba(18, 22, 34, 0.94);
+      border-right-width: 0;
+    }
+    .tooltip-close-btn {
+      position: absolute;
+      top: 50%;
+      right: 7px;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+    .tooltip-close-btn:hover { color: #f87171; }
+    #tooltip-text {
+      display: inline-block;
+      opacity: 1;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #tooltip-text.fade-out {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    @keyframes pulseTooltip {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-3px); }
+    }
   </style>
 </head>
 <body class="bg-[#08152e] text-slate-100 selection:bg-amber-400/30 selection:text-amber-100">
@@ -2079,6 +2229,234 @@
       });
 
       checkRemoteState();
+    })();
+  </script>
+
+  <!-- WIDGET LIÊN HỆ ADMIN NỔI GÓC PHẢI DƯỚI (từ lkimlamdevcode) -->
+  <div id="contact-widget">
+    <div id="widget-tooltip" class="widget-tooltip">
+      <span id="tooltip-text">Nhắn cho Admin nhé!</span>
+      <button id="btn-close-tooltip" type="button" class="tooltip-close-btn" aria-label="Đóng lời nhắc">×</button>
+    </div>
+
+    <div id="widget-menu" class="widget-menu" role="menu">
+      <a href="https://zalo.me/0935265610" target="_blank" rel="noopener noreferrer" role="menuitem">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="#0088ff" aria-hidden="true">
+          <path d="M12 3C6.48 3 2 6.86 2 11.62c0 2.55 1.3 4.84 3.36 6.41-.14 1.1-.6 2.38-1.22 3.16-.17.22.02.53.29.47 1.65-.37 3.22-1.15 4.2-1.78 1.07.33 2.2.5 3.37.5 5.52 0 10-3.86 10-8.76C22 6.86 17.52 3 12 3zm-3.5 9.8a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm3.5 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm3.5 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/>
+        </svg>
+        <span>Zalo</span>
+      </a>
+      <a href="https://www.facebook.com/lkimlam16511" target="_blank" rel="noopener noreferrer" role="menuitem">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="#1877f2" aria-hidden="true">
+          <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
+        </svg>
+        <span>Facebook</span>
+      </a>
+      <a href="https://www.tiktok.com/@lkimlam_165" target="_blank" rel="noopener noreferrer" role="menuitem">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="#ff0050" aria-hidden="true">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.048.875.14V9.4a6.33 6.33 0 0 0-.875-.06A6.34 6.34 0 0 0 3.14 15.7a6.34 6.34 0 0 0 10.86 4.43c1.24-1.24 1.88-2.9 1.88-4.7V8.76a8.28 8.28 0 0 0 4.83 1.55V6.86c-.39 0-.77-.06-1.12-.17z"/>
+        </svg>
+        <span>TikTok</span>
+      </a>
+      <button id="btn-open-donate" type="button" class="donate-widget-item" role="menuitem">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="#ec4899" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span>Ủng hộ</span>
+      </button>
+      <button id="btn-hide-contact-widget" type="button" class="widget-close-item" role="menuitem">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+        <span>Tắt nút này</span>
+      </button>
+    </div>
+
+    <button id="btn-contact-fab" type="button" class="widget-btn" title="Liên hệ Admin (Lê Kim Lâm DEV)" aria-label="Liên hệ Admin">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- MODAL ỦNG HỘ TÁC GIẢ (Lê Kim Lâm DEV - Vietcombank 9935265610) -->
+  <div
+    id="donate-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Ủng hộ Lê Kim Lâm DEV"
+    class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4"
+  >
+    <div id="donate-modal-card" class="relative w-full max-w-[390px] max-h-[92vh] overflow-y-auto rounded-2xl border border-pink-500/35 bg-[#111827] p-5 sm:p-6 text-center text-zinc-100 shadow-2xl shadow-black/70">
+      <button
+        id="btn-close-donate"
+        type="button"
+        aria-label="Đóng cửa sổ ủng hộ"
+        class="absolute top-3.5 right-3.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-800/90 hover:bg-pink-600 text-zinc-300 hover:text-white transition cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300 text-xs font-bold mb-2">
+        <span>♥</span>
+        <span>Ủng hộ tác giả</span>
+      </div>
+
+      <h3 class="text-lg font-extrabold text-white mb-1">Mời Lê Kim Lâm DEV ly cà phê</h3>
+      <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+        Quét mã VietQR bên dưới để tiếp thêm động lực duy trì và phát triển các trang ôn tập miễn phí.
+      </p>
+
+      <div class="bg-white/95 rounded-2xl p-2.5 mb-4 shadow-lg border border-white/20 flex items-center justify-center">
+        <img
+          src="./assets/vietqr-lekimlam.jpg"
+          alt="Mã QR Vietcombank - LE KIM LAM - 9935265610"
+          class="w-full max-w-[230px] max-h-[320px] h-auto rounded-xl object-contain block mx-auto"
+        />
+      </div>
+
+      <div class="bg-zinc-900/90 border border-white/10 rounded-xl p-3.5 text-left space-y-2.5 mb-4">
+        <div class="flex items-center justify-between text-xs gap-2">
+          <span class="text-zinc-400">Ngân hàng</span>
+          <span class="font-bold text-emerald-400">Vietcombank</span>
+        </div>
+        <div class="flex items-center justify-between text-xs gap-2">
+          <span class="text-zinc-400">Chủ tài khoản</span>
+          <span class="font-bold text-white tracking-wide">LE KIM LAM</span>
+        </div>
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] text-zinc-400">Số tài khoản</div>
+            <div class="font-mono text-base font-extrabold text-white tracking-wider tabular-nums">9935265610</div>
+          </div>
+          <button
+            id="btn-copy-stk"
+            type="button"
+            class="px-3.5 py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-pink-500 to-violet-600 hover:from-pink-600 hover:to-violet-700 text-white shadow-md shadow-pink-500/25 transition cursor-pointer shrink-0"
+          >
+            Sao chép
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-zinc-400">Cảm ơn bạn rất nhiều vì đã đồng hành cùng Lê Kim Lâm DEV!</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const widgetEl = document.getElementById("contact-widget");
+      const fabBtn = document.getElementById("btn-contact-fab");
+      const menuEl = document.getElementById("widget-menu");
+      const tooltipEl = document.getElementById("widget-tooltip");
+      const tooltipTextEl = document.getElementById("tooltip-text");
+      const closeTooltipBtn = document.getElementById("btn-close-tooltip");
+      const hideWidgetBtn = document.getElementById("btn-hide-contact-widget");
+      const openDonateBtn = document.getElementById("btn-open-donate");
+      const donateModalEl = document.getElementById("donate-modal");
+      const donateCardEl = document.getElementById("donate-modal-card");
+      const closeDonateBtn = document.getElementById("btn-close-donate");
+      const copyStkBtn = document.getElementById("btn-copy-stk");
+
+      if (!widgetEl || !fabBtn || !menuEl) return;
+
+      const MESSAGES = [
+        "Nhắn cho Admin nhé!",
+        "Ôn tập 5 môn miễn phí!",
+        "Cần hỗ trợ? IB ngay!",
+        "Lê Kim Lâm DEV"
+      ];
+      let msgIdx = 0;
+      let tooltipVisible = true;
+
+      const rotateTimer = setInterval(() => {
+        if (!tooltipVisible || !tooltipEl || tooltipEl.classList.contains("hidden")) return;
+        tooltipTextEl.classList.add("fade-out");
+        setTimeout(() => {
+          msgIdx = (msgIdx + 1) % MESSAGES.length;
+          tooltipTextEl.textContent = MESSAGES[msgIdx];
+          tooltipTextEl.classList.remove("fade-out");
+        }, 350);
+      }, 3600);
+
+      function setMenuOpen(open) {
+        menuEl.classList.toggle("show", open);
+        if (open && tooltipEl) {
+          tooltipVisible = false;
+          tooltipEl.classList.add("hidden");
+        }
+      }
+
+      fabBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        setMenuOpen(!menuEl.classList.contains("show"));
+      });
+
+      closeTooltipBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        tooltipVisible = false;
+        tooltipEl.classList.add("hidden");
+      });
+
+      hideWidgetBtn.addEventListener("click", () => {
+        clearInterval(rotateTimer);
+        widgetEl.classList.add("hidden");
+      });
+
+      document.addEventListener("click", (ev) => {
+        if (menuEl.classList.contains("show") && !widgetEl.contains(ev.target)) {
+          setMenuOpen(false);
+        }
+      });
+
+      function closeDonateModal() {
+        donateModalEl.classList.add("hidden");
+      }
+
+      openDonateBtn.addEventListener("click", () => {
+        setMenuOpen(false);
+        donateModalEl.classList.remove("hidden");
+      });
+
+      closeDonateBtn.addEventListener("click", closeDonateModal);
+      donateModalEl.addEventListener("click", closeDonateModal);
+      donateCardEl.addEventListener("click", (ev) => ev.stopPropagation());
+
+      window.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && !donateModalEl.classList.contains("hidden")) {
+          closeDonateModal();
+        }
+      });
+
+      copyStkBtn.addEventListener("click", async () => {
+        const stk = "9935265610";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(stk);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = stk;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+        } catch (_) {}
+        const old = copyStkBtn.textContent;
+        copyStkBtn.textContent = "Đã sao chép!";
+        copyStkBtn.classList.add("from-emerald-500", "to-emerald-600");
+        copyStkBtn.classList.remove("from-pink-500", "to-violet-600");
+        setTimeout(() => {
+          copyStkBtn.textContent = old;
+          copyStkBtn.classList.remove("from-emerald-500", "to-emerald-600");
+          copyStkBtn.classList.add("from-pink-500", "to-violet-600");
+        }, 2000);
+      });
     })();
   </script>
 </body>
