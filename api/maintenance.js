@@ -1,6 +1,6 @@
-import { put, list, get as blobGet } from "@vercel/blob";
+import { put, list, del } from "@vercel/blob";
 
-const BLOB_PATH = "lekimlam-maintenance-state.json";
+const BLOB_PREFIX = "maintenance-v2/";
 
 const DEFAULT_STATE = {
   enabled: false,
@@ -16,7 +16,6 @@ const DEFAULT_STATE = {
   updatedAt: "1970-01-01T00:00:00.000Z"
 };
 
-// Warm-instance fallback only when BLOB_READ_WRITE_TOKEN is not yet provisioned
 let memoryState = null;
 
 function jsonResponse(payload, status = 200) {
@@ -70,38 +69,37 @@ function hasBlobToken() {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
+function extractVersionTs(pathname, uploadedAt) {
+  const m = String(pathname || "").match(/state-(\d+)-/);
+  if (m) return Number(m[1]) || 0;
+  const t = Date.parse(uploadedAt || "");
+  return Number.isFinite(t) ? t : 0;
+}
+
 async function readStateFromStorage() {
   if (!hasBlobToken()) {
     return { state: memoryState ? normalizeState(memoryState) : { ...DEFAULT_STATE }, storage: "memory-fallback" };
   }
 
   try {
-    if (typeof blobGet === "function") {
-      const res = await blobGet(BLOB_PATH, { access: "public", useCache: false });
-      if (res && res.statusCode === 200 && res.stream) {
-        const text = await new Response(res.stream).text();
-        const parsed = JSON.parse(text);
-        return { state: normalizeState(parsed), storage: "vercel-blob" };
+    const { blobs } = await list({ prefix: BLOB_PREFIX, limit: 20 });
+    if (blobs && blobs.length > 0) {
+      const sorted = [...blobs].sort(
+        (a, b) => extractVersionTs(b.pathname, b.uploadedAt) - extractVersionTs(a.pathname, a.uploadedAt)
+      );
+      const latest = sorted[0];
+      if (latest && latest.url) {
+        const fetched = await fetch(latest.url, { cache: "no-store" });
+        if (fetched.ok) {
+          const parsed = await fetched.json();
+          const state = normalizeState(parsed);
+          memoryState = state;
+          return { state, storage: "vercel-blob" };
+        }
       }
     }
   } catch (err) {
-    // Fall back to list() lookup if blob does not exist yet or SDK signature differs
-    console.error("[maintenance] blobGet fallback:", err && err.message ? err.message : err);
-  }
-
-  try {
-    const { blobs } = await list({ prefix: BLOB_PATH, limit: 5 });
-    const exact = (blobs || []).find((b) => b.pathname === BLOB_PATH) || (blobs || [])[0];
-    if (exact && exact.url) {
-      const sep = exact.url.includes("?") ? "&" : "?";
-      const fetched = await fetch(exact.url + sep + "_t=" + Date.now(), { cache: "no-store" });
-      if (fetched.ok) {
-        const parsed = await fetched.json();
-        return { state: normalizeState(parsed), storage: "vercel-blob" };
-      }
-    }
-  } catch (err) {
-    console.error("[maintenance] blob list read error:", err && err.message ? err.message : err);
+    console.error("[maintenance] blob list/read error:", err && err.message ? err.message : err);
   }
 
   return { state: memoryState ? normalizeState(memoryState) : { ...DEFAULT_STATE }, storage: "vercel-blob" };
@@ -115,13 +113,29 @@ async function writeStateToStorage(state) {
     return { state: normalized, storage: "memory-fallback" };
   }
 
-  await put(BLOB_PATH, JSON.stringify(normalized, null, 2), {
+  // Immutable unique key per write -> zero CDN stale cache!
+  const rand = Math.random().toString(36).slice(2, 8);
+  const newPath = BLOB_PREFIX + "state-" + Date.now() + "-" + rand + ".json";
+
+  const created = await put(newPath, JSON.stringify(normalized, null, 2), {
     access: "public",
     addRandomSuffix: false,
-    allowOverwrite: true,
     contentType: "application/json; charset=utf-8",
     cacheControlMaxAge: 0
   });
+
+  // Clean up old version blobs so the store stays tiny (keep latest)
+  try {
+    const { blobs } = await list({ prefix: BLOB_PREFIX, limit: 30 });
+    const staleUrls = (blobs || [])
+      .filter((b) => b.url !== created.url && b.pathname !== newPath)
+      .map((b) => b.url);
+    if (staleUrls.length > 0) {
+      await del(staleUrls);
+    }
+  } catch (err) {
+    console.error("[maintenance] cleanup old blobs error:", err && err.message ? err.message : err);
+  }
 
   return { state: normalized, storage: "vercel-blob" };
 }
@@ -220,7 +234,6 @@ export async function POST(request) {
       updatedAt: new Date().toISOString()
     });
 
-    // If admin turns on maintenance with a past autoReopenAt, clear autoReopenAt so it doesn't immediately unlock
     if (nextState.enabled && nextState.autoReopenAt) {
       const ts = Date.parse(nextState.autoReopenAt);
       if (!Number.isFinite(ts) || ts <= Date.now()) {
