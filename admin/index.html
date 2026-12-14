@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lê Kim Lâm DEV • Quản trị Bảo trì 3D</title>
+  <title>Lê Kim Lâm DEV • Quản trị Hệ thống 3D</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -43,7 +43,6 @@
     .font-hand { font-family: var(--font-hand); }
     .txt-shadow { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
 
-    /* Live full-bleed 3D Christmas Tree canvas */
     #xmas-3d-bg {
       position: fixed;
       inset: 0;
@@ -56,41 +55,39 @@
       height: 100% !important;
     }
 
-    /* Crystal-clear transparent card — KHÔNG backdrop-blur để thấy rõ cây thông 3D */
     .xmas-clear-card {
       border-radius: 20px;
       border: 1px solid rgba(255, 255, 255, 0.30);
-      background: rgba(6, 18, 41, 0.38);
-      box-shadow: 0 18px 50px rgba(3, 10, 26, 0.46);
+      background: rgba(6, 18, 41, 0.40);
+      box-shadow: 0 18px 50px rgba(3, 10, 26, 0.48);
     }
 
     .xmas-input {
       width: 100%;
-      border-radius: 12px;
+      border-radius: 11px;
       border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(5, 16, 36, 0.54);
-      padding: 8px 12px;
-      font-size: 13px;
+      background: rgba(5, 16, 36, 0.58);
+      padding: 7px 11px;
+      font-size: 12.5px;
       color: #ffffff;
       outline: none;
       transition: border-color 0.14s ease, background-color 0.14s ease;
     }
-    .xmas-input::placeholder { color: rgba(226, 232, 240, 0.52); }
+    .xmas-input::placeholder { color: rgba(226, 232, 240, 0.50); }
     .xmas-input:focus {
-      border-color: rgba(255, 229, 163, 0.85);
-      background: rgba(5, 16, 36, 0.72);
+      border-color: rgba(255, 229, 163, 0.88);
+      background: rgba(5, 16, 36, 0.78);
     }
-    input[type="datetime-local"].xmas-input {
-      color-scheme: dark;
-    }
+    select.xmas-input option { background: #091836; color: #ffffff; }
+    input[type="datetime-local"].xmas-input { color-scheme: dark; }
 
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.38);
+      background: rgba(148, 163, 184, 0.42);
       border-radius: 999px;
     }
-    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.68); }
 
     body.view-3d-mode #admin-stage,
     body.view-3d-mode #login-stage {
@@ -108,8 +105,8 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
       background: rgba(5, 16, 36, 0.45);
       color: #f8fafc;
-      padding: 5px 11px;
-      font-size: 12px;
+      padding: 4px 10px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.14s ease;
@@ -118,6 +115,27 @@
     .preset-btn.is-active {
       border-color: rgba(255, 229, 163, 0.9);
       background: rgba(255, 229, 163, 0.22);
+      color: #ffe5a3;
+    }
+
+    .admin-tab-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(248, 250, 252, 0.9);
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .admin-tab-btn:hover { background: rgba(255, 255, 255, 0.20); }
+    .admin-tab-btn.is-active {
+      border-color: rgba(255, 229, 163, 0.88);
+      background: rgba(5, 16, 36, 0.72);
       color: #ffe5a3;
     }
   </style>
@@ -209,10 +227,10 @@
   <!-- MÀN HÌNH 1: ĐĂNG NHẬP QUẢN TRỊ -->
   <div id="login-stage" class="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-3 pt-12 pb-4">
     <form id="login-form" class="xmas-clear-card pointer-events-auto w-full max-w-[390px] p-6 text-white">
-      <div class="font-hand text-xs font-bold text-sky-200 txt-shadow">Lê Kim Lâm DEV • Trung tâm Điều khiển</div>
+      <div class="font-hand text-xs font-bold text-sky-200 txt-shadow">Lê Kim Lâm DEV • Trung tâm Quản trị</div>
       <h1 class="font-display text-2xl font-bold text-[#ffe5a3] mt-1 txt-shadow">Đăng nhập Quản trị</h1>
       <p class="text-xs text-white/85 mt-1.5 leading-relaxed txt-shadow">
-        Nhập mã quản trị để bật/tắt bảo trì 1 chạm và hẹn giờ tự động mở lại (không cần GitHub Token trên Vercel).
+        Điều khiển bảo trì 1 chạm, hẹn giờ tự mở, chỉnh sửa toàn bộ câu hỏi 5 môn và tải nhạc lên Vercel Blob vĩnh viễn.
       </p>
 
       <div class="mt-4">
@@ -250,229 +268,525 @@
     </form>
   </div>
 
-  <!-- MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN BẢO TRÌ TRONG SUỐT 3D -->
+  <!-- MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN 3 TAB TRONG SUỐT 3D -->
   <div id="admin-stage" class="hidden pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-3 pt-14 pb-4">
-    <main class="xmas-clear-card pointer-events-auto flex max-h-[calc(100vh-74px)] w-full max-w-[680px] flex-col overflow-hidden text-white">
-      <!-- Header của thẻ Admin -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/18 px-5 py-3.5">
-        <div>
-          <div class="font-hand text-[11px] font-bold text-sky-200 txt-shadow">Lê Kim Lâm DEV • Đồng bộ tức thì không cần GitHub Token</div>
-          <h1 class="font-display text-lg font-bold text-[#ffe5a3] leading-snug txt-shadow">Quản trị Bảo trì &amp; Hẹn giờ Mở lại</h1>
+    <main class="xmas-clear-card pointer-events-auto flex max-h-[calc(100vh-74px)] w-full max-w-[780px] flex-col overflow-hidden text-white">
+      <!-- Header + 3 Tab -->
+      <div class="border-b border-white/18 px-5 py-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-hand text-[11px] font-bold text-sky-200 txt-shadow">Lê Kim Lâm DEV • Đồng bộ vĩnh viễn trên Vercel Blob Store</div>
+            <h1 class="font-display text-lg font-bold text-[#ffe5a3] leading-snug txt-shadow">Trung tâm Quản trị Hệ thống</h1>
+          </div>
+          <span
+            id="sync-badge"
+            class="inline-flex items-center gap-1.5 rounded-full border border-white/28 bg-[#051024]/55 px-3 py-1 text-[11px] font-bold text-sky-100"
+          >
+            <span class="h-2 w-2 rounded-full bg-current"></span>
+            <span>Đang kiểm tra kết nối...</span>
+          </span>
         </div>
-        <span
-          id="sync-badge"
-          class="inline-flex items-center gap-1.5 rounded-full border border-white/28 bg-[#051024]/55 px-3 py-1 text-[11px] font-bold text-sky-100"
-        >
-          <span class="h-2 w-2 rounded-full bg-current"></span>
-          <span>Đang kiểm tra kết nối...</span>
-        </span>
+
+        <div class="flex flex-wrap items-center gap-1.5" id="admin-tabs">
+          <button type="button" data-tab="maint" class="admin-tab-btn is-active">
+            <span>Bảo trì &amp; Hẹn giờ</span>
+          </button>
+          <button type="button" data-tab="questions" class="admin-tab-btn">
+            <span>Quản lý Câu hỏi</span>
+            <span id="badge-q-total" class="rounded-full bg-white/18 px-1.5 py-0.2 text-[10px]">510</span>
+          </button>
+          <button type="button" data-tab="music" class="admin-tab-btn">
+            <span>Kho Nhạc (Blob Store)</span>
+            <span id="badge-music-total" class="rounded-full bg-[#ff5a70] text-white px-1.5 py-0.2 text-[10px]">0</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Thân cuộn gọn -->
-      <div class="custom-scroll flex-1 space-y-4 overflow-y-auto px-5 py-4">
-        <!-- 1. CÔNG TẮC 1-CLICK + ĐẾM NGƯỢC -->
-        <section id="switch-box" class="rounded-2xl border border-white/25 bg-[#051024]/48 p-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200/90">Trạng thái hiện tại</div>
-              <div id="switch-status-text" class="text-lg font-extrabold mt-0.5 txt-shadow">Đang kiểm tra...</div>
-              <div id="switch-meta" class="text-[11.5px] text-white/80 mt-0.5">Cập nhật gần nhất: —</div>
-            </div>
+      <!-- Thân cuộn -->
+      <div class="custom-scroll flex-1 overflow-y-auto px-5 py-4">
+        <!-- ==================== TAB 1: BẢO TRÌ & HẸN GIỜ ==================== -->
+        <div id="tab-panel-maint" class="space-y-4">
+          <section id="switch-box" class="rounded-2xl border border-white/25 bg-[#051024]/48 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200/90">Trạng thái hiện tại</div>
+                <div id="switch-status-text" class="text-lg font-extrabold mt-0.5 txt-shadow">Đang kiểm tra...</div>
+                <div id="switch-meta" class="text-[11.5px] text-white/80 mt-0.5">Cập nhật gần nhất: —</div>
+              </div>
 
-            <button
-              id="btn-toggle-maint"
-              type="button"
-              disabled
-              class="rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] disabled:opacity-55 px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(255,90,112,0.34)] cursor-pointer transition min-w-[205px]"
-            >
-              Đang tải...
-            </button>
-          </div>
-
-          <!-- Khung đếm ngược khi đang hẹn giờ mở lại -->
-          <div
-            id="admin-countdown-bar"
-            class="hidden mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ffe5a3]/45 bg-[#040d1d]/70 px-3.5 py-2.5"
-          >
-            <div>
-              <div class="text-[11px] font-bold text-sky-200">Đang hẹn giờ tự động mở lại</div>
-              <div id="admin-countdown-at" class="text-[11px] text-white/80"></div>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span
-                id="admin-countdown-val"
-                class="font-mono text-base font-extrabold text-[#ffe5a3] tracking-wider"
-              >00:00:00</span>
               <button
-                id="btn-clear-timer-live"
+                id="btn-toggle-maint"
                 type="button"
-                class="rounded-full border border-white/28 bg-white/12 hover:bg-white/22 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                disabled
+                class="rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] disabled:opacity-55 px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(255,90,112,0.34)] cursor-pointer transition min-w-[205px]"
               >
-                Huỷ hẹn giờ
+                Đang tải...
               </button>
             </div>
-          </div>
 
-          <div id="toggle-feedback" class="hidden mt-3 rounded-xl border px-3 py-2 text-xs font-semibold"></div>
-        </section>
+            <div
+              id="admin-countdown-bar"
+              class="hidden mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ffe5a3]/45 bg-[#040d1d]/70 px-3.5 py-2.5"
+            >
+              <div>
+                <div class="text-[11px] font-bold text-sky-200">Đang hẹn giờ tự động mở lại</div>
+                <div id="admin-countdown-at" class="text-[11px] text-white/80"></div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="admin-countdown-val" class="font-mono text-base font-extrabold text-[#ffe5a3] tracking-wider">00:00:00</span>
+                <button
+                  id="btn-clear-timer-live"
+                  type="button"
+                  class="rounded-full border border-white/28 bg-white/12 hover:bg-white/22 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                >
+                  Huỷ hẹn giờ
+                </button>
+              </div>
+            </div>
 
-        <!-- 2. HẸN GIỜ TỰ ĐỘNG MỞ LẠI -->
-        <section class="rounded-2xl border border-white/22 bg-[#051024]/40 p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="toggle-feedback" class="hidden mt-3 rounded-xl border px-3 py-2 text-xs font-semibold"></div>
+          </section>
+
+          <section class="rounded-2xl border border-white/22 bg-[#051024]/40 p-4 space-y-3">
             <div>
               <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">Hẹn giờ tự động mở lại trang</h2>
-              <p class="text-[11.5px] text-white/80">Hết giờ đếm ngược, trang sẽ tự mở khóa cho học sinh mà Admin không cần bấm tay.</p>
+              <p class="text-[11.5px] text-white/80">Hết giờ đếm ngược, trang sẽ tự mở khóa cho học sinh ngay lập tức.</p>
             </div>
-          </div>
 
-          <div class="flex flex-wrap items-center gap-1.5" id="timer-presets">
-            <button type="button" data-mins="0" class="preset-btn is-active">Không hẹn</button>
-            <button type="button" data-mins="15" class="preset-btn">+15 phút</button>
-            <button type="button" data-mins="30" class="preset-btn">+30 phút</button>
-            <button type="button" data-mins="60" class="preset-btn">+1 giờ</button>
-            <button type="button" data-mins="120" class="preset-btn">+2 giờ</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2.5 items-end">
-            <div>
-              <label for="inp-auto-reopen" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">
-                Hoặc chọn ngày giờ mở lại cụ thể
-              </label>
-              <input id="inp-auto-reopen" type="datetime-local" class="xmas-input" />
+            <div class="flex flex-wrap items-center gap-1.5" id="timer-presets">
+              <button type="button" data-mins="0" class="preset-btn is-active">Không hẹn</button>
+              <button type="button" data-mins="15" class="preset-btn">+15 phút</button>
+              <button type="button" data-mins="30" class="preset-btn">+30 phút</button>
+              <button type="button" data-mins="60" class="preset-btn">+1 giờ</button>
+              <button type="button" data-mins="120" class="preset-btn">+2 giờ</button>
             </div>
-            <button
-              id="btn-apply-timer"
-              type="button"
-              class="rounded-xl border border-[#ffe5a3]/55 bg-[#ffe5a3]/20 hover:bg-[#ffe5a3]/32 px-4 py-2 text-xs font-bold text-[#ffe5a3] cursor-pointer transition whitespace-nowrap h-[37px]"
-            >
-              Bật bảo trì theo giờ hẹn
-            </button>
-          </div>
-        </section>
 
-        <!-- 3. NỘI DUNG TRANG BẢO TRÌ -->
-        <section class="rounded-2xl border border-white/22 bg-[#051024]/40 p-4 space-y-3">
-          <div>
-            <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">Nội dung hiển thị khi bảo trì</h2>
-            <p class="text-[11.5px] text-white/80">Hiển thị trong suốt ngay trên nền Cây Thông 3D.</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label for="inp-title" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Tiêu đề</label>
-              <input id="inp-title" type="text" placeholder="Hệ thống đang bảo trì" class="xmas-input" />
-            </div>
-            <div>
-              <label for="inp-eta" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Ghi chú thêm (tuỳ chọn)</label>
-              <input id="inp-eta" type="text" placeholder="VD: Đang cập nhật đề thi mới..." class="xmas-input" />
-            </div>
-          </div>
-
-          <div>
-            <label for="inp-message" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Thông báo chi tiết</label>
-            <textarea
-              id="inp-message"
-              rows="2"
-              placeholder="Trang ôn tập đang được cập nhật dữ liệu và bảo trì..."
-              class="xmas-input resize-y"
-            ></textarea>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label for="inp-contact-url" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Link Facebook Admin</label>
-              <input id="inp-contact-url" type="url" placeholder="https://www.facebook.com/lkimlam16511" class="xmas-input" />
-            </div>
-            <div>
-              <label for="inp-contact-label" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Chữ trên nút liên hệ</label>
-              <input id="inp-contact-label" type="text" placeholder="IB Admin qua Facebook" class="xmas-input" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2.5 items-end">
+              <div>
+                <label for="inp-auto-reopen" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">
+                  Hoặc chọn ngày giờ mở lại cụ thể
+                </label>
+                <input id="inp-auto-reopen" type="datetime-local" class="xmas-input" />
+              </div>
               <button
-                id="btn-save-content"
+                id="btn-apply-timer"
                 type="button"
-                class="rounded-xl border border-white/35 bg-white/16 hover:bg-white/26 px-4 py-2 text-xs font-bold text-white cursor-pointer transition"
+                class="rounded-xl border border-[#ffe5a3]/55 bg-[#ffe5a3]/20 hover:bg-[#ffe5a3]/32 px-4 py-2 text-xs font-bold text-[#ffe5a3] cursor-pointer transition whitespace-nowrap h-[35px]"
               >
-                Lưu nội dung &amp; Đồng bộ
-              </button>
-              <button
-                id="btn-reset-default"
-                type="button"
-                class="rounded-xl border border-white/22 bg-transparent hover:bg-white/12 px-3 py-2 text-xs font-semibold text-white/85 cursor-pointer transition"
-              >
-                Khôi phục mặc định
+                Bật bảo trì theo giờ hẹn
               </button>
             </div>
-            <span class="text-[11px] text-sky-200/80">Mặc định: lkimlam16511</span>
-          </div>
-        </section>
+          </section>
 
-        <!-- 4. CẤU HÌNH DỰ PHÒNG (CHỈ DÙNG KHI CHẠY GITHUB PAGES KHÔNG CÓ VERCEL API) -->
-        <details id="fallback-cfg-details" class="rounded-2xl border border-white/18 bg-[#051024]/35 px-4 py-3">
-          <summary class="cursor-pointer select-none text-xs font-bold text-sky-200/90">
-            Tuỳ chọn dự phòng (chỉ cần nếu chạy trên GitHub Pages, trên Vercel đã tự đồng bộ sẵn)
-          </summary>
+          <section class="rounded-2xl border border-white/22 bg-[#051024]/40 p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">Nội dung hiển thị khi bảo trì</h2>
+              <p class="text-[11.5px] text-white/80">Hiển thị trong suốt ngay trên nền Cây Thông 3D.</p>
+            </div>
 
-          <div class="mt-3 space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label for="cfg-repo" class="block text-xs font-bold text-white/90 mb-1">GitHub Repo (username/repo)</label>
-                <input id="cfg-repo" type="text" placeholder="thongdithahaha-web/lichsu" class="xmas-input" />
+                <label for="inp-title" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Tiêu đề</label>
+                <input id="inp-title" type="text" placeholder="Hệ thống đang bảo trì" class="xmas-input" />
               </div>
               <div>
-                <label for="cfg-branch" class="block text-xs font-bold text-white/90 mb-1">Nhánh (Branch)</label>
-                <input id="cfg-branch" type="text" placeholder="main" class="xmas-input" />
+                <label for="inp-eta" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Ghi chú thêm (tuỳ chọn)</label>
+                <input id="inp-eta" type="text" placeholder="VD: Đang cập nhật đề thi mới..." class="xmas-input" />
               </div>
             </div>
 
             <div>
-              <label for="cfg-token" class="block text-xs font-bold text-white/90 mb-1">GitHub Token (không bắt buộc trên Vercel)</label>
-              <input id="cfg-token" type="password" autocomplete="off" placeholder="github_pat_..." class="xmas-input" />
+              <label for="inp-message" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Thông báo chi tiết</label>
+              <textarea id="inp-message" rows="2" placeholder="Trang ôn tập đang được cập nhật..." class="xmas-input resize-y"></textarea>
             </div>
 
-            <div>
-              <label for="cfg-realtime-url" class="block text-xs font-bold text-white/90 mb-1">Firebase RTDB URL (tuỳ chọn)</label>
-              <input id="cfg-realtime-url" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com/maintenance.json" class="xmas-input" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inp-contact-url" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Link Facebook Admin</label>
+                <input id="inp-contact-url" type="url" placeholder="https://www.facebook.com/lkimlam16511" class="xmas-input" />
+              </div>
+              <div>
+                <label for="inp-contact-label" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Chữ trên nút liên hệ</label>
+                <input id="inp-contact-label" type="text" placeholder="IB Admin qua Facebook" class="xmas-input" />
+              </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="btn-save-content"
+                  type="button"
+                  class="rounded-xl border border-white/35 bg-white/16 hover:bg-white/26 px-4 py-2 text-xs font-bold text-white cursor-pointer transition"
+                >
+                  Lưu nội dung &amp; Đồng bộ
+                </button>
+                <button
+                  id="btn-reset-default"
+                  type="button"
+                  class="rounded-xl border border-white/22 bg-transparent hover:bg-white/12 px-3 py-2 text-xs font-semibold text-white/85 cursor-pointer transition"
+                >
+                  Khôi phục mặc định
+                </button>
+              </div>
+              <span class="text-[11px] text-sky-200/80">Mặc định: lkimlam16511</span>
+            </div>
+          </section>
+
+          <details class="rounded-2xl border border-white/18 bg-[#051024]/35 px-4 py-3">
+            <summary class="cursor-pointer select-none text-xs font-bold text-sky-200/90">
+              Tuỳ chọn dự phòng (chỉ dùng nếu chạy GitHub Pages, trên Vercel đã tự đồng bộ sẵn)
+            </summary>
+            <div class="mt-3 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="cfg-repo" class="block text-xs font-bold text-white/90 mb-1">GitHub Repo</label>
+                  <input id="cfg-repo" type="text" placeholder="thongdithahaha-web/lichsu" class="xmas-input" />
+                </div>
+                <div>
+                  <label for="cfg-branch" class="block text-xs font-bold text-white/90 mb-1">Nhánh (Branch)</label>
+                  <input id="cfg-branch" type="text" placeholder="main" class="xmas-input" />
+                </div>
+              </div>
+              <div>
+                <label for="cfg-token" class="block text-xs font-bold text-white/90 mb-1">GitHub Token (không cần trên Vercel)</label>
+                <input id="cfg-token" type="password" autocomplete="off" placeholder="github_pat_..." class="xmas-input" />
+              </div>
+              <div>
+                <label for="cfg-realtime-url" class="block text-xs font-bold text-white/90 mb-1">Firebase RTDB URL (tuỳ chọn)</label>
+                <input id="cfg-realtime-url" type="url" placeholder="https://.../maintenance.json" class="xmas-input" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="btn-save-cfg" type="button" class="rounded-xl border border-white/30 bg-white/15 hover:bg-white/25 px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer">
+                  Kiểm tra &amp; Lưu cấu hình phụ
+                </button>
+                <button id="btn-clear-cfg" type="button" class="rounded-xl border border-white/20 bg-transparent hover:bg-white/12 px-3 py-1.5 text-xs font-semibold text-white/80 cursor-pointer">
+                  Xoá cấu hình phụ
+                </button>
+              </div>
+              <div id="cfg-feedback" class="hidden rounded-xl border px-3 py-2 text-xs font-semibold"></div>
+            </div>
+          </details>
+
+          <section class="rounded-2xl border border-white/18 bg-[#051024]/35 p-3.5">
+            <div class="text-xs font-bold text-[#ffe5a3] mb-1.5">Nhật ký hoạt động</div>
+            <ul id="sync-log" class="custom-scroll max-h-28 overflow-y-auto space-y-1 font-mono text-[11px] text-sky-100/85">
+              <li>Đang khởi tạo...</li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- ==================== TAB 2: QUẢN LÝ CÂU HỎI (5 MÔN) ==================== -->
+        <div id="tab-panel-questions" class="hidden space-y-3.5">
+          <div id="q-cms-feedback" class="hidden rounded-xl border px-3 py-2 text-xs font-semibold"></div>
+
+          <!-- Chọn môn + thêm mới -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="q-subject-pills" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex items-center gap-1.5">
               <button
-                id="btn-save-cfg"
+                id="btn-add-question"
                 type="button"
-                class="rounded-xl border border-white/30 bg-white/15 hover:bg-white/25 px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+                class="rounded-full border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
               >
-                Kiểm tra &amp; Lưu cấu hình phụ
+                + Thêm câu hỏi mới
               </button>
               <button
-                id="btn-clear-cfg"
+                id="btn-restore-subject"
                 type="button"
-                class="rounded-xl border border-white/20 bg-transparent hover:bg-white/12 px-3 py-1.5 text-xs font-semibold text-white/80 cursor-pointer"
+                title="Khôi phục môn này về nguyên bản"
+                class="rounded-full border border-white/28 bg-white/10 hover:bg-white/20 px-3 py-1.5 text-[11.5px] font-bold text-sky-100 cursor-pointer"
               >
-                Xoá cấu hình phụ
+                Khôi phục gốc
               </button>
             </div>
-            <div id="cfg-feedback" class="hidden rounded-xl border px-3 py-2 text-xs font-semibold"></div>
           </div>
-        </details>
 
-        <!-- 5. NHẬT KÝ ĐỒNG BỘ -->
-        <section class="rounded-2xl border border-white/18 bg-[#051024]/35 p-3.5">
-          <div class="text-xs font-bold text-[#ffe5a3] mb-1.5">Nhật ký hoạt động</div>
-          <ul id="sync-log" class="custom-scroll max-h-28 overflow-y-auto space-y-1 font-mono text-[11px] text-sky-100/85">
-            <li>Đang khởi tạo...</li>
-          </ul>
-        </section>
+          <!-- Tìm kiếm & lọc -->
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_150px_140px] gap-2">
+            <input id="q-search-input" type="text" placeholder="Tìm theo số câu, nội dung, đáp án..." class="xmas-input" />
+            <select id="q-type-filter" class="xmas-input">
+              <option value="all">Mọi dạng câu</option>
+              <option value="mcq">Trắc nghiệm (A/B/C/D)</option>
+              <option value="tf">Đúng / Sai</option>
+              <option value="short">Trả lời ngắn</option>
+              <option value="modified">Đã sửa / Tự thêm / Đã ẩn</option>
+            </select>
+            <select id="q-testgroup-filter" class="xmas-input hidden">
+              <option value="all">Tất cả 8 đề</option>
+              <option value="u1-t1">Unit 1 • Test 1</option>
+              <option value="u1-t2">Unit 1 • Test 2</option>
+              <option value="u2-t1">Unit 2 • Test 1</option>
+              <option value="u2-t2">Unit 2 • Test 2</option>
+              <option value="u3-t1">Unit 3 • Test 1</option>
+              <option value="u3-t2">Unit 3 • Test 2</option>
+              <option value="u4-t1">Unit 4 • Test 1</option>
+              <option value="u4-t2">Unit 4 • Test 2</option>
+            </select>
+          </div>
+
+          <div id="q-stats-line" class="text-[11.5px] text-sky-200/90 font-semibold"></div>
+
+          <!-- Danh sách câu hỏi -->
+          <div id="q-list-container" class="space-y-2"></div>
+        </div>
+
+        <!-- ==================== TAB 3: KHO NHẠC (VERCEL BLOB STORE) ==================== -->
+        <div id="tab-panel-music" class="hidden space-y-4">
+          <div id="music-cms-feedback" class="hidden rounded-xl border px-3 py-2 text-xs font-semibold"></div>
+
+          <!-- Form tải nhạc lên Vercel Blob -->
+          <section class="rounded-2xl border border-[#ffe5a3]/35 bg-[#051024]/50 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">Tải file nhạc lên Vercel Blob Store (Lưu vĩnh viễn)</h2>
+                <p class="text-[11.5px] text-white/80">
+                  Hỗ trợ MP3, M4A, WAV, OGG, FLAC (tối đa 50 MB/file). Lưu trực tiếp trên Vercel Blob, không bao giờ mất khi deploy hay tải lại trang.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inp-music-title" class="block text-xs font-bold text-white/90 mb-1">Tên bài hát (để trống tự lấy theo tên file)</label>
+                <input id="inp-music-title" type="text" placeholder="VD: Last Christmas (Remix)" class="xmas-input" />
+              </div>
+              <div>
+                <label for="inp-music-artist" class="block text-xs font-bold text-white/90 mb-1">Ca sĩ / Nguồn</label>
+                <input id="inp-music-artist" type="text" placeholder="Lê Kim Lâm DEV" class="xmas-input" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label
+                for="inp-music-file"
+                class="inline-flex items-center gap-2 rounded-xl border border-dashed border-[#ffe5a3]/60 bg-[#040d1d]/60 hover:bg-[#040d1d]/80 px-4 py-2.5 text-xs font-bold text-[#ffe5a3] cursor-pointer transition"
+              >
+                <span>Chọn file nhạc từ máy (.mp3, .m4a, .wav...)</span>
+                <input id="inp-music-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple class="sr-only" />
+              </label>
+              <span id="music-file-selected" class="text-xs text-sky-200 truncate max-w-[260px]">Chưa chọn file</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs text-white/90 cursor-pointer select-none">
+                <input id="chk-music-default" type="checkbox" checked class="accent-[#ff5a70] w-3.5 h-3.5" />
+                <span>Đặt làm nhạc nền mặc định cho trang chính</span>
+              </label>
+              <button
+                id="btn-upload-music"
+                type="button"
+                class="rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] disabled:opacity-55 px-5 py-2 text-xs font-bold text-white shadow-[0_8px_20px_rgba(255,90,112,0.34)] cursor-pointer transition"
+              >
+                Tải lên Vercel Blob ngay
+              </button>
+            </div>
+
+            <!-- Thanh tiến độ upload -->
+            <div id="music-upload-progress-wrap" class="hidden space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-bold text-sky-200">
+                <span id="music-upload-status-text">Đang tải lên Vercel Blob...</span>
+                <span id="music-upload-pct">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+                <div id="music-upload-bar" class="h-full bg-gradient-to-r from-[#ffe5a3] via-[#ff5a70] to-[#38bdf8] transition-all duration-150" style="width: 0%"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Danh sách nhạc đang lưu vĩnh viễn trên Vercel Blob -->
+          <section class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-[#ffe5a3] txt-shadow">Danh sách nhạc đã đồng bộ trên Vercel Blob</h3>
+              <button
+                id="btn-clear-default-music"
+                type="button"
+                class="rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-3 py-1 text-[11px] font-bold text-sky-100 cursor-pointer"
+              >
+                Dùng hộp nhạc Giáng Sinh mặc định
+              </button>
+            </div>
+            <div id="music-tracks-list" class="space-y-2"></div>
+          </section>
+        </div>
       </div>
     </main>
   </div>
 
-  <!-- Module Cây Thông 3D + Nhạc + Đồng bộ Bảo trì -->
+  <!-- MODAL SỬA / THÊM CÂU HỎI -->
+  <div
+    id="q-editor-modal"
+    role="dialog"
+    aria-modal="true"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#040c1c]/65 p-3 sm:p-4"
+  >
+    <div class="xmas-clear-card flex max-h-[92vh] w-full max-w-[660px] flex-col overflow-hidden text-white" style="background: rgba(6, 18, 41, 0.88);">
+      <div class="flex items-center justify-between border-b border-white/18 px-5 py-3">
+        <h2 id="q-editor-title" class="font-display text-base font-bold text-[#ffe5a3]">Chỉnh sửa câu hỏi</h2>
+        <button id="btn-close-q-editor" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/12 hover:bg-white/25 text-white cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="q-editor-form" class="custom-scroll flex-1 overflow-y-auto px-5 py-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11.5px] font-bold text-white/90 mb-1">Dạng câu hỏi</label>
+            <select id="ed-type" class="xmas-input">
+              <option value="mcq">Trắc nghiệm (A/B/C/D)</option>
+              <option value="tf">Đúng / Sai (4 ý a,b,c,d)</option>
+              <option value="short">Trả lời ngắn</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-white/90 mb-1">Nhãn số câu (vd: Câu 1, Q1)</label>
+            <input id="ed-number" type="text" class="xmas-input" required />
+          </div>
+          <div>
+            <label class="block text-[11.5px] font-bold text-white/90 mb-1">Phần / Nhóm</label>
+            <input id="ed-part" type="text" class="xmas-input" placeholder="Trắc nghiệm" />
+          </div>
+        </div>
+
+        <div id="ed-testgroup-wrap" class="hidden">
+          <label class="block text-[11.5px] font-bold text-white/90 mb-1">Thuộc đề (Tiếng Anh 10)</label>
+          <select id="ed-testgroup" class="xmas-input">
+            <option value="u1-t1">Unit 1 • Test 1</option>
+            <option value="u1-t2">Unit 1 • Test 2</option>
+            <option value="u2-t1">Unit 2 • Test 1</option>
+            <option value="u2-t2">Unit 2 • Test 2</option>
+            <option value="u3-t1">Unit 3 • Test 1</option>
+            <option value="u3-t2">Unit 3 • Test 2</option>
+            <option value="u4-t1">Unit 4 • Test 1</option>
+            <option value="u4-t2">Unit 4 • Test 2</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="ed-question-label" class="block text-[11.5px] font-bold text-white/90 mb-1">Nội dung câu hỏi</label>
+          <textarea id="ed-question" rows="3" class="xmas-input resize-y" required></textarea>
+        </div>
+
+        <!-- Khối MCQ -->
+        <div id="ed-mcq-block" class="space-y-2 rounded-xl border border-white/18 bg-[#040d1d]/55 p-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-sky-200 mb-1">Đáp án A</label>
+              <input id="ed-opt-a" type="text" class="xmas-input" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-sky-200 mb-1">Đáp án B</label>
+              <input id="ed-opt-b" type="text" class="xmas-input" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-sky-200 mb-1">Đáp án C</label>
+              <input id="ed-opt-c" type="text" class="xmas-input" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-sky-200 mb-1">Đáp án D</label>
+              <input id="ed-opt-d" type="text" class="xmas-input" />
+            </div>
+          </div>
+          <div class="w-40">
+            <label class="block text-[11px] font-bold text-[#ffe5a3] mb-1">Đáp án đúng</label>
+            <select id="ed-correct-key" class="xmas-input">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Khối Đúng / Sai -->
+        <div id="ed-tf-block" class="hidden space-y-2.5 rounded-xl border border-white/18 bg-[#040d1d]/55 p-3">
+          <div class="text-[11px] font-bold text-[#ffe5a3]">4 mệnh đề Đúng / Sai</div>
+          <div id="ed-tf-rows" class="space-y-2"></div>
+        </div>
+
+        <!-- Khối Trả lời ngắn -->
+        <div id="ed-short-block" class="hidden space-y-2 rounded-xl border border-white/18 bg-[#040d1d]/55 p-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#ffe5a3] mb-1">Các đáp án được chấm đúng (ngăn cách bởi dấu | )</label>
+            <input id="ed-short-accepted" type="text" class="xmas-input" placeholder="VD: 3.75 | 3,75" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-sky-200 mb-1">Đáp án hiển thị</label>
+              <input id="ed-short-display" type="text" class="xmas-input" placeholder="VD: 3,75 m/s" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-sky-200 mb-1">Gợi ý ô nhập (placeholder)</label>
+              <input id="ed-short-placeholder" type="text" class="xmas-input" placeholder="Nhập đáp án..." />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11.5px] font-bold text-white/90 mb-1">Giải thích (hiện sau khi làm)</label>
+          <textarea id="ed-explanation" rows="2" class="xmas-input resize-y" placeholder="Tuỳ chọn..."></textarea>
+        </div>
+
+        <details class="rounded-xl border border-white/18 bg-[#040d1d]/45 px-3.5 py-2.5">
+          <summary class="cursor-pointer select-none text-xs font-bold text-sky-200">Tuỳ chọn nâng cao: Ngữ liệu / Đoạn văn / File Audio đính kèm</summary>
+          <div class="mt-2.5 space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-white/90 mb-1">Tiêu đề đoạn ngữ liệu</label>
+              <input id="ed-source-title" type="text" class="xmas-input" placeholder="VD: Reading Passage" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-white/90 mb-1">Nội dung đoạn ngữ liệu / văn bản</label>
+              <textarea id="ed-source-text" rows="2" class="xmas-input resize-y"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-white/90 mb-1">Tiêu đề Audio</label>
+                <input id="ed-audio-title" type="text" class="xmas-input" placeholder="VD: Track 1..." />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-white/90 mb-1">Chọn file từ Kho Nhạc Blob (hoặc dán URL MP3)</label>
+                <select id="ed-audio-blob-pick" class="xmas-input">
+                  <option value="">-- Không đổi / Tự nhập URL bên dưới --</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-white/90 mb-1">Link file Audio trực tiếp (MP3 URL từ Blob)</label>
+              <input id="ed-audio-url" type="url" class="xmas-input" placeholder="https://...blob.vercel-storage.com/..." />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-white/90 mb-1">Audio Script</label>
+              <textarea id="ed-audio-script" rows="2" class="xmas-input resize-y"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <div id="ed-error" class="hidden rounded-xl border border-rose-300/50 bg-rose-950/75 px-3 py-2 text-xs font-semibold text-rose-100"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/15">
+          <button id="btn-cancel-q-editor" type="button" class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2 text-xs font-bold text-white cursor-pointer">
+            Huỷ
+          </button>
+          <button id="btn-submit-q-editor" type="submit" class="rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] px-5 py-2 text-xs font-bold text-white cursor-pointer">
+            Lưu &amp; Đồng bộ ngay
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dữ liệu 5 môn học -->
+  <script src="../data-su.js"></script>
+  <script src="../data-congnghe.js"></script>
+  <script src="../data-sinh.js"></script>
+  <script src="../data-ly.js"></script>
+  <script src="../data-anh-1.js"></script>
+  <script src="../data-anh-2.js"></script>
+
+  <!-- Module Cây Thông 3D + Nhạc + Đồng bộ Bảo trì + CMS -->
   <script src="../christmas-audio.js"></script>
   <script type="module" src="../christmas-scene.js"></script>
   <script src="../maintenance-sync.js"></script>
+  <script src="../cms-sync.js"></script>
 
   <script>
     (function () {
@@ -480,14 +794,22 @@
 
       const AUTH_SESSION_KEY = "s10_admin_auth_ok_v2";
       const PASS_SESSION_KEY = "s10_admin_passcode_v2";
+      const SUBJECT_ORDER = ["su", "congnghe", "sinh", "ly", "anh"];
+
       const sync = window.MaintenanceSync;
+      const cms = window.CmsSync;
+      cms.snapshotBaseSubjects();
 
       let currentState = { ...sync.DEFAULT_STATE };
       let currentConfig = sync.loadAdminConfig(true);
+      let cmsData = cms.getLastCms();
+      let activeAdminTab = "maint";
+      let activeQSubject = "su";
       let isBusy = false;
       let countdownTimer = null;
       let musicOn = false;
       let xmas3dController = null;
+      let editingContext = null; // { subjectId, isNew, baseQuestion }
       const logs = [];
 
       // DOM elements
@@ -510,6 +832,9 @@
       const iconPause = document.getElementById("icon-music-pause");
 
       const syncBadge = document.getElementById("sync-badge");
+      const badgeQTotal = document.getElementById("badge-q-total");
+      const badgeMusicTotal = document.getElementById("badge-music-total");
+
       const switchBox = document.getElementById("switch-box");
       const switchStatusText = document.getElementById("switch-status-text");
       const switchMeta = document.getElementById("switch-meta");
@@ -541,6 +866,65 @@
       const cfgFeedback = document.getElementById("cfg-feedback");
       const syncLogEl = document.getElementById("sync-log");
 
+      // Questions CMS DOM
+      const qFeedback = document.getElementById("q-cms-feedback");
+      const qSubjectPills = document.getElementById("q-subject-pills");
+      const qSearchInput = document.getElementById("q-search-input");
+      const qTypeFilter = document.getElementById("q-type-filter");
+      const qTestGroupFilter = document.getElementById("q-testgroup-filter");
+      const qStatsLine = document.getElementById("q-stats-line");
+      const qListContainer = document.getElementById("q-list-container");
+      const btnAddQuestion = document.getElementById("btn-add-question");
+      const btnRestoreSubject = document.getElementById("btn-restore-subject");
+
+      // Question Editor Modal DOM
+      const qEditorModal = document.getElementById("q-editor-modal");
+      const qEditorTitle = document.getElementById("q-editor-title");
+      const qEditorForm = document.getElementById("q-editor-form");
+      const edType = document.getElementById("ed-type");
+      const edNumber = document.getElementById("ed-number");
+      const edPart = document.getElementById("ed-part");
+      const edTestGroupWrap = document.getElementById("ed-testgroup-wrap");
+      const edTestGroup = document.getElementById("ed-testgroup");
+      const edQuestionLabel = document.getElementById("ed-question-label");
+      const edQuestion = document.getElementById("ed-question");
+      const edMcqBlock = document.getElementById("ed-mcq-block");
+      const edTfBlock = document.getElementById("ed-tf-block");
+      const edTfRows = document.getElementById("ed-tf-rows");
+      const edShortBlock = document.getElementById("ed-short-block");
+      const edOptA = document.getElementById("ed-opt-a");
+      const edOptB = document.getElementById("ed-opt-b");
+      const edOptC = document.getElementById("ed-opt-c");
+      const edOptD = document.getElementById("ed-opt-d");
+      const edCorrectKey = document.getElementById("ed-correct-key");
+      const edShortAccepted = document.getElementById("ed-short-accepted");
+      const edShortDisplay = document.getElementById("ed-short-display");
+      const edShortPlaceholder = document.getElementById("ed-short-placeholder");
+      const edExplanation = document.getElementById("ed-explanation");
+      const edSourceTitle = document.getElementById("ed-source-title");
+      const edSourceText = document.getElementById("ed-source-text");
+      const edAudioTitle = document.getElementById("ed-audio-title");
+      const edAudioBlobPick = document.getElementById("ed-audio-blob-pick");
+      const edAudioUrl = document.getElementById("ed-audio-url");
+      const edAudioScript = document.getElementById("ed-audio-script");
+      const edError = document.getElementById("ed-error");
+      const btnSubmitQEditor = document.getElementById("btn-submit-q-editor");
+
+      // Music Store DOM
+      const musicFeedback = document.getElementById("music-cms-feedback");
+      const inpMusicTitle = document.getElementById("inp-music-title");
+      const inpMusicArtist = document.getElementById("inp-music-artist");
+      const inpMusicFile = document.getElementById("inp-music-file");
+      const musicFileSelected = document.getElementById("music-file-selected");
+      const chkMusicDefault = document.getElementById("chk-music-default");
+      const btnUploadMusic = document.getElementById("btn-upload-music");
+      const musicProgressWrap = document.getElementById("music-upload-progress-wrap");
+      const musicStatusText = document.getElementById("music-upload-status-text");
+      const musicUploadPct = document.getElementById("music-upload-pct");
+      const musicUploadBar = document.getElementById("music-upload-bar");
+      const musicTracksList = document.getElementById("music-tracks-list");
+      const btnClearDefaultMusic = document.getElementById("btn-clear-default-music");
+
       // ==================== 3D SCENE & MUSIC ====================
       function init3DScene() {
         if (!window.Christmas3D || xmas3dController) return;
@@ -570,6 +954,14 @@
       });
 
       // ==================== HELPERS ====================
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       function getSessionPasscode() {
         return sessionStorage.getItem(PASS_SESSION_KEY) || "";
       }
@@ -590,17 +982,7 @@
         const d = new Date(iso);
         if (Number.isNaN(d.getTime())) return "";
         const pad = (n) => String(n).padStart(2, "0");
-        return (
-          d.getFullYear() +
-          "-" +
-          pad(d.getMonth() + 1) +
-          "-" +
-          pad(d.getDate()) +
-          "T" +
-          pad(d.getHours()) +
-          ":" +
-          pad(d.getMinutes())
-        );
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
       }
 
       function fromDatetimeLocalValue(val) {
@@ -612,7 +994,7 @@
 
       function addLog(text) {
         logs.unshift("[" + nowShort() + "] " + text);
-        if (logs.length > 15) logs.pop();
+        if (logs.length > 18) logs.pop();
         syncLogEl.innerHTML = "";
         logs.forEach((line) => {
           const li = document.createElement("li");
@@ -623,7 +1005,7 @@
 
       function showAlert(el, type, msg) {
         if (!msg) {
-          el.className = "hidden mt-3 rounded-xl border px-3 py-2 text-xs font-semibold";
+          el.className = "hidden rounded-xl border px-3 py-2 text-xs font-semibold";
           el.textContent = "";
           return;
         }
@@ -633,38 +1015,52 @@
             : type === "warn"
             ? "border-amber-300/50 bg-amber-950/75 text-amber-100"
             : "border-rose-300/50 bg-rose-950/75 text-rose-100";
-        el.className = "mt-3 rounded-xl border px-3 py-2 text-xs font-semibold " + style;
+        el.className = "rounded-xl border px-3 py-2 text-xs font-semibold " + style;
         el.textContent = msg;
       }
 
+      // ==================== TAB SWITCHER ====================
+      function switchAdminTab(tab) {
+        activeAdminTab = tab;
+        document.querySelectorAll("#admin-tabs .admin-tab-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.tab === tab);
+        });
+        document.getElementById("tab-panel-maint").classList.toggle("hidden", tab !== "maint");
+        document.getElementById("tab-panel-questions").classList.toggle("hidden", tab !== "questions");
+        document.getElementById("tab-panel-music").classList.toggle("hidden", tab !== "music");
+        if (tab === "questions") renderQuestionsCms();
+        if (tab === "music") renderMusicStore();
+      }
+
+      document.querySelectorAll("#admin-tabs .admin-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchAdminTab(btn.dataset.tab));
+      });
+
+      function updateHeaderBadges() {
+        let totalQ = 0;
+        SUBJECT_ORDER.forEach((id) => {
+          const s = window.SUBJECT_DATA && window.SUBJECT_DATA[id];
+          if (s && Array.isArray(s.questions)) totalQ += s.questions.length;
+        });
+        badgeQTotal.textContent = String(totalQ);
+        const tracks = (cmsData && cmsData.music && cmsData.music.tracks) || [];
+        badgeMusicTotal.textContent = String(tracks.length);
+      }
+
+      // ==================== TAB 1: MAINTENANCE ====================
       function renderSyncBadge() {
         const apiInfo = sync.getCachedApiInfo();
-        const hasGh = Boolean(currentConfig.repo && currentConfig.token);
-        const hasRt = Boolean(currentConfig.realtimeUrl);
-
         if (apiInfo && apiInfo.available) {
           if (apiInfo.persistent) {
-            syncBadge.className =
-              "inline-flex items-center gap-1.5 rounded-full border border-emerald-300/55 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200";
-            syncBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-300"></span><span>Vercel Cloud (Không cần Token)</span>';
+            syncBadge.className = "inline-flex items-center gap-1.5 rounded-full border border-emerald-300/55 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200";
+            syncBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-300"></span><span>Vercel Blob Store (Vĩnh viễn)</span>';
           } else {
-            syncBadge.className =
-              "inline-flex items-center gap-1.5 rounded-full border border-amber-300/55 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-100";
+            syncBadge.className = "inline-flex items-center gap-1.5 rounded-full border border-amber-300/55 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-100";
             syncBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-amber-300"></span><span>Vercel API (Chưa gắn Blob)</span>';
           }
           return;
         }
-        if (hasGh || hasRt) {
-          syncBadge.className =
-            "inline-flex items-center gap-1.5 rounded-full border border-emerald-300/55 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200";
-          syncBadge.innerHTML =
-            '<span class="h-2 w-2 rounded-full bg-emerald-300"></span><span>' +
-            (hasRt ? "Realtime DB" : "GitHub Fallback") +
-            "</span>";
-          return;
-        }
-        syncBadge.className =
-          "inline-flex items-center gap-1.5 rounded-full border border-sky-300/45 bg-sky-500/15 px-3 py-1 text-[11px] font-bold text-sky-100";
+        syncBadge.className = "inline-flex items-center gap-1.5 rounded-full border border-sky-300/45 bg-sky-500/15 px-3 py-1 text-[11px] font-bold text-sky-100";
         syncBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-sky-300"></span><span>Chế độ cục bộ (Local)</span>';
       }
 
@@ -681,7 +1077,7 @@
           currentState = sync.applyClientAutoReopen(currentState);
           addLog("Đã hết giờ hẹn — hệ thống tự động mở lại!");
           renderStateUI("auto-reopen");
-          refreshState(true);
+          refreshAll(true);
           return;
         }
         countdownBar.classList.remove("hidden");
@@ -707,38 +1103,29 @@
 
       function renderStateUI(sourceLabel) {
         const on = sync.isEffectivelyEnabled(currentState);
-
         if (on) {
-          topStatusPill.className =
-            "inline-flex h-8 items-center gap-1.5 rounded-full border border-rose-300/55 bg-rose-500/25 px-3 text-xs font-bold text-rose-100";
+          topStatusPill.className = "inline-flex h-8 items-center gap-1.5 rounded-full border border-rose-300/55 bg-rose-500/25 px-3 text-xs font-bold text-rose-100";
           topStatusText.textContent = "Đang bảo trì";
           switchBox.className = "rounded-2xl border border-rose-300/45 bg-rose-950/35 p-4";
           switchStatusText.textContent = "ĐANG BẬT BẢO TRÌ";
           switchStatusText.className = "text-lg font-extrabold mt-0.5 text-rose-200 txt-shadow";
-          btnToggle.className =
-            "rounded-xl border border-emerald-200/50 bg-emerald-500/85 hover:bg-emerald-500 disabled:opacity-55 px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(16,185,129,0.34)] cursor-pointer transition min-w-[205px]";
+          btnToggle.className = "rounded-xl border border-emerald-200/50 bg-emerald-500/85 hover:bg-emerald-500 disabled:opacity-55 px-5 py-2.5 text-sm font-bold text-white cursor-pointer transition min-w-[205px]";
           btnToggle.textContent = isBusy ? "Đang đồng bộ..." : "Tắt bảo trì — Mở lại ngay";
           btnApplyTimer.textContent = "Cập nhật giờ hẹn mở lại";
         } else {
-          topStatusPill.className =
-            "inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-300/55 bg-emerald-500/25 px-3 text-xs font-bold text-emerald-100";
+          topStatusPill.className = "inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-300/55 bg-emerald-500/25 px-3 text-xs font-bold text-emerald-100";
           topStatusText.textContent = "Đang hoạt động";
           switchBox.className = "rounded-2xl border border-emerald-300/40 bg-emerald-950/28 p-4";
           switchStatusText.textContent = "TRANG ĐANG HOẠT ĐỘNG BÌNH THƯỜNG";
           switchStatusText.className = "text-lg font-extrabold mt-0.5 text-emerald-200 txt-shadow";
-          btnToggle.className =
-            "rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] disabled:opacity-55 px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(255,90,112,0.34)] cursor-pointer transition min-w-[205px]";
+          btnToggle.className = "rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] disabled:opacity-55 px-5 py-2.5 text-sm font-bold text-white cursor-pointer transition min-w-[205px]";
           btnToggle.textContent = isBusy ? "Đang đồng bộ..." : "Bật chế độ bảo trì ngay";
           btnApplyTimer.textContent = "Bật bảo trì theo giờ hẹn";
         }
-
         btnToggle.disabled = isBusy;
         btnSaveContent.disabled = isBusy;
         btnApplyTimer.disabled = isBusy;
-
-        const srcNote = sourceLabel ? " • Nguồn: " + sourceLabel : "";
-        switchMeta.textContent = "Cập nhật gần nhất: " + formatTime(currentState.updatedAt) + srcNote;
-
+        switchMeta.textContent = "Cập nhật gần nhất: " + formatTime(currentState.updatedAt) + (sourceLabel ? " • Nguồn: " + sourceLabel : "");
         renderSyncBadge();
         ensureCountdownTimer();
       }
@@ -760,7 +1147,6 @@
       }
 
       function readFormState(overrides) {
-        const rawAutoReopen = fromDatetimeLocalValue(inpAutoReopen.value);
         return {
           ...currentState,
           title: inpTitle.value.trim() || sync.DEFAULT_STATE.title,
@@ -768,15 +1154,13 @@
           message: inpMessage.value.trim() || sync.DEFAULT_STATE.message,
           contactUrl: inpContactUrl.value.trim() || sync.DEFAULT_STATE.contactUrl,
           contactLabel: inpContactLabel.value.trim() || sync.DEFAULT_STATE.contactLabel,
-          autoReopenAt: rawAutoReopen,
+          autoReopenAt: fromDatetimeLocalValue(inpAutoReopen.value),
           ...(overrides || {})
         };
       }
 
       async function publishState(nextPartial, actionName) {
         if (isBusy) return;
-
-        // Validate future reopen time if enabled and autoReopenAt is set
         if (nextPartial.enabled && nextPartial.autoReopenAt) {
           const ts = Date.parse(nextPartial.autoReopenAt);
           if (!Number.isFinite(ts) || ts <= Date.now()) {
@@ -784,68 +1168,588 @@
             return;
           }
         }
-
         isBusy = true;
         renderStateUI();
         showAlert(toggleFeedback, "", "");
-
         try {
-          const cfgWithAuth = {
-            ...currentConfig,
-            passcode: getSessionPasscode()
-          };
-          const res = await sync.publishMaintenanceState(nextPartial, cfgWithAuth);
+          const res = await sync.publishMaintenanceState(nextPartial, { ...currentConfig, passcode: getSessionPasscode() });
           currentState = res.state;
           fillContentInputs(currentState);
-
           if (res.errors.length > 0) {
-            showAlert(toggleFeedback, "err", "Có lỗi khi đồng bộ: " + res.errors.join(" | "));
-            addLog(actionName + " — lỗi: " + res.errors.join(" | "));
+            showAlert(toggleFeedback, "err", "Lỗi đồng bộ: " + res.errors.join(" | "));
           } else if (res.remoteSynced) {
             const targetText = res.targets.filter((t) => t !== "local").join(" + ");
-            const timerNote = currentState.autoReopenAt
-              ? " • Tự mở lại lúc " + formatTime(currentState.autoReopenAt)
-              : "";
-            showAlert(
-              toggleFeedback,
-              "ok",
-              actionName + " thành công (" + res.elapsedMs + "ms • " + targetText + ")" + timerNote
-            );
-            addLog(actionName + " OK (" + targetText + ", " + res.elapsedMs + "ms)" + timerNote);
+            showAlert(toggleFeedback, "ok", actionName + " thành công (" + res.elapsedMs + "ms • " + targetText + ")");
+            addLog(actionName + " OK (" + targetText + ")");
           } else {
-            showAlert(
-              toggleFeedback,
-              "warn",
-              actionName + " đã đồng bộ cục bộ trên trình duyệt này (chưa chạy trên Vercel API)."
-            );
-            addLog(actionName + " — chỉ đồng bộ local.");
+            showAlert(toggleFeedback, "warn", actionName + " đã đồng bộ cục bộ trên máy này.");
           }
         } catch (err) {
           showAlert(toggleFeedback, "err", err.message || String(err));
-          addLog(actionName + " thất bại: " + (err.message || err));
         } finally {
           isBusy = false;
           renderStateUI(currentState.enabled ? "đồng bộ xong" : "đã mở lại");
         }
       }
 
-      async function refreshState(silent) {
+      // ==================== TAB 2: QUESTIONS CMS ====================
+      function renderQuestionsCms() {
+        cms.applyCmsToSubjects(cmsData);
+        updateHeaderBadges();
+
+        // Render subject switcher pills
+        qSubjectPills.innerHTML = SUBJECT_ORDER.map((id) => {
+          const s = window.SUBJECT_DATA[id];
+          if (!s) return "";
+          const active = id === activeQSubject;
+          return `
+            <button type="button" data-qsubj="${id}" class="preset-btn ${active ? "is-active" : ""}">
+              ${escapeHtml(s.shortName || s.name)} (${s.questions.length})
+            </button>
+          `;
+        }).join("");
+
+        qSubjectPills.querySelectorAll("button[data-qsubj]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeQSubject = btn.dataset.qsubj;
+            qTestGroupFilter.value = "all";
+            renderQuestionsCms();
+          });
+        });
+
+        qTestGroupFilter.classList.toggle("hidden", activeQSubject !== "anh");
+
+        const baseList = cms.getBaseQuestions(activeQSubject);
+        const overrides = (cmsData.questions && cmsData.questions.overrides) || {};
+        const deletedSet = new Set((cmsData.questions && cmsData.questions.deleted) || []);
+        const addedList = ((cmsData.questions && cmsData.questions.added) || {})[activeQSubject] || [];
+
+        const rows = [];
+        let editedCount = 0;
+        let deletedCount = 0;
+        baseList.forEach((orig) => {
+          const isDel = deletedSet.has(orig.id);
+          const ov = overrides[orig.id];
+          if (isDel) deletedCount++;
+          if (ov) editedCount++;
+          rows.push({
+            q: ov ? { ...orig, ...ov } : orig,
+            isEdited: Boolean(ov),
+            isDeleted: isDel,
+            isCustom: false
+          });
+        });
+        addedList.forEach((cq) => {
+          if (!cq || !cq.id) return;
+          rows.push({ q: cq, isEdited: false, isDeleted: false, isCustom: true });
+        });
+
+        const keyword = (qSearchInput.value || "").trim().toLowerCase();
+        const typeVal = qTypeFilter.value;
+        const tgVal = activeQSubject === "anh" ? qTestGroupFilter.value : "all";
+
+        const filtered = rows.filter((r) => {
+          if (tgVal !== "all" && r.q.testGroup !== tgVal) return false;
+          if (typeVal === "modified") {
+            if (!r.isEdited && !r.isDeleted && !r.isCustom) return false;
+          } else if (typeVal !== "all" && r.q.type !== typeVal) {
+            return false;
+          }
+          if (keyword) {
+            const hay = [
+              r.q.id,
+              r.q.numberLabel,
+              r.q.partShort,
+              r.q.question,
+              r.q.lead,
+              r.q.displayAnswer,
+              ...(r.q.options || []).map((o) => o.text),
+              ...(r.q.items || []).map((i) => i.statement)
+            ]
+              .filter(Boolean)
+              .join(" ")
+              .toLowerCase();
+            if (!hay.includes(keyword)) return false;
+          }
+          return true;
+        });
+
+        qStatsLine.textContent = `Hiển thị ${filtered.length}/${rows.length} câu • Đã sửa: ${editedCount} • Tự thêm: ${addedList.length} • Đã ẩn: ${deletedCount}`;
+
+        if (filtered.length === 0) {
+          qListContainer.innerHTML = `<div class="rounded-xl border border-white/18 bg-[#051024]/45 p-5 text-center text-xs text-sky-200/80">Không tìm thấy câu hỏi phù hợp.</div>`;
+          return;
+        }
+
+        // Render up to 120 items at once for crisp speed
+        const slice = filtered.slice(0, 120);
+        qListContainer.innerHTML =
+          slice
+            .map((r) => {
+              const q = r.q;
+              const textPreview = q.type === "tf" ? q.lead || "(Đúng / Sai)" : q.question || "(Không có nội dung)";
+              const typeBadge =
+                q.type === "mcq"
+                  ? "Trắc nghiệm (" + q.correctKey + ")"
+                  : q.type === "tf"
+                  ? "Đúng/Sai"
+                  : "Trả lời ngắn: " + (q.displayAnswer || (q.acceptedAnswers && q.acceptedAnswers[0]) || "");
+              const statusBadges = [
+                r.isCustom ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/30 text-sky-100 text-[10px] font-bold">TỰ THÊM</span>' : "",
+                r.isEdited ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-100 text-[10px] font-bold">ĐÃ SỬA</span>' : "",
+                r.isDeleted ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/35 text-rose-100 text-[10px] font-bold">ĐÃ ẨN</span>' : "",
+                q.audioUrl ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-100 text-[10px] font-bold">MP3 BLOB</span>' : ""
+              ].join("");
+
+              return `
+                <div class="rounded-xl border ${r.isDeleted ? "border-rose-400/35 bg-rose-950/25 opacity-75" : "border-white/20 bg-[#051024]/48"} px-3.5 py-2.5 flex items-start justify-between gap-2.5">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span class="px-2 py-0.5 rounded-full bg-[#ff5a70]/85 text-white text-[10.5px] font-bold">${escapeHtml(q.numberLabel)}</span>
+                      <span class="px-2 py-0.5 rounded-full border border-[#ffe5a3]/40 bg-[#040d1d]/60 text-[#ffe5a3] text-[10px] font-bold">${escapeHtml(typeBadge)}</span>
+                      ${q.testGroup ? `<span class="px-1.5 py-0.5 rounded bg-white/12 text-sky-100 text-[10px] font-bold uppercase">${escapeHtml(q.testGroup)}</span>` : ""}
+                      ${statusBadges}
+                    </div>
+                    <div class="text-xs text-white/95 line-clamp-2 leading-relaxed">${escapeHtml(textPreview)}</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${
+                      r.isDeleted
+                        ? `<button type="button" data-qact="restore" data-qid="${escapeHtml(q.id)}" class="px-2.5 py-1 rounded-lg border border-emerald-300/45 bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 text-[11px] font-bold cursor-pointer">Hiện lại</button>`
+                        : `
+                          <button type="button" data-qact="edit" data-qid="${escapeHtml(q.id)}" data-custom="${r.isCustom ? "1" : "0"}" class="px-2.5 py-1 rounded-lg border border-[#ffe5a3]/45 bg-[#ffe5a3]/18 hover:bg-[#ffe5a3]/30 text-[#ffe5a3] text-[11px] font-bold cursor-pointer">Sửa</button>
+                          ${r.isEdited ? `<button type="button" data-qact="restore" data-qid="${escapeHtml(q.id)}" class="px-2 py-1 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold cursor-pointer">Gốc</button>` : ""}
+                          <button type="button" data-qact="delete" data-qid="${escapeHtml(q.id)}" class="px-2 py-1 rounded-lg border border-rose-300/40 bg-rose-500/20 hover:bg-rose-500/40 text-rose-100 text-[11px] font-bold cursor-pointer">${r.isCustom ? "Xoá" : "Ẩn"}</button>
+                        `
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join("") +
+          (filtered.length > 120
+            ? `<div class="text-center text-[11px] text-sky-200/80 py-1">Đang hiển thị 120/${filtered.length} câu — nhập từ khoá hoặc chọn bộ đề để lọc nhanh hơn.</div>`
+            : "");
+
+        qListContainer.querySelectorAll("button[data-qact]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const act = btn.dataset.qact;
+            const qid = btn.dataset.qid;
+            if (act === "edit") {
+              const found = rows.find((x) => x.q.id === qid);
+              if (found) openQuestionEditor(activeQSubject, found.q, found.isCustom);
+            } else if (act === "delete") {
+              if (!confirm("Xác nhận ẩn/xoá câu hỏi này? (Đồng bộ ngay lên Vercel Blob)")) return;
+              try {
+                const res = await cms.deleteQuestion(activeQSubject, qid, getSessionPasscode());
+                cmsData = res.cms;
+                showAlert(qFeedback, "ok", "Đã ẩn/xoá câu hỏi và đồng bộ lên Vercel Blob.");
+                addLog("Xoá/ẩn câu hỏi " + qid);
+                renderQuestionsCms();
+              } catch (err) {
+                showAlert(qFeedback, "err", err.message || String(err));
+              }
+            } else if (act === "restore") {
+              try {
+                const res = await cms.restoreQuestion(qid, getSessionPasscode());
+                cmsData = res.cms;
+                showAlert(qFeedback, "ok", "Đã khôi phục câu hỏi về bản gốc.");
+                addLog("Khôi phục câu hỏi " + qid);
+                renderQuestionsCms();
+              } catch (err) {
+                showAlert(qFeedback, "err", err.message || String(err));
+              }
+            }
+          });
+        });
+      }
+
+      function renderTfEditorRows(items) {
+        const labels = ["a)", "b)", "c)", "d)"];
+        edTfRows.innerHTML = labels
+          .map((lbl, idx) => {
+            const it = (items && items[idx]) || { label: lbl, statement: "", answer: "Đ", explanation: "" };
+            return `
+              <div class="rounded-lg border border-white/15 bg-[#051024]/60 p-2 space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-xs text-[#ffe5a3] w-6">${lbl}</span>
+                  <input data-tf-stmt="${idx}" type="text" value="${escapeHtml(it.statement || "")}" placeholder="Nội dung mệnh đề ${lbl}" class="xmas-input flex-1" />
+                  <select data-tf-ans="${idx}" class="xmas-input !w-20">
+                    <option value="Đ" ${it.answer !== "S" ? "selected" : ""}>Đúng</option>
+                    <option value="S" ${it.answer === "S" ? "selected" : ""}>Sai</option>
+                  </select>
+                </div>
+                <input data-tf-exp="${idx}" type="text" value="${escapeHtml(it.explanation || "")}" placeholder="Giải thích ý ${lbl} (tuỳ chọn)" class="xmas-input text-[11.5px]" />
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function syncEditorTypeVisibility() {
+        const t = edType.value;
+        edMcqBlock.classList.toggle("hidden", t !== "mcq");
+        edTfBlock.classList.toggle("hidden", t !== "tf");
+        edShortBlock.classList.toggle("hidden", t !== "short");
+        edQuestionLabel.textContent = t === "tf" ? "Đoạn dẫn (Lead) của câu Đúng / Sai" : "Nội dung câu hỏi";
+      }
+
+      function populateAudioBlobPicker(selectedUrl) {
+        const tracks = (cmsData.music && cmsData.music.tracks) || [];
+        edAudioBlobPick.innerHTML =
+          '<option value="">-- Không chọn từ kho --</option>' +
+          tracks
+            .map(
+              (t) =>
+                `<option value="${escapeHtml(t.url)}" ${t.url === selectedUrl ? "selected" : ""}>${escapeHtml(t.title)} (${cms.formatBytes(t.size)})</option>`
+            )
+            .join("");
+      }
+
+      function openQuestionEditor(subjectId, q, isNew) {
+        editingContext = { subjectId, isNew: Boolean(isNew), baseQuestion: q || null };
+        edError.classList.add("hidden");
+        qEditorTitle.textContent = isNew ? "Thêm câu hỏi mới (" + subjectId.toUpperCase() + ")" : "Chỉnh sửa " + (q.numberLabel || q.id);
+
+        const type = (q && q.type) || "mcq";
+        edType.value = type;
+        edType.disabled = !isNew;
+        edNumber.value = (q && q.numberLabel) || "Câu mới";
+        edPart.value = (q && q.partShort) || (type === "tf" ? "Đúng / Sai" : type === "short" ? "Trả lời ngắn" : "Trắc nghiệm");
+        edTestGroupWrap.classList.toggle("hidden", subjectId !== "anh");
+        if (subjectId === "anh") edTestGroup.value = (q && q.testGroup) || "u1-t1";
+
+        edQuestion.value = type === "tf" ? (q && q.lead) || "" : (q && q.question) || "";
+        const opts = (q && q.options) || [];
+        const getOpt = (k) => (opts.find((o) => o.key === k) || {}).text || "";
+        edOptA.value = getOpt("A");
+        edOptB.value = getOpt("B");
+        edOptC.value = getOpt("C");
+        edOptD.value = getOpt("D");
+        edCorrectKey.value = (q && q.correctKey) || "A";
+
+        renderTfEditorRows(q && q.items);
+
+        edShortAccepted.value = q && Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers.join(" | ") : "";
+        edShortDisplay.value = (q && q.displayAnswer) || "";
+        edShortPlaceholder.value = (q && q.placeholder) || "";
+
+        edExplanation.value = (q && q.explanation) || "";
+        edSourceTitle.value = (q && q.sourceTitle) || "";
+        edSourceText.value = (q && q.sourceText) || "";
+        edAudioTitle.value = (q && q.audioTitle) || "";
+        edAudioUrl.value = (q && q.audioUrl) || "";
+        edAudioScript.value = (q && q.audioScript) || "";
+        populateAudioBlobPicker((q && q.audioUrl) || "");
+
+        syncEditorTypeVisibility();
+        qEditorModal.classList.remove("hidden");
+      }
+
+      function closeQuestionEditor() {
+        qEditorModal.classList.add("hidden");
+        editingContext = null;
+      }
+
+      edType.addEventListener("change", syncEditorTypeVisibility);
+      edAudioBlobPick.addEventListener("change", () => {
+        if (edAudioBlobPick.value) edAudioUrl.value = edAudioBlobPick.value;
+      });
+      document.getElementById("btn-close-q-editor").addEventListener("click", closeQuestionEditor);
+      document.getElementById("btn-cancel-q-editor").addEventListener("click", closeQuestionEditor);
+
+      btnAddQuestion.addEventListener("click", () => openQuestionEditor(activeQSubject, null, true));
+      qSearchInput.addEventListener("input", renderQuestionsCms);
+      qTypeFilter.addEventListener("change", renderQuestionsCms);
+      qTestGroupFilter.addEventListener("change", renderQuestionsCms);
+
+      btnRestoreSubject.addEventListener("click", async () => {
+        if (!confirm("Khôi phục toàn bộ môn đang chọn về nguyên bản gốc (xoá các câu tự thêm và sửa đổi của môn này)?")) return;
         try {
-          const res = await sync.fetchMaintenanceState({ isAdminPage: true });
-          currentState = res.state;
+          const res = await cms.restoreSubject(activeQSubject, getSessionPasscode());
+          cmsData = res.cms;
+          showAlert(qFeedback, "ok", "Đã khôi phục môn " + activeQSubject.toUpperCase() + " về bản gốc.");
+          addLog("Khôi phục gốc môn " + activeQSubject);
+          renderQuestionsCms();
+        } catch (err) {
+          showAlert(qFeedback, "err", err.message || String(err));
+        }
+      });
+
+      qEditorForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        if (!editingContext) return;
+        edError.classList.add("hidden");
+
+        const { subjectId, isNew, baseQuestion } = editingContext;
+        const type = edType.value;
+        const id = isNew ? `${subjectId}-custom-${Date.now()}` : baseQuestion.id;
+
+        const payload = {
+          ...(baseQuestion || {}),
+          id,
+          type,
+          numberLabel: edNumber.value.trim() || "Câu mới",
+          partShort: edPart.value.trim() || "Trắc nghiệm",
+          part: edPart.value.trim() || "Trắc nghiệm",
+          explanation: edExplanation.value.trim(),
+          sourceTitle: edSourceTitle.value.trim(),
+          sourceText: edSourceText.value.trim(),
+          audioTitle: edAudioTitle.value.trim(),
+          audioUrl: edAudioUrl.value.trim(),
+          audioScript: edAudioScript.value.trim()
+        };
+
+        if (subjectId === "anh") payload.testGroup = edTestGroup.value;
+
+        if (type === "mcq") {
+          payload.question = edQuestion.value.trim();
+          payload.options = [
+            { key: "A", text: edOptA.value.trim() },
+            { key: "B", text: edOptB.value.trim() },
+            { key: "C", text: edOptC.value.trim() },
+            { key: "D", text: edOptD.value.trim() }
+          ];
+          payload.correctKey = edCorrectKey.value;
+          if (!payload.question || payload.options.some((o) => !o.text)) {
+            edError.textContent = "Vui lòng nhập đầy đủ câu hỏi và 4 đáp án A, B, C, D.";
+            edError.classList.remove("hidden");
+            return;
+          }
+        } else if (type === "tf") {
+          payload.lead = edQuestion.value.trim();
+          const labels = ["a)", "b)", "c)", "d)"];
+          payload.items = labels.map((lbl, idx) => ({
+            label: lbl,
+            statement: (edTfRows.querySelector(`[data-tf-stmt="${idx}"]`)?.value || "").trim(),
+            answer: edTfRows.querySelector(`[data-tf-ans="${idx}"]`)?.value === "S" ? "S" : "Đ",
+            explanation: (edTfRows.querySelector(`[data-tf-exp="${idx}"]`)?.value || "").trim()
+          }));
+          if (!payload.lead || payload.items.some((it) => !it.statement)) {
+            edError.textContent = "Vui lòng nhập đoạn dẫn và đủ 4 mệnh đề a, b, c, d.";
+            edError.classList.remove("hidden");
+            return;
+          }
+        } else {
+          payload.question = edQuestion.value.trim();
+          payload.acceptedAnswers = edShortAccepted.value
+            .split("|")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          payload.displayAnswer = edShortDisplay.value.trim() || payload.acceptedAnswers[0] || "";
+          payload.placeholder = edShortPlaceholder.value.trim() || "Nhập đáp án...";
+          if (!payload.question || payload.acceptedAnswers.length === 0) {
+            edError.textContent = "Vui lòng nhập câu hỏi và ít nhất 1 đáp án chấm đúng.";
+            edError.classList.remove("hidden");
+            return;
+          }
+        }
+
+        btnSubmitQEditor.disabled = true;
+        btnSubmitQEditor.textContent = "Đang đồng bộ...";
+        try {
+          const res = await cms.saveQuestion(subjectId, payload, isNew, getSessionPasscode());
+          cmsData = res.cms;
+          closeQuestionEditor();
+          showAlert(qFeedback, "ok", (isNew ? "Đã thêm câu hỏi mới" : "Đã lưu chỉnh sửa") + " và đồng bộ vĩnh viễn lên Vercel Blob!");
+          addLog((isNew ? "Thêm câu mới " : "Sửa câu ") + payload.numberLabel + " (" + subjectId + ")");
+          renderQuestionsCms();
+        } catch (err) {
+          edError.textContent = err.message || String(err);
+          edError.classList.remove("hidden");
+        } finally {
+          btnSubmitQEditor.disabled = false;
+          btnSubmitQEditor.textContent = "Lưu & Đồng bộ ngay";
+        }
+      });
+
+      // ==================== TAB 3: MUSIC STORE (VERCEL BLOB) ====================
+      function renderMusicStore() {
+        updateHeaderBadges();
+        const tracks = (cmsData.music && cmsData.music.tracks) || [];
+        const defId = (cmsData.music && cmsData.music.defaultTrackId) || "";
+
+        if (tracks.length === 0) {
+          musicTracksList.innerHTML =
+            '<div class="rounded-xl border border-white/18 bg-[#051024]/45 p-5 text-center text-xs text-sky-200/80">Chưa có bài nhạc nào được tải lên Vercel Blob. Chọn file nhạc ở trên để tải lên lưu vĩnh viễn!</div>';
+          return;
+        }
+
+        musicTracksList.innerHTML = tracks
+          .map((t) => {
+            const isDef = t.id === defId;
+            return `
+              <div class="rounded-2xl border ${isDef ? "border-[#ffe5a3]/65 bg-[#051024]/65" : "border-white/22 bg-[#051024]/48"} p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-sm font-bold text-white txt-shadow truncate">${escapeHtml(t.title)}</span>
+                      ${isDef ? '<span class="px-2 py-0.5 rounded-full bg-[#ffe5a3]/25 border border-[#ffe5a3]/60 text-[#ffe5a3] text-[10px] font-bold">MẶC ĐỊNH</span>' : ""}
+                    </div>
+                    <div class="text-[11px] text-sky-200/80 mt-0.5">
+                      ${escapeHtml(t.artist || "Lê Kim Lâm DEV")} • ${cms.formatBytes(t.size)} • Tải lên: ${formatTime(t.uploadedAt)}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    ${
+                      !isDef
+                        ? `<button type="button" data-mact="default" data-mid="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-[#ffe5a3]/50 bg-[#ffe5a3]/18 hover:bg-[#ffe5a3]/30 text-[#ffe5a3] text-[11px] font-bold cursor-pointer">Đặt mặc định</button>`
+                        : ""
+                    }
+                    <button type="button" data-mact="rename" data-mid="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-white/25 bg-white/12 hover:bg-white/22 text-white text-[11px] font-bold cursor-pointer">Đổi tên</button>
+                    <button type="button" data-mact="copy" data-murl="${escapeHtml(t.url)}" class="px-2.5 py-1 rounded-lg border border-sky-200/35 bg-sky-500/18 hover:bg-sky-500/30 text-sky-100 text-[11px] font-bold cursor-pointer">Copy URL</button>
+                    <button type="button" data-mact="delete" data-mid="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-rose-300/40 bg-rose-500/20 hover:bg-rose-500/40 text-rose-100 text-[11px] font-bold cursor-pointer">Xoá</button>
+                  </div>
+                </div>
+                <audio controls preload="none" src="${escapeHtml(t.url)}" class="w-full h-8 rounded-lg" style="color-scheme: dark;"></audio>
+              </div>
+            `;
+          })
+          .join("");
+
+        musicTracksList.querySelectorAll("button[data-mact]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const act = btn.dataset.mact;
+            const mid = btn.dataset.mid;
+            try {
+              if (act === "copy") {
+                await navigator.clipboard.writeText(btn.dataset.murl || "");
+                showAlert(musicFeedback, "ok", "Đã sao chép link nhạc vĩnh viễn trên Vercel Blob!");
+                return;
+              }
+              if (act === "default") {
+                const res = await cms.updateMusicTrack(mid, { setDefault: true }, getSessionPasscode());
+                cmsData = res.cms;
+                showAlert(musicFeedback, "ok", "Đã đặt làm nhạc nền mặc định cho toàn bộ người dùng!");
+                addLog("Đặt nhạc mặc định: " + mid);
+                renderMusicStore();
+              } else if (act === "rename") {
+                const target = tracks.find((x) => x.id === mid);
+                const nextTitle = prompt("Nhập tên bài hát mới:", (target && target.title) || "");
+                if (!nextTitle || !nextTitle.trim()) return;
+                const res = await cms.updateMusicTrack(mid, { title: nextTitle.trim() }, getSessionPasscode());
+                cmsData = res.cms;
+                showAlert(musicFeedback, "ok", "Đã đổi tên bài hát và đồng bộ!");
+                renderMusicStore();
+              } else if (act === "delete") {
+                if (!confirm("Xoá vĩnh viễn file nhạc này khỏi Vercel Blob Store?")) return;
+                const res = await cms.deleteMusicTrack(mid, getSessionPasscode());
+                cmsData = res.cms;
+                showAlert(musicFeedback, "ok", "Đã xoá file nhạc khỏi Vercel Blob Store.");
+                addLog("Xoá nhạc khỏi Blob: " + mid);
+                renderMusicStore();
+              }
+            } catch (err) {
+              showAlert(musicFeedback, "err", err.message || String(err));
+            }
+          });
+        });
+      }
+
+      inpMusicFile.addEventListener("change", () => {
+        const files = Array.from(inpMusicFile.files || []);
+        if (files.length === 0) {
+          musicFileSelected.textContent = "Chưa chọn file";
+          return;
+        }
+        if (files.length === 1) {
+          musicFileSelected.textContent = `${files[0].name} (${cms.formatBytes(files[0].size)})`;
+          if (!inpMusicTitle.value.trim()) {
+            inpMusicTitle.value = files[0].name.replace(/\.[^.]+$/, "");
+          }
+        } else {
+          const totalBytes = files.reduce((acc, f) => acc + f.size, 0);
+          musicFileSelected.textContent = `${files.length} file (${cms.formatBytes(totalBytes)})`;
+        }
+      });
+
+      btnUploadMusic.addEventListener("click", async () => {
+        const files = Array.from(inpMusicFile.files || []);
+        if (files.length === 0) {
+          showAlert(musicFeedback, "warn", "Vui lòng chọn ít nhất 1 file nhạc (.mp3, .m4a, .wav...) trước.");
+          return;
+        }
+
+        btnUploadMusic.disabled = true;
+        musicProgressWrap.classList.remove("hidden");
+        showAlert(musicFeedback, "", "");
+
+        try {
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const title =
+              files.length === 1 && inpMusicTitle.value.trim()
+                ? inpMusicTitle.value.trim()
+                : file.name.replace(/\.[^.]+$/, "");
+            const artist = inpMusicArtist.value.trim() || "Lê Kim Lâm DEV";
+            const setDef = chkMusicDefault.checked && i === 0;
+
+            musicStatusText.textContent = `Đang tải lên (${i + 1}/${files.length}): ${file.name}`;
+            musicUploadPct.textContent = "0%";
+            musicUploadBar.style.width = "0%";
+
+            const res = await cms.uploadMusicFile(file, {
+              title,
+              artist,
+              setDefault: setDef,
+              passcode: getSessionPasscode(),
+              onProgress: (pct) => {
+                musicUploadPct.textContent = pct + "%";
+                musicUploadBar.style.width = pct + "%";
+              }
+            });
+            cmsData = res.cms;
+            addLog("Tải nhạc lên Blob OK: " + title + " (" + cms.formatBytes(file.size) + ")");
+          }
+
+          inpMusicFile.value = "";
+          inpMusicTitle.value = "";
+          musicFileSelected.textContent = "Chưa chọn file";
+          showAlert(musicFeedback, "ok", `Đã tải lên thành công ${files.length} file nhạc vào Vercel Blob Store (lưu vĩnh viễn)!`);
+          renderMusicStore();
+        } catch (err) {
+          showAlert(musicFeedback, "err", err.message || String(err));
+          addLog("Lỗi upload nhạc: " + (err.message || err));
+        } finally {
+          btnUploadMusic.disabled = false;
+          setTimeout(() => musicProgressWrap.classList.add("hidden"), 1200);
+        }
+      });
+
+      btnClearDefaultMusic.addEventListener("click", async () => {
+        try {
+          const res = await cms.clearDefaultMusic(getSessionPasscode());
+          cmsData = res.cms;
+          showAlert(musicFeedback, "ok", "Đã chuyển về Hộp nhạc Giáng Sinh làm mặc định.");
+          renderMusicStore();
+        } catch (err) {
+          showAlert(musicFeedback, "err", err.message || String(err));
+        }
+      });
+
+      // ==================== REFRESH & AUTH ====================
+      async function refreshAll(silent) {
+        try {
+          const [maintRes, cmsRes] = await Promise.all([
+            sync.fetchMaintenanceState({ isAdminPage: true }),
+            cms.fetchCmsState()
+          ]);
+          currentState = maintRes.state;
           fillContentInputs(currentState);
-          renderStateUI(res.source);
+          renderStateUI(maintRes.source);
+
+          if (cmsRes && cmsRes.cms) {
+            cmsData = cmsRes.cms;
+            cms.applyCmsToSubjects(cmsData);
+          }
+          updateHeaderBadges();
+          if (activeAdminTab === "questions") renderQuestionsCms();
+          if (activeAdminTab === "music") renderMusicStore();
           if (!silent) {
-            addLog(
-              "Đã tải trạng thái: " +
-                (sync.isEffectivelyEnabled(currentState) ? "BẢO TRÌ" : "HOẠT ĐỘNG") +
-                " (" +
-                res.source +
-                ")"
-            );
+            addLog("Đã đồng bộ hệ thống • Nhạc Blob: " + ((cmsData.music && cmsData.music.tracks.length) || 0) + " bài");
           }
         } catch (err) {
-          addLog("Lỗi tải trạng thái: " + (err.message || err));
+          addLog("Lỗi đồng bộ: " + (err.message || err));
         }
       }
 
@@ -871,17 +1775,15 @@
         btnLogout.classList.add("inline-flex");
 
         fillConfigInputs();
-        refreshState(false);
+        refreshAll(false);
       }
 
-      // ==================== EVENTS ====================
       loginForm.addEventListener("submit", async (ev) => {
         ev.preventDefault();
         const pass = loginInput.value.trim();
         btnLoginSubmit.disabled = true;
         btnLoginSubmit.textContent = "Đang kiểm tra...";
         loginError.classList.add("hidden");
-
         try {
           const check = await sync.verifyAdminPasscode(pass);
           if (!check.ok) {
@@ -914,42 +1816,30 @@
         btnLogout.classList.add("hidden");
       });
 
-      btnRefresh.addEventListener("click", () => refreshState(false));
+      btnRefresh.addEventListener("click", () => refreshAll(false));
 
       btnToggle.addEventListener("click", () => {
         const nextEnabled = !sync.isEffectivelyEnabled(currentState);
-        const nextState = readFormState({
-          enabled: nextEnabled,
-          autoReopenAt: nextEnabled ? fromDatetimeLocalValue(inpAutoReopen.value) : ""
-        });
-        publishState(nextState, nextEnabled ? "Bật chế độ bảo trì" : "Tắt bảo trì — Mở lại trang");
+        publishState(
+          readFormState({ enabled: nextEnabled, autoReopenAt: nextEnabled ? fromDatetimeLocalValue(inpAutoReopen.value) : "" }),
+          nextEnabled ? "Bật chế độ bảo trì" : "Tắt bảo trì — Mở lại trang"
+        );
       });
 
       timerPresetsWrap.querySelectorAll(".preset-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const mins = Number(btn.dataset.mins || "0");
           setPresetActive(mins);
-          if (mins <= 0) {
-            inpAutoReopen.value = "";
-          } else {
-            const targetIso = new Date(Date.now() + mins * 60 * 1000).toISOString();
-            inpAutoReopen.value = toDatetimeLocalValue(targetIso);
-          }
+          inpAutoReopen.value = mins <= 0 ? "" : toDatetimeLocalValue(new Date(Date.now() + mins * 60 * 1000).toISOString());
         });
       });
 
-      inpAutoReopen.addEventListener("input", () => {
-        setPresetActive(inpAutoReopen.value ? "-1" : "0");
-      });
+      inpAutoReopen.addEventListener("input", () => setPresetActive(inpAutoReopen.value ? "-1" : "0"));
 
       btnApplyTimer.addEventListener("click", () => {
         const reopenIso = fromDatetimeLocalValue(inpAutoReopen.value);
-        const nextState = readFormState({
-          enabled: true,
-          autoReopenAt: reopenIso
-        });
         publishState(
-          nextState,
+          readFormState({ enabled: true, autoReopenAt: reopenIso }),
           reopenIso ? "Bật bảo trì & hẹn giờ tự mở lại" : "Bật bảo trì (không hẹn giờ)"
         );
       });
@@ -957,20 +1847,15 @@
       btnClearTimerLive.addEventListener("click", () => {
         inpAutoReopen.value = "";
         setPresetActive(0);
-        const nextState = readFormState({
-          enabled: true,
-          autoReopenAt: ""
-        });
-        publishState(nextState, "Đã huỷ hẹn giờ mở lại");
+        publishState(readFormState({ enabled: true, autoReopenAt: "" }), "Đã huỷ hẹn giờ mở lại");
       });
 
       btnSaveContent.addEventListener("click", () => {
         const isOn = sync.isEffectivelyEnabled(currentState);
-        const nextState = readFormState({
-          enabled: isOn,
-          autoReopenAt: isOn ? fromDatetimeLocalValue(inpAutoReopen.value) : ""
-        });
-        publishState(nextState, "Lưu nội dung trang bảo trì");
+        publishState(
+          readFormState({ enabled: isOn, autoReopenAt: isOn ? fromDatetimeLocalValue(inpAutoReopen.value) : "" }),
+          "Lưu nội dung trang bảo trì"
+        );
       });
 
       btnResetDefault.addEventListener("click", () => {
@@ -990,7 +1875,6 @@
         };
         showAlert(cfgFeedback, "", "");
         btnSaveCfg.disabled = true;
-        btnSaveCfg.textContent = "Đang kiểm tra...";
         try {
           if (draft.token && draft.repo) {
             const info = await sync.verifyGitHubConnection(draft);
@@ -999,14 +1883,11 @@
           }
           currentConfig = sync.saveAdminConfig(draft);
           fillConfigInputs();
-          renderSyncBadge();
           showAlert(cfgFeedback, "ok", "Đã lưu cấu hình dự phòng.");
-          addLog("Đã lưu cấu hình dự phòng.");
         } catch (err) {
           showAlert(cfgFeedback, "err", err.message || String(err));
         } finally {
           btnSaveCfg.disabled = false;
-          btnSaveCfg.textContent = "Kiểm tra & Lưu cấu hình phụ";
         }
       });
 
@@ -1014,14 +1895,7 @@
         sync.clearAdminConfig();
         currentConfig = sync.loadAdminConfig(true);
         fillConfigInputs();
-        renderSyncBadge();
-        showAlert(cfgFeedback, "warn", "Đã xoá cấu hình phụ khỏi máy này.");
-      });
-
-      sync.subscribeLocalUpdates((nextState, src) => {
-        currentState = nextState;
-        fillContentInputs(currentState);
-        renderStateUI(src);
+        showAlert(cfgFeedback, "warn", "Đã xoá cấu hình phụ.");
       });
 
       if (sessionStorage.getItem(AUTH_SESSION_KEY) === "1" && getSessionPasscode()) {

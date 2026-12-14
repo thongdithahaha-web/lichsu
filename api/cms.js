@@ -1,0 +1,490 @@
+import { put, list, del } from "@vercel/blob";
+
+const CMS_PREFIX = "cms-state-v1/";
+const MUSIC_PREFIX = "music-uploads/";
+
+const DEFAULT_CMS = {
+  questions: {
+    overrides: {},
+    deleted: [],
+    added: {
+      su: [],
+      congnghe: [],
+      sinh: [],
+      ly: [],
+      anh: []
+    },
+    updatedAt: "1970-01-01T00:00:00.000Z"
+  },
+  music: {
+    tracks: [],
+    defaultTrackId: "",
+    updatedAt: "1970-01-01T00:00:00.000Z"
+  }
+};
+
+let memoryCms = null;
+
+function jsonResponse(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-Admin-Passcode, X-File-Name, X-Track-Title, X-Track-Artist, X-Set-Default"
+    }
+  });
+}
+
+function getExpectedPasscode() {
+  const envPass = process.env.ADMIN_PASSCODE;
+  return envPass && envPass.trim() ? envPass.trim() : "admin123";
+}
+
+function hasBlobToken() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+function normalizeCms(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const qSrc = src.questions && typeof src.questions === "object" ? src.questions : {};
+  const mSrc = src.music && typeof src.music === "object" ? src.music : {};
+  const addedSrc = qSrc.added && typeof qSrc.added === "object" ? qSrc.added : {};
+
+  const added = {};
+  for (const subj of ["su", "congnghe", "sinh", "ly", "anh"]) {
+    added[subj] = Array.isArray(addedSrc[subj]) ? addedSrc[subj] : [];
+  }
+  // Preserve any future subject keys
+  for (const k of Object.keys(addedSrc)) {
+    if (!added[k] && Array.isArray(addedSrc[k])) added[k] = addedSrc[k];
+  }
+
+  const tracks = Array.isArray(mSrc.tracks)
+    ? mSrc.tracks.filter((t) => t && typeof t === "object" && t.id && t.url)
+    : [];
+
+  return {
+    questions: {
+      overrides: qSrc.overrides && typeof qSrc.overrides === "object" ? qSrc.overrides : {},
+      deleted: Array.isArray(qSrc.deleted) ? Array.from(new Set(qSrc.deleted.map(String))) : [],
+      added,
+      updatedAt: typeof qSrc.updatedAt === "string" ? qSrc.updatedAt : DEFAULT_CMS.questions.updatedAt
+    },
+    music: {
+      tracks,
+      defaultTrackId: typeof mSrc.defaultTrackId === "string" ? mSrc.defaultTrackId : "",
+      updatedAt: typeof mSrc.updatedAt === "string" ? mSrc.updatedAt : DEFAULT_CMS.music.updatedAt
+    }
+  };
+}
+
+function extractVersionTs(pathname, uploadedAt) {
+  const m = String(pathname || "").match(/state-(\d+)-/);
+  if (m) return Number(m[1]) || 0;
+  const t = Date.parse(uploadedAt || "");
+  return Number.isFinite(t) ? t : 0;
+}
+
+async function readCmsFromStorage() {
+  if (!hasBlobToken()) {
+    return {
+      cms: memoryCms ? normalizeCms(memoryCms) : normalizeCms(DEFAULT_CMS),
+      storage: "memory-fallback"
+    };
+  }
+
+  try {
+    const { blobs } = await list({ prefix: CMS_PREFIX, limit: 20 });
+    if (blobs && blobs.length > 0) {
+      const sorted = [...blobs].sort(
+        (a, b) => extractVersionTs(b.pathname, b.uploadedAt) - extractVersionTs(a.pathname, a.uploadedAt)
+      );
+      const latest = sorted[0];
+      if (latest && latest.url) {
+        const fetched = await fetch(latest.url, { cache: "no-store" });
+        if (fetched.ok) {
+          const parsed = await fetched.json();
+          const cms = normalizeCms(parsed);
+          memoryCms = cms;
+          return { cms, storage: "vercel-blob" };
+        }
+      }
+    }
+  } catch (err) {
+    console.error("[cms] read error:", err && err.message ? err.message : err);
+  }
+
+  return {
+    cms: memoryCms ? normalizeCms(memoryCms) : normalizeCms(DEFAULT_CMS),
+    storage: "vercel-blob"
+  };
+}
+
+async function writeCmsToStorage(cmsData) {
+  const normalized = normalizeCms(cmsData);
+  memoryCms = normalized;
+
+  if (!hasBlobToken()) {
+    return { cms: normalized, storage: "memory-fallback" };
+  }
+
+  const rand = Math.random().toString(36).slice(2, 8);
+  const newPath = CMS_PREFIX + "state-" + Date.now() + "-" + rand + ".json";
+
+  const created = await put(newPath, JSON.stringify(normalized, null, 2), {
+    access: "public",
+    addRandomSuffix: false,
+    contentType: "application/json; charset=utf-8",
+    cacheControlMaxAge: 0
+  });
+
+  // Clean up previous state JSON snapshots (NEVER touch music-uploads/ blobs!)
+  try {
+    const { blobs } = await list({ prefix: CMS_PREFIX, limit: 30 });
+    const staleUrls = (blobs || [])
+      .filter((b) => b.url !== created.url && b.pathname !== newPath)
+      .map((b) => b.url);
+    if (staleUrls.length > 0) {
+      await del(staleUrls);
+    }
+  } catch (err) {
+    console.error("[cms] cleanup old snapshots error:", err && err.message ? err.message : err);
+  }
+
+  return { cms: normalized, storage: "vercel-blob" };
+}
+
+function sanitizeFileName(name) {
+  const base = String(name || "audio.mp3")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return base || "audio.mp3";
+}
+
+function sanitizeQuestion(q, fallbackSubject) {
+  if (!q || typeof q !== "object") return null;
+  const id = String(q.id || "").trim();
+  if (!id) return null;
+  const type = q.type === "tf" ? "tf" : q.type === "short" ? "short" : "mcq";
+
+  const out = {
+    id,
+    type,
+    numberLabel: String(q.numberLabel || "Câu mới").trim().slice(0, 60),
+    partShort: String(q.partShort || (type === "tf" ? "Đúng / Sai" : type === "short" ? "Trả lời ngắn" : "Trắc nghiệm")).trim().slice(0, 120),
+    part: String(q.part || q.partShort || "").trim().slice(0, 200),
+    explanation: String(q.explanation || "").trim().slice(0, 2500),
+    sourceTitle: String(q.sourceTitle || "").trim().slice(0, 200),
+    sourceText: String(q.sourceText || "").trim().slice(0, 6000),
+    audioTitle: String(q.audioTitle || "").trim().slice(0, 200),
+    audioScript: String(q.audioScript || "").trim().slice(0, 6000),
+    audioDriveId: String(q.audioDriveId || "").trim().slice(0, 120),
+    audioUrl: String(q.audioUrl || "").trim().slice(0, 600),
+    allowHtmlOptions: Boolean(q.allowHtmlOptions)
+  };
+
+  if (q.testGroup) out.testGroup = String(q.testGroup).trim().slice(0, 40);
+  if (q.svgHtml) out.svgHtml = String(q.svgHtml);
+  if (q.table) out.table = q.table;
+  if (q.prompt) out.prompt = String(q.prompt).trim().slice(0, 500);
+
+  if (type === "mcq") {
+    out.question = String(q.question || "").trim().slice(0, 2000);
+    const rawOpts = Array.isArray(q.options) ? q.options : [];
+    const keys = ["A", "B", "C", "D"];
+    out.options = keys.map((k, idx) => {
+      const found = rawOpts.find((o) => o && o.key === k) || rawOpts[idx] || {};
+      return { key: k, text: String(found.text || "").trim().slice(0, 1000) };
+    });
+    out.correctKey = keys.includes(q.correctKey) ? q.correctKey : "A";
+  } else if (type === "tf") {
+    out.lead = String(q.lead || q.question || "").trim().slice(0, 2000);
+    const rawItems = Array.isArray(q.items) ? q.items : [];
+    const labels = ["a)", "b)", "c)", "d)"];
+    out.items = labels.map((lbl, idx) => {
+      const it = rawItems[idx] || {};
+      return {
+        label: String(it.label || lbl).trim().slice(0, 10),
+        statement: String(it.statement || "").trim().slice(0, 1500),
+        answer: it.answer === "S" ? "S" : "Đ",
+        explanation: String(it.explanation || "").trim().slice(0, 1000)
+      };
+    });
+  } else {
+    out.question = String(q.question || "").trim().slice(0, 2000);
+    const rawAcc = Array.isArray(q.acceptedAnswers)
+      ? q.acceptedAnswers
+      : String(q.acceptedAnswers || "")
+          .split("|")
+          .map((s) => s.trim())
+          .filter(Boolean);
+    out.acceptedAnswers = rawAcc.map((s) => String(s).trim()).filter(Boolean).slice(0, 15);
+    out.displayAnswer = String(q.displayAnswer || out.acceptedAnswers[0] || "").trim().slice(0, 500);
+    out.placeholder = String(q.placeholder || (fallbackSubject === "anh" ? "Nhập đáp án tiếng Anh..." : "Nhập đáp án...")).trim().slice(0, 120);
+  }
+
+  return out;
+}
+
+export async function OPTIONS() {
+  return jsonResponse({ ok: true }, 200);
+}
+
+export async function GET() {
+  try {
+    const res = await readCmsFromStorage();
+    return jsonResponse({
+      ok: true,
+      storage: res.storage,
+      persistent: res.storage === "vercel-blob",
+      serverTime: new Date().toISOString(),
+      cms: res.cms
+    });
+  } catch (err) {
+    console.error("[cms] GET error:", err);
+    return jsonResponse({ ok: false, error: "Không tải được dữ liệu CMS.", cms: DEFAULT_CMS }, 500);
+  }
+}
+
+export async function POST(request) {
+  try {
+    const headerPass = request.headers.get("x-admin-passcode") || "";
+    const contentType = (request.headers.get("content-type") || "").toLowerCase();
+
+    // Direct binary audio upload (for files <= 4 MB, zero client-SDK dependency!)
+    if (!contentType.includes("application/json")) {
+      const providedPass = String(headerPass).trim();
+      if (!providedPass || providedPass !== getExpectedPasscode()) {
+        return jsonResponse({ ok: false, error: "Sai mã quản trị." }, 401);
+      }
+      if (!hasBlobToken()) {
+        return jsonResponse({ ok: false, error: "Chưa cấu hình BLOB_READ_WRITE_TOKEN trên Vercel." }, 500);
+      }
+
+      const rawName = decodeURIComponent(request.headers.get("x-file-name") || "music.mp3");
+      const safeName = sanitizeFileName(rawName);
+      const trackTitle = decodeURIComponent(request.headers.get("x-track-title") || "").trim() || rawName.replace(/\.[^.]+$/, "");
+      const trackArtist = decodeURIComponent(request.headers.get("x-track-artist") || "").trim() || "Lê Kim Lâm DEV";
+      const setDefault = request.headers.get("x-set-default") === "1";
+
+      const arrayBuf = await request.arrayBuffer();
+      if (!arrayBuf || arrayBuf.byteLength === 0) {
+        return jsonResponse({ ok: false, error: "File âm thanh trống." }, 400);
+      }
+
+      const blobPath = MUSIC_PREFIX + Date.now() + "-" + safeName;
+      const uploaded = await put(blobPath, arrayBuf, {
+        access: "public",
+        addRandomSuffix: true,
+        contentType: contentType && contentType.startsWith("audio/") ? contentType : "audio/mpeg",
+        cacheControlMaxAge: 31536000
+      });
+
+      const current = (await readCmsFromStorage()).cms;
+      const track = {
+        id: "trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        title: trackTitle.slice(0, 120),
+        artist: trackArtist.slice(0, 100),
+        url: uploaded.url,
+        pathname: uploaded.pathname,
+        size: arrayBuf.byteLength,
+        contentType: uploaded.contentType || contentType || "audio/mpeg",
+        enabled: true,
+        uploadedAt: new Date().toISOString()
+      };
+
+      current.music.tracks.unshift(track);
+      if (setDefault || !current.music.defaultTrackId) {
+        current.music.defaultTrackId = track.id;
+      }
+      current.music.updatedAt = new Date().toISOString();
+
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({
+        ok: true,
+        storage: saved.storage,
+        persistent: saved.storage === "vercel-blob",
+        track,
+        cms: saved.cms
+      });
+    }
+
+    // Standard JSON CMS actions
+    let body = {};
+    try {
+      body = await request.json();
+    } catch (_) {
+      return jsonResponse({ ok: false, error: "JSON không hợp lệ." }, 400);
+    }
+
+    const providedPass = String(headerPass || body.passcode || "").trim();
+    if (!providedPass || providedPass !== getExpectedPasscode()) {
+      return jsonResponse({ ok: false, error: "Sai mã quản trị." }, 401);
+    }
+
+    const action = String(body.action || "").trim();
+    const current = (await readCmsFromStorage()).cms;
+    const nowIso = new Date().toISOString();
+
+    if (action === "save_question") {
+      const subjectId = String(body.subjectId || "").trim();
+      if (!subjectId) return jsonResponse({ ok: false, error: "Thiếu mã môn học." }, 400);
+      const q = sanitizeQuestion(body.question, subjectId);
+      if (!q) return jsonResponse({ ok: false, error: "Dữ liệu câu hỏi không hợp lệ." }, 400);
+
+      if (!Array.isArray(current.questions.added[subjectId])) {
+        current.questions.added[subjectId] = [];
+      }
+
+      const existingAddedIdx = current.questions.added[subjectId].findIndex((item) => item && item.id === q.id);
+      if (body.isNew || existingAddedIdx !== -1) {
+        if (existingAddedIdx !== -1) {
+          current.questions.added[subjectId][existingAddedIdx] = q;
+        } else {
+          current.questions.added[subjectId].push(q);
+        }
+      } else {
+        current.questions.overrides[q.id] = q;
+      }
+      current.questions.deleted = current.questions.deleted.filter((id) => id !== q.id);
+      current.questions.updatedAt = nowIso;
+
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", question: q, cms: saved.cms });
+    }
+
+    if (action === "delete_question") {
+      const subjectId = String(body.subjectId || "").trim();
+      const questionId = String(body.questionId || "").trim();
+      if (!questionId) return jsonResponse({ ok: false, error: "Thiếu questionId." }, 400);
+
+      let removedFromAdded = false;
+      if (subjectId && Array.isArray(current.questions.added[subjectId])) {
+        const before = current.questions.added[subjectId].length;
+        current.questions.added[subjectId] = current.questions.added[subjectId].filter((q) => q && q.id !== questionId);
+        removedFromAdded = current.questions.added[subjectId].length < before;
+      }
+      delete current.questions.overrides[questionId];
+      if (!removedFromAdded && !current.questions.deleted.includes(questionId)) {
+        current.questions.deleted.push(questionId);
+      }
+      current.questions.updatedAt = nowIso;
+
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "restore_question") {
+      const questionId = String(body.questionId || "").trim();
+      if (!questionId) return jsonResponse({ ok: false, error: "Thiếu questionId." }, 400);
+      delete current.questions.overrides[questionId];
+      current.questions.deleted = current.questions.deleted.filter((id) => id !== questionId);
+      current.questions.updatedAt = nowIso;
+
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "restore_subject") {
+      const subjectId = String(body.subjectId || "").trim();
+      const baseIds = Array.isArray(body.baseIds) ? body.baseIds.map(String) : [];
+      const baseSet = new Set(baseIds);
+      if (subjectId && Array.isArray(current.questions.added[subjectId])) {
+        current.questions.added[subjectId] = [];
+      }
+      for (const id of baseIds) {
+        delete current.questions.overrides[id];
+      }
+      current.questions.deleted = current.questions.deleted.filter((id) => !baseSet.has(id));
+      current.questions.updatedAt = nowIso;
+
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "add_music_track") {
+      const t = body.track || {};
+      if (!t.url || typeof t.url !== "string") {
+        return jsonResponse({ ok: false, error: "Thiếu URL file âm thanh." }, 400);
+      }
+      const track = {
+        id: String(t.id || "trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
+        title: String(t.title || "Nhạc mới").trim().slice(0, 120),
+        artist: String(t.artist || "Lê Kim Lâm DEV").trim().slice(0, 100),
+        url: t.url.trim().slice(0, 800),
+        pathname: String(t.pathname || "").trim().slice(0, 300),
+        size: Number(t.size) || 0,
+        contentType: String(t.contentType || "audio/mpeg").trim().slice(0, 80),
+        enabled: true,
+        uploadedAt: nowIso
+      };
+      current.music.tracks.unshift(track);
+      if (body.setDefault || !current.music.defaultTrackId) {
+        current.music.defaultTrackId = track.id;
+      }
+      current.music.updatedAt = nowIso;
+
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", track, cms: saved.cms });
+    }
+
+    if (action === "update_music_track") {
+      const trackId = String(body.trackId || "").trim();
+      if (body.clearDefault) {
+        current.music.defaultTrackId = "";
+        current.music.updatedAt = nowIso;
+        const saved = await writeCmsToStorage(current);
+        return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+      }
+      const target = current.music.tracks.find((t) => t.id === trackId);
+      if (!target) return jsonResponse({ ok: false, error: "Không tìm thấy bài nhạc." }, 404);
+
+      if (typeof body.title === "string" && body.title.trim()) target.title = body.title.trim().slice(0, 120);
+      if (typeof body.artist === "string") target.artist = body.artist.trim().slice(0, 100);
+      if (typeof body.enabled === "boolean") target.enabled = body.enabled;
+      if (body.setDefault === true) current.music.defaultTrackId = target.id;
+      current.music.updatedAt = nowIso;
+
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "delete_music_track") {
+      const trackId = String(body.trackId || "").trim();
+      const target = current.music.tracks.find((t) => t.id === trackId);
+      if (!target) return jsonResponse({ ok: false, error: "Không tìm thấy bài nhạc." }, 404);
+
+      // Delete the actual MP3 file from Vercel Blob if it's stored on Vercel Blob
+      if (hasBlobToken() && target.url && target.url.includes(".blob.vercel-storage.com")) {
+        try {
+          await del(target.url);
+        } catch (err) {
+          console.error("[cms] delete audio blob error:", err && err.message ? err.message : err);
+        }
+      }
+
+      current.music.tracks = current.music.tracks.filter((t) => t.id !== trackId);
+      if (current.music.defaultTrackId === trackId) {
+        current.music.defaultTrackId = current.music.tracks[0] ? current.music.tracks[0].id : "";
+      }
+      current.music.updatedAt = nowIso;
+
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    return jsonResponse({ ok: false, error: "Action không hợp lệ: " + action }, 400);
+  } catch (err) {
+    console.error("[cms] POST error:", err);
+    return jsonResponse(
+      { ok: false, error: "Lỗi lưu dữ liệu lên Vercel Blob: " + (err && err.message ? err.message : "Unknown") },
+      500
+    );
+  }
+}

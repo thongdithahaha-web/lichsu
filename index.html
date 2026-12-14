@@ -598,11 +598,22 @@
           <span id="label-3d-view">Ngắm cây 3D</span>
         </button>
 
+        <select
+          id="bg-music-select"
+          title="Chọn bài nhạc nền (Hộp nhạc & Nhạc Admin tải lên)"
+          class="hidden sm:inline-block h-8 max-w-[150px] truncate rounded-full border border-white/28 bg-[#061229]/55 px-2.5 text-[11px] font-bold text-[#ffe5a3] outline-none cursor-pointer"
+        >
+          <option value="box:jingle-bells" class="bg-[#091836]">Jingle Bells</option>
+          <option value="box:we-wish" class="bg-[#091836]">We Wish You</option>
+          <option value="box:silent-night" class="bg-[#091836]">Silent Night</option>
+          <option value="box:starlight-waltz" class="bg-[#091836]">Starlight Waltz</option>
+        </select>
+
         <button
           id="btn-music-toggle"
           type="button"
           aria-pressed="false"
-          title="Bật / Tắt nhạc nền Giáng Sinh"
+          title="Bật / Tắt nhạc nền"
           class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/28 bg-white/12 text-white hover:bg-white/22 transition cursor-pointer"
         >
           <svg id="icon-music-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -615,6 +626,7 @@
             <rect x="14" y="4" width="4" height="16"></rect>
           </svg>
         </button>
+        <audio id="custom-bg-audio" loop preload="none" class="hidden"></audio>
       </div>
     </div>
   </header>
@@ -947,13 +959,14 @@
   <script type="module" src="./christmas-scene.js"></script>
   <script src="./christmas-gift.js"></script>
 
-  <!-- Dữ liệu 5 môn học -->
+  <!-- Dữ liệu 5 môn học + CMS đồng bộ Vercel Blob -->
   <script src="./data-su.js"></script>
   <script src="./data-congnghe.js"></script>
   <script src="./data-sinh.js"></script>
   <script src="./data-ly.js"></script>
   <script src="./data-anh-1.js"></script>
   <script src="./data-anh-2.js"></script>
+  <script src="./cms-sync.js"></script>
 
   <script>
     const SUBJECT_ORDER = ["su", "congnghe", "sinh", "ly", "anh"];
@@ -1031,7 +1044,7 @@
 
     function buildSessionQuestions() {
       let base = getSubjectScopedQuestions().filter((q) => {
-        if (state.filterMode === "listening") return Boolean(q.audioDriveId || q.audioScript);
+        if (state.filterMode === "listening") return Boolean(q.audioUrl || q.audioDriveId || q.audioScript);
         if (state.filterMode === "mcq") return q.type === "mcq";
         if (state.filterMode === "tf") return q.type === "tf";
         if (state.filterMode === "short") return q.type === "short";
@@ -1223,23 +1236,32 @@
     }
 
     function syncListeningDock(q) {
-      if (state.screen !== "quiz" || !q || !q.audioDriveId) {
+      const audioKey = q ? (q.audioUrl ? "url:" + q.audioUrl : q.audioDriveId ? "drv:" + q.audioDriveId : "") : "";
+      if (state.screen !== "quiz" || !q || !audioKey) {
         stopListeningAudio();
         return;
       }
 
       listeningDockEl.classList.remove("hidden");
       listeningDockTitleEl.textContent = q.audioTitle || "Audio Listening";
-      linkAudioDrive.href = `https://drive.google.com/file/d/${encodeURIComponent(q.audioDriveId)}/view?usp=sharing`;
+      if (q.audioUrl) {
+        linkAudioDrive.href = q.audioUrl;
+        linkAudioDrive.textContent = "Mở MP3 ↗";
+      } else {
+        linkAudioDrive.href = `https://drive.google.com/file/d/${encodeURIComponent(q.audioDriveId)}/view?usp=sharing`;
+        linkAudioDrive.textContent = "Drive ↗";
+      }
 
-      if (currentAudioDriveId === q.audioDriveId) {
+      if (currentAudioDriveId === audioKey) {
         return; // Giữ nguyên audio đang phát khi chuyển câu trong cùng bài nghe
       }
 
-      currentAudioDriveId = q.audioDriveId;
+      currentAudioDriveId = audioKey;
       usedDirectFallback = false;
       const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
-      const primaryUrl = isHttp
+      const primaryUrl = q.audioUrl
+        ? q.audioUrl
+        : isHttp
         ? `/api/audio?id=${encodeURIComponent(q.audioDriveId)}`
         : getDirectDriveAudioUrl(q.audioDriveId);
 
@@ -1253,18 +1275,18 @@
 
     listeningAudioEl.addEventListener("error", () => {
       if (!currentAudioDriveId || usedDirectFallback) return;
+      if (!currentAudioDriveId.startsWith("drv:")) return;
       usedDirectFallback = true;
-      listeningAudioEl.src = getDirectDriveAudioUrl(currentAudioDriveId);
+      const rawDriveId = currentAudioDriveId.slice(4);
+      listeningAudioEl.src = getDirectDriveAudioUrl(rawDriveId);
       listeningAudioEl.playbackRate = AUDIO_SPEEDS[audioSpeedIdx];
       listeningAudioEl.load();
     });
 
     listeningAudioEl.addEventListener("play", () => {
-      // Tự tạm dừng nhạc nền Giáng Sinh khi học sinh bấm nghe bài Listening
-      if (typeof musicOn !== "undefined" && musicOn && window.christmasAudio) {
-        window.christmasAudio.stop();
-        musicOn = false;
-        if (typeof updateMusicBtn === "function") updateMusicBtn();
+      // Tự tạm dừng nhạc nền (cả hộp nhạc & nhạc MP3 Blob) khi học sinh bấm nghe bài Listening
+      if (typeof stopBackgroundMusic === "function") {
+        stopBackgroundMusic();
       }
     });
 
@@ -1296,7 +1318,7 @@
       if (!subj) return;
 
       const scoped = getSubjectScopedQuestions();
-      const listeningCount = scoped.filter((q) => Boolean(q.audioDriveId || q.audioScript)).length;
+      const listeningCount = scoped.filter((q) => Boolean(q.audioUrl || q.audioDriveId || q.audioScript)).length;
       const mcqCount = scoped.filter((q) => q.type === "mcq").length;
       const tfCount = scoped.filter((q) => q.type === "tf").length;
       const shortCount = scoped.filter((q) => q.type === "short").length;
@@ -1568,7 +1590,7 @@
       else bodyHtml = renderShortBody(q);
 
       syncListeningDock(q);
-      const cardMaxH = q.audioDriveId ? "max-h-[calc(100vh-165px)]" : "max-h-[calc(100vh-76px)]";
+      const cardMaxH = (q.audioUrl || q.audioDriveId) ? "max-h-[calc(100vh-165px)]" : "max-h-[calc(100vh-76px)]";
 
       appEl.className = "pointer-events-auto w-full max-w-[630px]";
       appEl.innerHTML = `
@@ -1963,6 +1985,11 @@
       if (giftApp) giftApp.openGiftLetter(2);
     });
 
+    const bgMusicSelectEl = document.getElementById("bg-music-select");
+    const customBgAudioEl = document.getElementById("custom-bg-audio");
+    let cmsMusicTracks = [];
+    let selectedBgTrackKey = "box:jingle-bells";
+
     function updateMusicBtn() {
       btnMusic.setAttribute("aria-pressed", musicOn ? "true" : "false");
       iconPlay.classList.toggle("hidden", musicOn);
@@ -1976,17 +2003,92 @@
       }
     }
 
-    btnMusic.addEventListener("click", () => {
-      if (!window.christmasAudio) return;
-      if (musicOn) {
-        window.christmasAudio.stop();
-        musicOn = false;
-      } else {
-        const trackId = giftApp ? giftApp.getCard().musicId : "jingle-bells";
-        window.christmasAudio.start(trackId);
-        musicOn = true;
-      }
+    function stopBackgroundMusic() {
+      try {
+        if (window.christmasAudio) window.christmasAudio.stop();
+      } catch (_) {}
+      try {
+        if (customBgAudioEl) customBgAudioEl.pause();
+      } catch (_) {}
+      musicOn = false;
       updateMusicBtn();
+    }
+
+    function playSelectedBackgroundMusic() {
+      const key = selectedBgTrackKey || "box:jingle-bells";
+      try {
+        if (window.christmasAudio) window.christmasAudio.stop();
+      } catch (_) {}
+      try {
+        if (customBgAudioEl) customBgAudioEl.pause();
+      } catch (_) {}
+
+      if (key.startsWith("blob:")) {
+        const trackId = key.slice(5);
+        const track = cmsMusicTracks.find((t) => t.id === trackId);
+        if (track && track.url && customBgAudioEl) {
+          if (customBgAudioEl.src !== track.url) {
+            customBgAudioEl.src = track.url;
+            customBgAudioEl.load();
+          }
+          customBgAudioEl.play().catch(() => {});
+          musicOn = true;
+          updateMusicBtn();
+          return;
+        }
+      }
+
+      const boxId = key.startsWith("box:") ? key.slice(4) : "jingle-bells";
+      if (window.christmasAudio) {
+        window.christmasAudio.start(boxId);
+        musicOn = true;
+        updateMusicBtn();
+      }
+    }
+
+    function populateBackgroundMusicOptions(cmsMusic, userPicked) {
+      cmsMusicTracks = (cmsMusic && Array.isArray(cmsMusic.tracks) ? cmsMusic.tracks : []).filter((t) => t && t.enabled !== false && t.url);
+      const defId = (cmsMusic && cmsMusic.defaultTrackId) || "";
+
+      if (!userPicked) {
+        if (defId && cmsMusicTracks.some((t) => t.id === defId)) {
+          selectedBgTrackKey = "blob:" + defId;
+        } else if (!selectedBgTrackKey.startsWith("blob:") || !cmsMusicTracks.some((t) => "blob:" + t.id === selectedBgTrackKey)) {
+          const cardMusic = giftApp ? giftApp.getCard().musicId : "jingle-bells";
+          selectedBgTrackKey = "box:" + (cardMusic || "jingle-bells");
+        }
+      }
+
+      if (bgMusicSelectEl) {
+        const blobOpts = cmsMusicTracks
+          .map((t) => `<option value="blob:${escapeHtml(t.id)}" class="bg-[#091836]">♪ ${escapeHtml(t.title)}</option>`)
+          .join("");
+        const boxOpts = `
+          <option value="box:jingle-bells" class="bg-[#091836]">Jingle Bells (Hộp nhạc)</option>
+          <option value="box:we-wish" class="bg-[#091836]">We Wish You (Hộp nhạc)</option>
+          <option value="box:silent-night" class="bg-[#091836]">Silent Night (Hộp nhạc)</option>
+          <option value="box:starlight-waltz" class="bg-[#091836]">Starlight Waltz (Hộp nhạc)</option>
+        `;
+        bgMusicSelectEl.innerHTML = blobOpts + boxOpts;
+        bgMusicSelectEl.value = selectedBgTrackKey;
+      }
+    }
+
+    if (bgMusicSelectEl) {
+      bgMusicSelectEl.addEventListener("change", () => {
+        selectedBgTrackKey = bgMusicSelectEl.value;
+        if (musicOn) {
+          playSelectedBackgroundMusic();
+        }
+      });
+    }
+
+    btnMusic.addEventListener("click", () => {
+      if (musicOn) {
+        stopBackgroundMusic();
+      } else {
+        playSelectedBackgroundMusic();
+      }
     });
 
     // Khởi tạo Gift Link Creator (toàn bộ logic từ source gốc)
@@ -1995,8 +2097,10 @@
         if (xmas3dController) {
           xmas3dController.updatePolaroidPhotos(card.photos);
         }
-        if (musicOn && window.christmasAudio) {
-          window.christmasAudio.setTrack(card.musicId);
+        if (card && card.musicId && !selectedBgTrackKey.startsWith("blob:")) {
+          selectedBgTrackKey = "box:" + card.musicId;
+          if (bgMusicSelectEl) bgMusicSelectEl.value = selectedBgTrackKey;
+          if (musicOn) playSelectedBackgroundMusic();
         }
         if (isCustomLink) {
           bubbleDismissed = false;
@@ -2033,6 +2137,32 @@
     // Nếu mở trực tiếp link quà tặng (#c=...) thì ưu tiên ngắm cây thông 3D trước
     if (giftApp && giftApp.isCustomLink()) {
       set3DViewMode(true);
+    }
+
+    // ==================== ĐỒNG BỘ CMS (CÂU HỎI + NHẠC VERCEL BLOB) ====================
+    function applyLiveCmsData(nextCms) {
+      if (!window.CmsSync || !nextCms) return;
+      window.CmsSync.applyCmsToSubjects(nextCms);
+      populateBackgroundMusicOptions(nextCms.music, false);
+      renderSubjectTabs();
+      if (state.screen === "lobby") {
+        renderLobby();
+      }
+    }
+
+    if (window.CmsSync) {
+      window.CmsSync.snapshotBaseSubjects();
+      const cachedCms = window.CmsSync.loadCache();
+      if (cachedCms) {
+        window.CmsSync.applyCmsToSubjects(cachedCms);
+        populateBackgroundMusicOptions(cachedCms.music, false);
+      } else {
+        populateBackgroundMusicOptions(null, false);
+      }
+      window.CmsSync.subscribeCmsUpdates((nextCms) => applyLiveCmsData(nextCms));
+      window.CmsSync.fetchCmsState().then((res) => {
+        if (res && res.cms) applyLiveCmsData(res.cms);
+      });
     }
 
     renderSubjectTabs();
