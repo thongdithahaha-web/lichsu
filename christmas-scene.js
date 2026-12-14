@@ -1180,6 +1180,10 @@ function mountChristmas3D(container, options = {}) {
   renderer.setSize(width, height);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.domElement.style.touchAction = "none";
+  renderer.domElement.style.userSelect = "none";
+  renderer.domElement.style.webkitUserSelect = "none";
+  container.style.touchAction = "none";
   container.appendChild(renderer.domElement);
 
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -1194,26 +1198,43 @@ function mountChristmas3D(container, options = {}) {
   controls.target.copy(goal.target);
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
+  controls.enableRotate = true;
+  controls.enableZoom = true;
   controls.enablePan = false;
+  controls.rotateSpeed = 0.9;
+  controls.zoomSpeed = 0.95;
   controls.minDistance = 5.5;
   controls.maxDistance = 24;
   controls.minPolarAngle = 0.25;
   controls.maxPolarAngle = Math.PI / 2 - 0.06;
   controls.autoRotate = false;
   controls.autoRotateSpeed = 0.5;
+  controls.touches = {
+    ONE: THREE.TOUCH.ROTATE,
+    TWO: THREE.TOUCH.DOLLY_ROTATE
+  };
   controls.update();
 
-  // Click gift boxes & Polaroids directly on 3D tree
+  // Click gift boxes & Polaroids directly on 3D tree (hỗ trợ cả chuột lẫn cảm ứng điện thoại)
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
+  const activePointers = new Set();
+  let wasMultiTouch = false;
   let downX = 0;
   let downY = 0;
   let lastHover = 0;
   renderer.domElement.addEventListener("pointerdown", (e) => {
-    downX = e.clientX;
-    downY = e.clientY;
+    activePointers.add(e.pointerId);
+    if (activePointers.size > 1) {
+      wasMultiTouch = true;
+    } else {
+      wasMultiTouch = false;
+      downX = e.clientX;
+      downY = e.clientY;
+    }
   });
   renderer.domElement.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
     const now = performance.now();
     if (now - lastHover < 70) return;
     lastHover = now;
@@ -1224,8 +1245,17 @@ function mountChristmas3D(container, options = {}) {
     const hits = raycaster.intersectObjects(rig.interactables, true);
     renderer.domElement.style.cursor = hits.length > 0 ? "pointer" : "grab";
   });
+  renderer.domElement.addEventListener("pointercancel", (e) => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size === 0) wasMultiTouch = false;
+  });
   renderer.domElement.addEventListener("pointerup", (e) => {
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
+    activePointers.delete(e.pointerId);
+    if (wasMultiTouch) {
+      if (activePointers.size === 0) wasMultiTouch = false;
+      return;
+    }
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;

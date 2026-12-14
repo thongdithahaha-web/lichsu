@@ -41,6 +41,7 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
+      overscroll-behavior: none;
       font-family: var(--font-sans);
       background-color: #08152e;
       color: #f1f5f9;
@@ -79,12 +80,19 @@
       position: fixed;
       inset: 0;
       z-index: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       background: radial-gradient(circle at 75% 18%, #10274d 0%, #07152f 58%, #040d21 100%);
     }
     #xmas-3d-bg canvas {
       display: block;
       width: 100% !important;
       height: 100% !important;
+      touch-action: none !important;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     /* Crystal-clear transparent card — KHÔNG blur để cây thông 3D hiện rõ sắc nét xuyên qua */
@@ -133,14 +141,18 @@
       color: #ffe5a3;
     }
 
-    /* Chế độ ngắm cây thông 3D: ẩn khung ôn tập để xoay/bấm tự do */
+    /* Chế độ ngắm cây thông 3D: ẩn hoàn toàn khung ôn tập & mọi phần tử con để kéo xoay 360° tự do trên điện thoại */
     body.view-3d-mode #quiz-stage {
       opacity: 0;
-      pointer-events: none;
+      visibility: hidden;
+      pointer-events: none !important;
       transform: scale(0.97);
     }
+    body.view-3d-mode #quiz-stage * {
+      pointer-events: none !important;
+    }
     #quiz-stage {
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
     }
 
     /* Trang bảo trì trong suốt 3D Giáng Sinh (cây thông 3D hiện sắc nét phía sau, không blur) */
@@ -161,7 +173,9 @@
       display: flex;
     }
     body.maint-locked #ui-shell,
+    body.maint-locked #ui-shell *,
     body.maint-locked #quiz-stage,
+    body.maint-locked #quiz-stage *,
     body.maint-locked header {
       opacity: 0;
       pointer-events: none !important;
