@@ -2,11 +2,11 @@
   "enabled": false,
   "title": "Hệ thống đang bảo trì",
   "message": "Trang ôn tập đang được cập nhật dữ liệu và bảo trì. Vui lòng quay lại sau ít phút.",
-  "eta": "",
+  "eta": "admin đang update code lên server đợi một tí",
   "contactUrl": "https://www.facebook.com/lkimlam16511",
   "contactLabel": "IB Admin qua Facebook",
   "realtimeUrl": "",
   "repo": "thongdithahaha-web/lichsu",
   "branch": "main",
-  "updatedAt": "2026-12-13T22:23:39.431Z"
+  "updatedAt": "2026-12-14T13:39:53.176Z"
 }
