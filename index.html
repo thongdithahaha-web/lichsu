@@ -472,8 +472,25 @@
   <!-- Khung Ôn Tập thu gọn giữa màn hình (trong suốt không mờ, không bị cắt, thấy rõ cây thông 3D) -->
   <div
     id="quiz-stage"
-    class="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-3 pt-14 pb-4"
+    class="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-center gap-2 px-3 pt-14 pb-3"
   >
+    <!-- Thanh phát Audio Listening liên tục (giữ nguyên tiến độ khi chuyển câu cùng bài nghe) -->
+    <div id="listening-dock" class="hidden pointer-events-auto w-full max-w-[630px] xmas-clear-card px-4 py-2.5 text-white">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex h-5 items-center rounded-full bg-[#ff5a70]/90 px-2 text-[10px] font-bold text-white shrink-0">MP3</span>
+          <span id="listening-dock-title" class="font-hand text-xs font-bold text-[#ffe5a3] truncate txt-shadow">Audio Listening</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-audio-back" type="button" title="Tua lùi 5 giây" class="px-2 py-0.5 rounded-full border border-white/25 bg-white/12 hover:bg-white/22 text-[10.5px] font-bold text-white cursor-pointer">-5s</button>
+          <button id="btn-audio-fwd" type="button" title="Tua tới 5 giây" class="px-2 py-0.5 rounded-full border border-white/25 bg-white/12 hover:bg-white/22 text-[10.5px] font-bold text-white cursor-pointer">+5s</button>
+          <button id="btn-audio-speed" type="button" title="Đổi tốc độ phát" class="px-2 py-0.5 rounded-full border border-[#ffe5a3]/55 bg-[#051024]/55 text-[10.5px] font-bold text-[#ffe5a3] cursor-pointer">1.0x</button>
+          <a id="link-audio-drive" href="#" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full border border-sky-200/40 bg-sky-500/20 hover:bg-sky-500/35 text-[10.5px] font-bold text-sky-100">Drive ↗</a>
+        </div>
+      </div>
+      <audio id="listening-audio" controls preload="metadata" class="w-full h-8 rounded-lg" style="color-scheme: dark;"></audio>
+    </div>
+
     <main id="app" class="pointer-events-auto w-full max-w-[580px]"></main>
   </div>
 
@@ -864,6 +881,7 @@
 
     function buildSessionQuestions() {
       let base = getSubjectScopedQuestions().filter((q) => {
+        if (state.filterMode === "listening") return Boolean(q.audioDriveId || q.audioScript);
         if (state.filterMode === "mcq") return q.type === "mcq";
         if (state.filterMode === "tf") return q.type === "tf";
         if (state.filterMode === "short") return q.type === "short";
@@ -1028,19 +1046,114 @@
       });
     }
 
+    // ==================== TRÌNH PHÁT AUDIO LISTENING LIÊN TỤC ====================
+    const listeningDockEl = document.getElementById("listening-dock");
+    const listeningDockTitleEl = document.getElementById("listening-dock-title");
+    const listeningAudioEl = document.getElementById("listening-audio");
+    const btnAudioBack = document.getElementById("btn-audio-back");
+    const btnAudioFwd = document.getElementById("btn-audio-fwd");
+    const btnAudioSpeed = document.getElementById("btn-audio-speed");
+    const linkAudioDrive = document.getElementById("link-audio-drive");
+
+    const AUDIO_SPEEDS = [0.75, 1.0, 1.25];
+    let audioSpeedIdx = 1;
+    let currentAudioDriveId = "";
+    let usedDirectFallback = false;
+
+    function getDirectDriveAudioUrl(driveId) {
+      return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(driveId)}&export=download&confirm=t`;
+    }
+
+    function stopListeningAudio() {
+      try {
+        listeningAudioEl.pause();
+      } catch (_) {}
+      currentAudioDriveId = "";
+      listeningDockEl.classList.add("hidden");
+    }
+
+    function syncListeningDock(q) {
+      if (state.screen !== "quiz" || !q || !q.audioDriveId) {
+        stopListeningAudio();
+        return;
+      }
+
+      listeningDockEl.classList.remove("hidden");
+      listeningDockTitleEl.textContent = q.audioTitle || "Audio Listening";
+      linkAudioDrive.href = `https://drive.google.com/file/d/${encodeURIComponent(q.audioDriveId)}/view?usp=sharing`;
+
+      if (currentAudioDriveId === q.audioDriveId) {
+        return; // Giữ nguyên audio đang phát khi chuyển câu trong cùng bài nghe
+      }
+
+      currentAudioDriveId = q.audioDriveId;
+      usedDirectFallback = false;
+      const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+      const primaryUrl = isHttp
+        ? `/api/audio?id=${encodeURIComponent(q.audioDriveId)}`
+        : getDirectDriveAudioUrl(q.audioDriveId);
+
+      try {
+        listeningAudioEl.pause();
+      } catch (_) {}
+      listeningAudioEl.src = primaryUrl;
+      listeningAudioEl.playbackRate = AUDIO_SPEEDS[audioSpeedIdx];
+      listeningAudioEl.load();
+    }
+
+    listeningAudioEl.addEventListener("error", () => {
+      if (!currentAudioDriveId || usedDirectFallback) return;
+      usedDirectFallback = true;
+      listeningAudioEl.src = getDirectDriveAudioUrl(currentAudioDriveId);
+      listeningAudioEl.playbackRate = AUDIO_SPEEDS[audioSpeedIdx];
+      listeningAudioEl.load();
+    });
+
+    listeningAudioEl.addEventListener("play", () => {
+      // Tự tạm dừng nhạc nền Giáng Sinh khi học sinh bấm nghe bài Listening
+      if (typeof musicOn !== "undefined" && musicOn && window.christmasAudio) {
+        window.christmasAudio.stop();
+        musicOn = false;
+        if (typeof updateMusicBtn === "function") updateMusicBtn();
+      }
+    });
+
+    btnAudioBack.addEventListener("click", () => {
+      try {
+        listeningAudioEl.currentTime = Math.max(0, (listeningAudioEl.currentTime || 0) - 5);
+      } catch (_) {}
+    });
+
+    btnAudioFwd.addEventListener("click", () => {
+      try {
+        const dur = Number.isFinite(listeningAudioEl.duration) ? listeningAudioEl.duration : 9999;
+        listeningAudioEl.currentTime = Math.min(dur, (listeningAudioEl.currentTime || 0) + 5);
+      } catch (_) {}
+    });
+
+    btnAudioSpeed.addEventListener("click", () => {
+      audioSpeedIdx = (audioSpeedIdx + 1) % AUDIO_SPEEDS.length;
+      const spd = AUDIO_SPEEDS[audioSpeedIdx];
+      listeningAudioEl.playbackRate = spd;
+      btnAudioSpeed.textContent = spd.toFixed(spd === 1 ? 1 : 2).replace(/0$/, "") + "x";
+    });
+
     // ==================== LOBBY THU GỌN TRONG SUỐT ====================
     function renderLobby() {
+      stopListeningAudio();
       updateHud();
       const subj = getActiveSubject();
       if (!subj) return;
 
       const scoped = getSubjectScopedQuestions();
+      const listeningCount = scoped.filter((q) => Boolean(q.audioDriveId || q.audioScript)).length;
       const mcqCount = scoped.filter((q) => q.type === "mcq").length;
       const tfCount = scoped.filter((q) => q.type === "tf").length;
       const shortCount = scoped.filter((q) => q.type === "short").length;
       const totalCount = scoped.length;
 
       if (
+        (state.filterMode === "listening" && listeningCount === 0) ||
         (state.filterMode === "tf" && tfCount === 0) ||
         (state.filterMode === "short" && shortCount === 0) ||
         (state.filterMode === "mcq" && mcqCount === 0)
@@ -1051,6 +1164,8 @@
       const selectedCount =
         state.filterMode === "all"
           ? totalCount
+          : state.filterMode === "listening"
+          ? listeningCount
           : state.filterMode === "mcq"
           ? mcqCount
           : state.filterMode === "tf"
@@ -1058,6 +1173,7 @@
           : shortCount;
 
       const filterButtons = [{ key: "all", title: "Tất cả", desc: `${totalCount} câu` }];
+      if (listeningCount > 0) filterButtons.push({ key: "listening", title: "Chỉ Nghe (MP3)", desc: `${listeningCount} câu` });
       if (mcqCount > 0) filterButtons.push({ key: "mcq", title: "Trắc nghiệm", desc: `${mcqCount} câu` });
       if (tfCount > 0) filterButtons.push({ key: "tf", title: "Đúng / Sai", desc: `${tfCount} câu` });
       if (shortCount > 0) {
@@ -1215,20 +1331,19 @@
       }
       if (q.audioScript) {
         html += `
-          <div class="mb-3 rounded-xl border border-[#b6ddff]/40 bg-[#051024]/55 p-3">
+          <div class="mb-3 rounded-xl border border-[#b6ddff]/35 bg-[#051024]/50 px-3 py-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-hand text-xs font-bold text-[#bfe2ff]">Audio: ${escapeHtml(q.audioTitle || "Script")}</div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="btn-tts-play" class="px-2.5 py-1 rounded-full bg-[#ff5a70]/85 hover:bg-[#ff5a70] text-white text-[11px] font-bold cursor-pointer">▶ Đọc mẫu (EN)</button>
-                <button type="button" id="btn-tts-stop" class="px-2 py-1 rounded-full border border-white/25 bg-white/12 text-white text-[11px] font-bold cursor-pointer">■</button>
+              <details class="flex-1 min-w-[160px]">
+                <summary class="text-[11.5px] font-bold text-[#ffe5a3] cursor-pointer select-none">Mở / Ẩn Audio Script (${escapeHtml(q.audioTitle || "Script")})</summary>
+                <div class="custom-scroll mt-2 p-2.5 rounded-lg bg-[#040d1d]/80 border border-white/15 text-xs text-white/95 leading-relaxed whitespace-pre-line max-h-40 overflow-y-auto">
+                  ${escapeHtml(q.audioScript)}
+                </div>
+              </details>
+              <div class="flex items-center gap-1 shrink-0 self-start">
+                <button type="button" id="btn-tts-play" title="Đọc máy dự phòng (TTS)" class="px-2 py-0.5 rounded-full border border-white/25 bg-white/12 hover:bg-white/22 text-white text-[10.5px] font-bold cursor-pointer">TTS</button>
+                <button type="button" id="btn-tts-stop" title="Dừng TTS" class="px-2 py-0.5 rounded-full border border-white/25 bg-white/12 text-white text-[10.5px] font-bold cursor-pointer">■</button>
               </div>
             </div>
-            <details class="mt-1.5">
-              <summary class="text-[11px] font-bold text-[#ffe5a3] cursor-pointer select-none">Mở / Ẩn Audio Script</summary>
-              <div class="custom-scroll mt-1.5 p-2.5 rounded-lg bg-[#040d1d]/80 border border-white/15 text-xs text-white/95 leading-relaxed whitespace-pre-line max-h-40 overflow-y-auto">
-                ${escapeHtml(q.audioScript)}
-              </div>
-            </details>
           </div>
         `;
       }
@@ -1302,9 +1417,12 @@
       else if (q.type === "tf") bodyHtml = renderTfBody(q);
       else bodyHtml = renderShortBody(q);
 
+      syncListeningDock(q);
+      const cardMaxH = q.audioDriveId ? "max-h-[calc(100vh-165px)]" : "max-h-[calc(100vh-76px)]";
+
       appEl.className = "pointer-events-auto w-full max-w-[630px]";
       appEl.innerHTML = `
-        <div class="xmas-clear-card flex max-h-[calc(100vh-76px)] flex-col overflow-hidden text-white animate-pop-in">
+        <div class="xmas-clear-card flex ${cardMaxH} flex-col overflow-hidden text-white animate-pop-in">
           <!-- Thanh tiến độ mỏng trên đầu thẻ -->
           <div class="w-full h-1 bg-white/10">
             <div class="h-full bg-gradient-to-r from-[#ffe5a3] via-[#ff5a70] to-[#bfe2ff] transition-all duration-300" style="width: ${pct}%"></div>
@@ -1372,6 +1490,7 @@
         renderQuiz();
       } else {
         state.screen = "summary";
+        stopListeningAudio();
         renderSummary();
       }
     }
