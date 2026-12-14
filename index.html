@@ -160,6 +160,7 @@
     #maintenance-overlay.is-active {
       display: flex;
     }
+    body.maint-locked #ui-shell,
     body.maint-locked #quiz-stage,
     body.maint-locked header {
       opacity: 0;
@@ -216,37 +217,87 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
     }
     .maint-countdown-box {
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: rgba(5, 16, 36, 0.58);
-      border: 1px solid rgba(255, 229, 163, 0.45);
+      margin-top: 14px;
+      padding: 13px 14px 12px;
+      border-radius: 16px;
+      background: rgba(5, 16, 36, 0.62);
+      border: 1px solid rgba(255, 229, 163, 0.48);
       display: none;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 10px;
-      flex-wrap: wrap;
     }
     .maint-countdown-box.is-visible {
       display: flex;
     }
+    .maint-countdown-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .maint-countdown-label {
-      font-size: 11.5px;
+      font-size: 11px;
       color: #bae6fd;
-      font-weight: 600;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
     .maint-countdown-at {
       font-size: 11px;
-      color: rgba(226, 232, 240, 0.82);
-      margin-top: 2px;
+      color: #ffe5a3;
+      font-weight: 700;
     }
-    .maint-countdown-value {
+    .maint-cd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .maint-cd-grid.has-days {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .maint-cd-cell {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(4, 13, 29, 0.72);
+      padding: 8px 6px 7px;
+      text-align: center;
+    }
+    .maint-cd-num {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 19px;
+      font-size: 23px;
+      line-height: 1.1;
       font-weight: 800;
       color: #ffe5a3;
       letter-spacing: 0.04em;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+    .maint-cd-unit {
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(186, 230, 253, 0.85);
+    }
+    .maint-cd-progress {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .maint-cd-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ffe5a3 0%, #ff5a70 55%, #38bdf8 100%);
+      transition: width 0.9s linear;
+    }
+    .maint-cd-status {
+      font-size: 11px;
+      text-align: center;
+      color: rgba(224, 242, 254, 0.86);
+      font-weight: 600;
     }
     .maint-eta {
       margin-top: 10px;
@@ -795,11 +846,32 @@
       <p id="maint-message" class="maint-message">Trang ôn tập đang được cập nhật dữ liệu và bảo trì. Vui lòng quay lại sau ít phút.</p>
 
       <div id="maint-countdown-box" class="maint-countdown-box">
-        <div>
-          <div class="maint-countdown-label">Tự động mở lại sau</div>
-          <div id="maint-countdown-at" class="maint-countdown-at"></div>
+        <div class="maint-countdown-head">
+          <span class="maint-countdown-label">Đếm ngược tự động mở lại</span>
+          <span id="maint-countdown-at" class="maint-countdown-at"></span>
         </div>
-        <div id="maint-countdown-value" class="maint-countdown-value">00:00:00</div>
+        <div id="maint-cd-grid" class="maint-cd-grid">
+          <div id="maint-cd-day-cell" class="maint-cd-cell hidden">
+            <div id="maint-cd-days" class="maint-cd-num">00</div>
+            <div class="maint-cd-unit">Ngày</div>
+          </div>
+          <div class="maint-cd-cell">
+            <div id="maint-cd-hours" class="maint-cd-num">00</div>
+            <div class="maint-cd-unit">Giờ</div>
+          </div>
+          <div class="maint-cd-cell">
+            <div id="maint-cd-mins" class="maint-cd-num">00</div>
+            <div class="maint-cd-unit">Phút</div>
+          </div>
+          <div class="maint-cd-cell">
+            <div id="maint-cd-secs" class="maint-cd-num">00</div>
+            <div class="maint-cd-unit">Giây</div>
+          </div>
+        </div>
+        <div class="maint-cd-progress">
+          <div id="maint-cd-progress-fill" class="maint-cd-progress-fill"></div>
+        </div>
+        <div id="maint-cd-status" class="maint-cd-status">Trang sẽ tự mở lại ngay khi đếm ngược về 00:00:00</div>
       </div>
 
       <div id="maint-eta" class="maint-eta" style="display: none;"></div>
@@ -2068,7 +2140,14 @@
       const msgEl = document.getElementById("maint-message");
       const countdownBoxEl = document.getElementById("maint-countdown-box");
       const countdownAtEl = document.getElementById("maint-countdown-at");
-      const countdownValEl = document.getElementById("maint-countdown-value");
+      const cdGridEl = document.getElementById("maint-cd-grid");
+      const cdDayCellEl = document.getElementById("maint-cd-day-cell");
+      const cdDaysEl = document.getElementById("maint-cd-days");
+      const cdHoursEl = document.getElementById("maint-cd-hours");
+      const cdMinsEl = document.getElementById("maint-cd-mins");
+      const cdSecsEl = document.getElementById("maint-cd-secs");
+      const cdProgressFillEl = document.getElementById("maint-cd-progress-fill");
+      const cdStatusEl = document.getElementById("maint-cd-status");
       const etaEl = document.getElementById("maint-eta");
       const linkEl = document.getElementById("maint-contact-link");
       const labelEl = document.getElementById("maint-contact-label");
@@ -2104,17 +2183,60 @@
           return;
         }
         if (rem <= 0) {
-          // Tự động mở lại ngay khi hết giờ hẹn!
-          countdownBoxEl.classList.remove("is-visible");
-          latestState = sync.applyClientAutoReopen(latestState);
-          applyMaintenanceState(latestState);
-          checkRemoteState();
+          // Đếm về 00:00:00 -> báo ngắn rồi tự mở lại trang ngay lập tức!
+          if (cdDaysEl) cdDaysEl.textContent = "00";
+          if (cdHoursEl) cdHoursEl.textContent = "00";
+          if (cdMinsEl) cdMinsEl.textContent = "00";
+          if (cdSecsEl) cdSecsEl.textContent = "00";
+          if (cdProgressFillEl) cdProgressFillEl.style.width = "0%";
+          if (cdStatusEl) cdStatusEl.textContent = "Đã hết giờ bảo trì — Đang tự động mở lại trang...";
+          if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+          }
+          setTimeout(() => {
+            previewMaintenance = false;
+            countdownBoxEl.classList.remove("is-visible");
+            latestState = sync.applyClientAutoReopen(latestState);
+            applyMaintenanceState(latestState);
+            checkRemoteState();
+          }, 700);
           return;
         }
-        const formatted = sync.formatCountdown(rem);
+
+        const totalSec = Math.max(0, Math.ceil(rem / 1000));
+        const days = Math.floor(totalSec / 86400);
+        const hrs = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+
         countdownBoxEl.classList.add("is-visible");
-        countdownValEl.textContent = formatted;
+        if (days > 0) {
+          cdDayCellEl.classList.remove("hidden");
+          cdGridEl.classList.add("has-days");
+          cdDaysEl.textContent = pad(days);
+        } else {
+          cdDayCellEl.classList.add("hidden");
+          cdGridEl.classList.remove("has-days");
+        }
+        cdHoursEl.textContent = pad(hrs);
+        cdMinsEl.textContent = pad(mins);
+        cdSecsEl.textContent = pad(secs);
         countdownAtEl.textContent = formatReopenTime(latestState.autoReopenAt);
+        if (cdStatusEl) cdStatusEl.textContent = "Trang sẽ tự mở lại ngay khi đếm ngược về 00:00:00";
+
+        // Thanh tiến độ đếm ngược (từ updatedAt -> autoReopenAt)
+        const startTs = Date.parse(latestState.updatedAt || "");
+        const endTs = Date.parse(latestState.autoReopenAt || "");
+        if (cdProgressFillEl && Number.isFinite(startTs) && Number.isFinite(endTs) && endTs > startTs) {
+          const pctRem = Math.max(0, Math.min(100, (rem / (endTs - startTs)) * 100));
+          cdProgressFillEl.style.width = pctRem.toFixed(1) + "%";
+        } else if (cdProgressFillEl) {
+          cdProgressFillEl.style.width = "100%";
+        }
+
+        const formatted = sync.formatCountdown(rem);
         if (adminBannerLabel) {
           adminBannerLabel.textContent = "Bảo trì đang BẬT (Admin) • Mở sau " + formatted;
         }

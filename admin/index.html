@@ -364,6 +364,8 @@
 
             <div class="flex flex-wrap items-center gap-1.5" id="timer-presets">
               <button type="button" data-mins="0" class="preset-btn is-active">Không hẹn</button>
+              <button type="button" data-mins="5" class="preset-btn">+5 phút</button>
+              <button type="button" data-mins="10" class="preset-btn">+10 phút</button>
               <button type="button" data-mins="15" class="preset-btn">+15 phút</button>
               <button type="button" data-mins="30" class="preset-btn">+30 phút</button>
               <button type="button" data-mins="60" class="preset-btn">+1 giờ</button>
@@ -373,7 +375,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2.5 items-end">
               <div>
                 <label for="inp-auto-reopen" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">
-                  Hoặc chọn ngày giờ mở lại cụ thể
+                  Hoặc chọn ngày giờ mở lại cụ thể (hiện đồng hồ đếm ngược trên trang bảo trì)
                 </label>
                 <input id="inp-auto-reopen" type="datetime-local" class="xmas-input" />
               </div>
@@ -382,9 +384,10 @@
                 type="button"
                 class="rounded-xl border border-[#ffe5a3]/55 bg-[#ffe5a3]/20 hover:bg-[#ffe5a3]/32 px-4 py-2 text-xs font-bold text-[#ffe5a3] cursor-pointer transition whitespace-nowrap h-[35px]"
               >
-                Bật bảo trì theo giờ hẹn
+                Bật bảo trì &amp; Đếm ngược
               </button>
             </div>
+            <div id="timer-preview-hint" class="hidden text-[11.5px] font-semibold text-[#ffe5a3]"></div>
           </section>
 
           <section class="rounded-2xl border border-white/22 bg-[#051024]/40 p-4 space-y-3">
@@ -1836,15 +1839,32 @@
         );
       });
 
+      function updateTimerPreviewHint() {
+        const hintEl = document.getElementById("timer-preview-hint");
+        if (!hintEl) return;
+        const iso = fromDatetimeLocalValue(inpAutoReopen.value);
+        if (!iso) {
+          hintEl.classList.add("hidden");
+          hintEl.textContent = "";
+          return;
+        }
+        hintEl.classList.remove("hidden");
+        hintEl.textContent = "Sẽ hiện đồng hồ đếm ngược đến " + formatTime(iso) + " rồi tự mở lại trang — bấm nút bên phải để kích hoạt ngay.";
+      }
+
       timerPresetsWrap.querySelectorAll(".preset-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const mins = Number(btn.dataset.mins || "0");
           setPresetActive(mins);
           inpAutoReopen.value = mins <= 0 ? "" : toDatetimeLocalValue(new Date(Date.now() + mins * 60 * 1000).toISOString());
+          updateTimerPreviewHint();
         });
       });
 
-      inpAutoReopen.addEventListener("input", () => setPresetActive(inpAutoReopen.value ? "-1" : "0"));
+      inpAutoReopen.addEventListener("input", () => {
+        setPresetActive(inpAutoReopen.value ? "-1" : "0");
+        updateTimerPreviewHint();
+      });
 
       btnApplyTimer.addEventListener("click", () => {
         const reopenIso = fromDatetimeLocalValue(inpAutoReopen.value);
