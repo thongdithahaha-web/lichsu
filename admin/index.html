@@ -26,10 +26,14 @@
       --font-hand: "Mali", cursive, sans-serif;
     }
 
+    *, *::before, *::after { box-sizing: border-box; }
+
     html,
     body {
       width: 100%;
+      max-width: 100vw;
       height: 100%;
+      height: 100dvh;
       margin: 0;
       padding: 0;
       overflow: hidden;
@@ -38,6 +42,9 @@
       color: #f8fafc;
       -webkit-font-smoothing: antialiased;
     }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .font-display { font-family: var(--font-display); }
     .font-hand { font-family: var(--font-hand); }
@@ -144,89 +151,91 @@
   <!-- Cảnh Cây Thông Giáng Sinh 3D toàn màn hình -->
   <div id="xmas-3d-bg"></div>
 
-  <!-- Thanh điều khiển nổi trên cùng -->
-  <header class="pointer-events-none fixed inset-x-0 top-0 z-30 px-3 pt-2.5 sm:px-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
-        <a
-          href="../"
-          class="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#ffe5a3]/45 bg-[#061229]/55 px-3 font-hand text-xs font-bold text-[#ffe5a3] hover:bg-[#061229]/75 transition"
-        >
-          <span>Lê Kim Lâm DEV • Admin</span>
-        </a>
-        <span
-          id="top-status-pill"
-          class="hidden h-8 items-center gap-1.5 rounded-full border border-white/25 bg-[#061229]/55 px-3 text-xs font-bold text-white"
-        >
-          <span class="h-2 w-2 rounded-full bg-current"></span>
-          <span id="top-status-text">Đang tải...</span>
-        </span>
-      </div>
+  <!-- Khung 100dvh gọn gàng: Header trên + Nội dung chính bên dưới (không tràn viền mobile) -->
+  <div class="pointer-events-none fixed inset-0 z-20 flex h-[100dvh] w-full max-w-[100vw] flex-col overflow-hidden">
+    <!-- Thanh điều khiển nổi 1 hàng cuộn ngang gọn trên điện thoại -->
+    <header class="pointer-events-none shrink-0 w-full px-2.5 pt-2 pb-1.5 sm:px-4 sm:pt-2.5">
+      <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+        <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
+          <a
+            href="../"
+            class="inline-flex h-7 sm:h-8 shrink-0 items-center gap-1 rounded-full border border-[#ffe5a3]/45 bg-[#061229]/55 px-2.5 sm:px-3 font-hand text-[11px] sm:text-xs font-bold text-[#ffe5a3] hover:bg-[#061229]/75 transition"
+          >
+            <span>Lê Kim Lâm DEV • Admin</span>
+          </a>
+          <span
+            id="top-status-pill"
+            class="hidden h-7 sm:h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-[#061229]/55 px-2.5 text-[11px] sm:text-xs font-bold text-white"
+          >
+            <span class="h-2 w-2 rounded-full bg-current"></span>
+            <span id="top-status-text">Đang tải...</span>
+          </span>
+        </div>
 
-      <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
-        <button
-          id="btn-refresh"
-          type="button"
-          class="hidden h-8 items-center rounded-full border border-white/28 bg-white/12 px-3 text-xs font-bold text-white hover:bg-white/22 cursor-pointer"
-        >
-          Làm mới
-        </button>
-        <a
-          id="link-open-main"
-          href="../"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hidden h-8 items-center rounded-full border border-white/28 bg-white/12 px-3 text-xs font-bold text-white hover:bg-white/22"
-        >
-          Vào trang chính ↗
-        </a>
-        <a
-          id="link-preview-maint"
-          href="../?preview_maintenance=1"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hidden h-8 items-center rounded-full border border-[#ffe5a3]/45 bg-[#061229]/55 px-3 text-xs font-bold text-[#ffe5a3] hover:bg-[#061229]/75"
-        >
-          Xem thử bảo trì ↗
-        </a>
-        <button
-          id="btn-toggle-3d"
-          type="button"
-          class="inline-flex h-8 items-center rounded-full border border-white/28 bg-white/12 px-3 font-hand text-xs font-bold text-white hover:bg-white/22 cursor-pointer"
-        >
-          Ngắm cây 3D
-        </button>
-        <button
-          id="btn-music-toggle"
-          type="button"
-          aria-pressed="false"
-          title="Bật / Tắt nhạc Giáng Sinh"
-          class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/28 bg-white/12 text-white hover:bg-white/22 cursor-pointer"
-        >
-          <svg id="icon-music-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
-          </svg>
-          <svg id="icon-music-pause" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="6" y="4" width="4" height="16"></rect>
-            <rect x="14" y="4" width="4" height="16"></rect>
-          </svg>
-        </button>
-        <button
-          id="btn-logout"
-          type="button"
-          class="hidden h-8 items-center rounded-full border border-rose-300/45 bg-[#ff5a70]/80 px-3 text-xs font-bold text-white hover:bg-[#ff5a70] cursor-pointer"
-        >
-          Đăng xuất
-        </button>
+        <div class="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button
+            id="btn-refresh"
+            type="button"
+            class="hidden h-7 sm:h-8 shrink-0 items-center rounded-full border border-white/28 bg-white/12 px-2.5 text-[11px] sm:text-xs font-bold text-white hover:bg-white/22 cursor-pointer"
+          >
+            Làm mới
+          </button>
+          <a
+            id="link-open-main"
+            href="../"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden h-7 sm:h-8 shrink-0 items-center rounded-full border border-white/28 bg-white/12 px-2.5 text-[11px] sm:text-xs font-bold text-white hover:bg-white/22"
+          >
+            Trang chính ↗
+          </a>
+          <a
+            id="link-preview-maint"
+            href="../?preview_maintenance=1"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden h-7 sm:h-8 shrink-0 items-center rounded-full border border-[#ffe5a3]/45 bg-[#061229]/55 px-2.5 text-[11px] sm:text-xs font-bold text-[#ffe5a3] hover:bg-[#061229]/75"
+          >
+            Thử bảo trì ↗
+          </a>
+          <button
+            id="btn-toggle-3d"
+            type="button"
+            class="inline-flex h-7 sm:h-8 shrink-0 items-center rounded-full border border-white/28 bg-white/12 px-2.5 font-hand text-[11px] sm:text-xs font-bold text-white hover:bg-white/22 cursor-pointer"
+          >
+            Ngắm cây 3D
+          </button>
+          <button
+            id="btn-music-toggle"
+            type="button"
+            aria-pressed="false"
+            title="Bật / Tắt nhạc Giáng Sinh"
+            class="inline-flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border border-white/28 bg-white/12 text-white hover:bg-white/22 cursor-pointer"
+          >
+            <svg id="icon-music-play" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <svg id="icon-music-pause" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+          </button>
+          <button
+            id="btn-logout"
+            type="button"
+            class="hidden h-7 sm:h-8 shrink-0 items-center rounded-full border border-rose-300/45 bg-[#ff5a70]/80 px-2.5 text-[11px] sm:text-xs font-bold text-white hover:bg-[#ff5a70] cursor-pointer"
+          >
+            Đăng xuất
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- MÀN HÌNH 1: ĐĂNG NHẬP QUẢN TRỊ -->
-  <div id="login-stage" class="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-3 pt-12 pb-4">
-    <form id="login-form" class="xmas-clear-card pointer-events-auto w-full max-w-[390px] p-6 text-white">
+    <!-- MÀN HÌNH 1: ĐĂNG NHẬP QUẢN TRỊ -->
+    <div id="login-stage" class="pointer-events-none flex-1 min-h-0 w-full flex items-center justify-center px-3 pb-4 overflow-y-auto">
+      <form id="login-form" class="xmas-clear-card pointer-events-auto w-full max-w-[390px] p-5 sm:p-6 text-white">
       <div class="font-hand text-xs font-bold text-sky-200 txt-shadow">Lê Kim Lâm DEV • Trung tâm Quản trị</div>
       <h1 class="font-display text-2xl font-bold text-[#ffe5a3] mt-1 txt-shadow">Đăng nhập Quản trị</h1>
       <p class="text-xs text-white/85 mt-1.5 leading-relaxed txt-shadow">
@@ -268,42 +277,42 @@
     </form>
   </div>
 
-  <!-- MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN 3 TAB TRONG SUỐT 3D -->
-  <div id="admin-stage" class="hidden pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-3 pt-14 pb-4">
-    <main class="xmas-clear-card pointer-events-auto flex max-h-[calc(100vh-74px)] w-full max-w-[780px] flex-col overflow-hidden text-white">
-      <!-- Header + 3 Tab -->
-      <div class="border-b border-white/18 px-5 py-3 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="font-hand text-[11px] font-bold text-sky-200 txt-shadow">Lê Kim Lâm DEV • Đồng bộ vĩnh viễn trên Vercel Blob Store</div>
-            <h1 class="font-display text-lg font-bold text-[#ffe5a3] leading-snug txt-shadow">Trung tâm Quản trị Hệ thống</h1>
+    <!-- MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN 3 TAB TRONG SUỐT 3D -->
+    <div id="admin-stage" class="hidden pointer-events-none flex-1 min-h-0 w-full flex items-center justify-center px-2.5 pb-2.5 sm:px-4 sm:pb-4 overflow-hidden">
+      <main class="xmas-clear-card pointer-events-auto flex max-h-full min-h-0 w-full max-w-[780px] flex-col overflow-hidden text-white">
+        <!-- Header + 3 Tab -->
+        <div class="border-b border-white/18 px-3.5 py-2.5 sm:px-5 sm:py-3 space-y-2 shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-hand text-[10.5px] sm:text-[11px] font-bold text-sky-200 txt-shadow truncate">Lê Kim Lâm DEV • Đồng bộ vĩnh viễn Vercel Blob</div>
+              <h1 class="font-display text-base sm:text-lg font-bold text-[#ffe5a3] leading-snug txt-shadow truncate">Trung tâm Quản trị Hệ thống</h1>
+            </div>
+            <span
+              id="sync-badge"
+              class="inline-flex items-center gap-1.5 rounded-full border border-white/28 bg-[#051024]/55 px-2.5 py-1 text-[10.5px] sm:text-[11px] font-bold text-sky-100 shrink-0"
+            >
+              <span class="h-2 w-2 rounded-full bg-current"></span>
+              <span>Đang kiểm tra kết nối...</span>
+            </span>
           </div>
-          <span
-            id="sync-badge"
-            class="inline-flex items-center gap-1.5 rounded-full border border-white/28 bg-[#051024]/55 px-3 py-1 text-[11px] font-bold text-sky-100"
-          >
-            <span class="h-2 w-2 rounded-full bg-current"></span>
-            <span>Đang kiểm tra kết nối...</span>
-          </span>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap pb-0.5" id="admin-tabs">
+            <button type="button" data-tab="maint" class="admin-tab-btn shrink-0 is-active">
+              <span>Bảo trì &amp; Hẹn giờ</span>
+            </button>
+            <button type="button" data-tab="questions" class="admin-tab-btn shrink-0">
+              <span>Câu hỏi</span>
+              <span id="badge-q-total" class="rounded-full bg-white/18 px-1.5 py-0.2 text-[10px]">510</span>
+            </button>
+            <button type="button" data-tab="music" class="admin-tab-btn shrink-0">
+              <span>Kho Nhạc (Blob)</span>
+              <span id="badge-music-total" class="rounded-full bg-[#ff5a70] text-white px-1.5 py-0.2 text-[10px]">0</span>
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5" id="admin-tabs">
-          <button type="button" data-tab="maint" class="admin-tab-btn is-active">
-            <span>Bảo trì &amp; Hẹn giờ</span>
-          </button>
-          <button type="button" data-tab="questions" class="admin-tab-btn">
-            <span>Quản lý Câu hỏi</span>
-            <span id="badge-q-total" class="rounded-full bg-white/18 px-1.5 py-0.2 text-[10px]">510</span>
-          </button>
-          <button type="button" data-tab="music" class="admin-tab-btn">
-            <span>Kho Nhạc (Blob Store)</span>
-            <span id="badge-music-total" class="rounded-full bg-[#ff5a70] text-white px-1.5 py-0.2 text-[10px]">0</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Thân cuộn -->
-      <div class="custom-scroll flex-1 overflow-y-auto px-5 py-4">
+        <!-- Thân cuộn -->
+        <div class="custom-scroll flex-1 min-h-0 overflow-y-auto px-3.5 py-3 sm:px-5 sm:py-4">
         <!-- ==================== TAB 1: BẢO TRÌ & HẸN GIỜ ==================== -->
         <div id="tab-panel-maint" class="space-y-4">
           <section id="switch-box" class="rounded-2xl border border-white/25 bg-[#051024]/48 p-4">
@@ -607,9 +616,10 @@
             </div>
             <div id="music-tracks-list" class="space-y-2"></div>
           </section>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 
   <!-- MODAL SỬA / THÊM CÂU HỎI -->
@@ -1109,16 +1119,16 @@
           switchBox.className = "rounded-2xl border border-rose-300/45 bg-rose-950/35 p-4";
           switchStatusText.textContent = "ĐANG BẬT BẢO TRÌ";
           switchStatusText.className = "text-lg font-extrabold mt-0.5 text-rose-200 txt-shadow";
-          btnToggle.className = "rounded-xl border border-emerald-200/50 bg-emerald-500/85 hover:bg-emerald-500 disabled:opacity-55 px-5 py-2.5 text-sm font-bold text-white cursor-pointer transition min-w-[205px]";
+          btnToggle.className = "rounded-xl border border-emerald-200/50 bg-emerald-500/85 hover:bg-emerald-500 disabled:opacity-55 px-4 py-2.5 text-sm font-bold text-white cursor-pointer transition w-full sm:w-auto sm:min-w-[205px]";
           btnToggle.textContent = isBusy ? "Đang đồng bộ..." : "Tắt bảo trì — Mở lại ngay";
           btnApplyTimer.textContent = "Cập nhật giờ hẹn mở lại";
         } else {
-          topStatusPill.className = "inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-300/55 bg-emerald-500/25 px-3 text-xs font-bold text-emerald-100";
+          topStatusPill.className = "inline-flex h-7 sm:h-8 shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/55 bg-emerald-500/25 px-2.5 text-[11px] sm:text-xs font-bold text-emerald-100";
           topStatusText.textContent = "Đang hoạt động";
-          switchBox.className = "rounded-2xl border border-emerald-300/40 bg-emerald-950/28 p-4";
+          switchBox.className = "rounded-2xl border border-emerald-300/40 bg-emerald-950/28 p-3.5 sm:p-4";
           switchStatusText.textContent = "TRANG ĐANG HOẠT ĐỘNG BÌNH THƯỜNG";
-          switchStatusText.className = "text-lg font-extrabold mt-0.5 text-emerald-200 txt-shadow";
-          btnToggle.className = "rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] disabled:opacity-55 px-5 py-2.5 text-sm font-bold text-white cursor-pointer transition min-w-[205px]";
+          switchStatusText.className = "text-base sm:text-lg font-extrabold mt-0.5 text-emerald-200 txt-shadow";
+          btnToggle.className = "rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] disabled:opacity-55 px-4 py-2.5 text-sm font-bold text-white cursor-pointer transition w-full sm:w-auto sm:min-w-[205px]";
           btnToggle.textContent = isBusy ? "Đang đồng bộ..." : "Bật chế độ bảo trì ngay";
           btnApplyTimer.textContent = "Bật bảo trì theo giờ hẹn";
         }

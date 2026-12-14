@@ -28,10 +28,16 @@
       --font-hand: "Mali", cursive, sans-serif;
     }
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
     html,
     body {
       width: 100%;
+      max-width: 100vw;
       height: 100%;
+      height: 100dvh;
       margin: 0;
       padding: 0;
       overflow: hidden;
@@ -40,6 +46,9 @@
       color: #f1f5f9;
       -webkit-font-smoothing: antialiased;
     }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     .font-display {
       font-family: var(--font-display);
@@ -512,6 +521,29 @@
       0% { transform: translateY(0); }
       100% { transform: translateY(-3px); }
     }
+    @media (max-width: 640px) {
+      #contact-widget {
+        bottom: 10px;
+        right: 10px;
+      }
+      .widget-btn {
+        width: 40px;
+        height: 40px;
+      }
+      .widget-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      .widget-menu {
+        bottom: 50px;
+      }
+      .widget-tooltip {
+        display: none;
+      }
+      .xmas-clear-card {
+        border-radius: 16px;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#08152e] text-slate-100 selection:bg-amber-400/30 selection:text-amber-100">
@@ -547,113 +579,126 @@
     </div>
   </div>
 
-  <!-- Thanh điều khiển nổi siêu gọn phía trên (không che bầu trời & cây thông) -->
-  <header class="pointer-events-none fixed inset-x-0 top-0 z-30 px-3 pt-2.5 sm:px-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <!-- Cụm trái: Thương hiệu + 4 Tab môn -->
-      <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
-        <button
-          id="btn-home"
-          type="button"
-          class="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#ffe5a3]/45 bg-[#061229]/50 px-3 font-hand text-xs font-bold text-[#ffe5a3] hover:bg-[#061229]/70 transition cursor-pointer"
-        >
-          <span>Lê Kim Lâm DEV</span>
-        </button>
-
-        <div id="subject-tabs" class="flex flex-wrap items-center gap-1"></div>
-      </div>
-
-      <!-- Cụm phải: Tạo link quà tặng + Ẩn/Hiện Ôn tập + HUD + Nhạc -->
-      <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
-        <div id="live-hud" class="hidden items-center gap-1.5">
-          <span class="inline-flex h-8 items-center gap-1 rounded-full border border-[#ffe5a3]/45 bg-[#061229]/55 px-2.5 text-xs font-bold text-white">
-            <span class="text-[#ffe5a3]">★</span>
-            <span id="hud-score">0</span>
-          </span>
-          <span class="inline-flex h-8 items-center rounded-full border border-white/25 bg-[#061229]/55 px-2.5 text-xs font-bold text-white">
-            <span id="hud-progress-text">1/38</span>
-          </span>
+  <!-- Khung toàn màn hình 100dvh: Header trên + Nội dung chính bên dưới (không bao giờ tràn viền hay bị đè trên điện thoại) -->
+  <div id="ui-shell" class="pointer-events-none fixed inset-0 z-20 flex h-[100dvh] w-full max-w-[100vw] flex-col overflow-hidden">
+    <!-- Thanh điều khiển nổi gọn 2 dòng trên điện thoại / 1 dòng trên máy tính -->
+    <header class="pointer-events-none shrink-0 w-full px-2.5 pt-2 pb-1 sm:px-4 sm:pt-2.5 sm:pb-1.5">
+      <div class="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-between">
+        <!-- Dòng 1: Thương hiệu + Các nút hành động (luôn vừa gọn 1 hàng) -->
+        <div class="flex items-center justify-between gap-1.5 min-w-0 lg:order-2 lg:shrink-0">
           <button
-            id="btn-finish-early"
+            id="btn-home"
             type="button"
-            class="inline-flex h-8 items-center rounded-full border border-rose-200/40 bg-[#ff5a70]/85 hover:bg-[#ff5a70] px-3 font-hand text-xs font-bold text-white cursor-pointer"
+            class="pointer-events-auto inline-flex h-7 sm:h-8 shrink-0 items-center gap-1 rounded-full border border-[#ffe5a3]/45 bg-[#061229]/55 px-2.5 sm:px-3 font-hand text-[11px] sm:text-xs font-bold text-[#ffe5a3] hover:bg-[#061229]/75 transition cursor-pointer lg:hidden"
           >
-            Nộp bài
+            <span>Lê Kim Lâm DEV</span>
           </button>
+
+          <div class="pointer-events-auto flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+            <div id="live-hud" class="hidden items-center gap-1 shrink-0">
+              <span class="inline-flex h-7 sm:h-8 items-center gap-1 rounded-full border border-[#ffe5a3]/45 bg-[#061229]/55 px-2 text-[11px] sm:text-xs font-bold text-white">
+                <span class="text-[#ffe5a3]">★</span>
+                <span id="hud-score">0</span>
+              </span>
+              <span class="inline-flex h-7 sm:h-8 items-center rounded-full border border-white/25 bg-[#061229]/55 px-2 text-[11px] sm:text-xs font-bold text-white">
+                <span id="hud-progress-text">1/38</span>
+              </span>
+              <button
+                id="btn-finish-early"
+                type="button"
+                class="inline-flex h-7 sm:h-8 items-center rounded-full border border-rose-200/40 bg-[#ff5a70]/85 hover:bg-[#ff5a70] px-2.5 font-hand text-[11px] sm:text-xs font-bold text-white cursor-pointer"
+              >
+                Nộp
+              </button>
+            </div>
+
+            <button
+              id="btn-open-creator"
+              type="button"
+              class="inline-flex h-7 sm:h-8 shrink-0 items-center gap-1 rounded-full border border-white/28 bg-white/12 px-2.5 sm:px-3 font-hand text-[11px] sm:text-xs font-bold text-white hover:bg-white/22 transition cursor-pointer"
+            >
+              <span id="label-open-creator"><span class="sm:hidden">Quà 3D</span><span class="hidden sm:inline">Tạo link quà tặng</span></span>
+            </button>
+
+            <button
+              id="btn-toggle-3d-view"
+              type="button"
+              class="inline-flex h-7 sm:h-8 shrink-0 items-center gap-1 rounded-full border border-white/28 bg-white/12 px-2.5 sm:px-3 font-hand text-[11px] sm:text-xs font-bold text-white hover:bg-white/22 transition cursor-pointer"
+            >
+              <span id="label-3d-view">Ngắm cây 3D</span>
+            </button>
+
+            <select
+              id="bg-music-select"
+              title="Chọn bài nhạc nền (Hộp nhạc & Nhạc Admin tải lên)"
+              class="h-7 sm:h-8 max-w-[92px] sm:max-w-[150px] shrink-0 truncate rounded-full border border-white/28 bg-[#061229]/55 px-2 text-[10.5px] sm:text-[11px] font-bold text-[#ffe5a3] outline-none cursor-pointer"
+            >
+              <option value="box:jingle-bells" class="bg-[#091836]">Jingle Bells</option>
+              <option value="box:we-wish" class="bg-[#091836]">We Wish You</option>
+              <option value="box:silent-night" class="bg-[#091836]">Silent Night</option>
+              <option value="box:starlight-waltz" class="bg-[#091836]">Starlight Waltz</option>
+            </select>
+
+            <button
+              id="btn-music-toggle"
+              type="button"
+              aria-pressed="false"
+              title="Bật / Tắt nhạc nền"
+              class="inline-flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border border-white/28 bg-white/12 text-white hover:bg-white/22 transition cursor-pointer"
+            >
+              <svg id="icon-music-play" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              <svg id="icon-music-pause" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </button>
+            <audio id="custom-bg-audio" loop preload="none" class="hidden"></audio>
+          </div>
         </div>
 
-        <button
-          id="btn-open-creator"
-          type="button"
-          class="inline-flex h-8 items-center gap-1 rounded-full border border-white/28 bg-white/12 px-3 font-hand text-xs font-bold text-white hover:bg-white/22 transition cursor-pointer"
-        >
-          <span id="label-open-creator">Tạo link quà tặng</span>
-        </button>
+        <!-- Dòng 2 (mobile) / Bên trái (desktop): Thương hiệu desktop + 5 Tab môn vuốt ngang 1 hàng -->
+        <div class="pointer-events-auto flex items-center gap-1.5 min-w-0 lg:order-1">
+          <button
+            id="btn-home-desktop"
+            type="button"
+            class="hidden lg:inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#ffe5a3]/45 bg-[#061229]/55 px-3 font-hand text-xs font-bold text-[#ffe5a3] hover:bg-[#061229]/75 transition cursor-pointer"
+          >
+            <span>Lê Kim Lâm DEV</span>
+          </button>
 
-        <button
-          id="btn-toggle-3d-view"
-          type="button"
-          class="inline-flex h-8 items-center gap-1 rounded-full border border-white/28 bg-white/12 px-3 font-hand text-xs font-bold text-white hover:bg-white/22 transition cursor-pointer"
-        >
-          <span id="label-3d-view">Ngắm cây 3D</span>
-        </button>
-
-        <select
-          id="bg-music-select"
-          title="Chọn bài nhạc nền (Hộp nhạc & Nhạc Admin tải lên)"
-          class="hidden sm:inline-block h-8 max-w-[150px] truncate rounded-full border border-white/28 bg-[#061229]/55 px-2.5 text-[11px] font-bold text-[#ffe5a3] outline-none cursor-pointer"
-        >
-          <option value="box:jingle-bells" class="bg-[#091836]">Jingle Bells</option>
-          <option value="box:we-wish" class="bg-[#091836]">We Wish You</option>
-          <option value="box:silent-night" class="bg-[#091836]">Silent Night</option>
-          <option value="box:starlight-waltz" class="bg-[#091836]">Starlight Waltz</option>
-        </select>
-
-        <button
-          id="btn-music-toggle"
-          type="button"
-          aria-pressed="false"
-          title="Bật / Tắt nhạc nền"
-          class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/28 bg-white/12 text-white hover:bg-white/22 transition cursor-pointer"
-        >
-          <svg id="icon-music-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
-          </svg>
-          <svg id="icon-music-pause" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="6" y="4" width="4" height="16"></rect>
-            <rect x="14" y="4" width="4" height="16"></rect>
-          </svg>
-        </button>
-        <audio id="custom-bg-audio" loop preload="none" class="hidden"></audio>
+          <div id="subject-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar flex-nowrap w-full py-0.5"></div>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Khung Ôn Tập thu gọn giữa màn hình (trong suốt không mờ, không bị cắt, thấy rõ cây thông 3D) -->
-  <div
-    id="quiz-stage"
-    class="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-center gap-2 px-3 pt-14 pb-3"
-  >
-    <!-- Thanh phát Audio Listening liên tục (giữ nguyên tiến độ khi chuyển câu cùng bài nghe) -->
-    <div id="listening-dock" class="hidden pointer-events-auto w-full max-w-[630px] xmas-clear-card px-4 py-2.5 text-white">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="inline-flex h-5 items-center rounded-full bg-[#ff5a70]/90 px-2 text-[10px] font-bold text-white shrink-0">MP3</span>
-          <span id="listening-dock-title" class="font-hand text-xs font-bold text-[#ffe5a3] truncate txt-shadow">Audio Listening</span>
+    <!-- Khung Ôn Tập tự co giãn theo đúng phần màn hình còn lại (100dvh - header) -->
+    <div
+      id="quiz-stage"
+      class="pointer-events-none flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-1.5 px-2.5 pb-2.5 pt-0.5 sm:px-4 sm:pb-3.5 overflow-hidden"
+    >
+      <!-- Thanh phát Audio Listening liên tục -->
+      <div id="listening-dock" class="hidden pointer-events-auto shrink-0 w-full max-w-[630px] xmas-clear-card px-3 py-2 sm:px-4 sm:py-2.5 text-white">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="inline-flex h-4.5 items-center rounded-full bg-[#ff5a70]/90 px-1.5 text-[9.5px] font-bold text-white shrink-0">MP3</span>
+            <span id="listening-dock-title" class="font-hand text-[11.5px] sm:text-xs font-bold text-[#ffe5a3] truncate txt-shadow">Audio Listening</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-audio-back" type="button" title="Tua lùi 5 giây" class="px-1.5 sm:px-2 py-0.5 rounded-full border border-white/25 bg-white/12 hover:bg-white/22 text-[10px] font-bold text-white cursor-pointer">-5s</button>
+            <button id="btn-audio-fwd" type="button" title="Tua tới 5 giây" class="px-1.5 sm:px-2 py-0.5 rounded-full border border-white/25 bg-white/12 hover:bg-white/22 text-[10px] font-bold text-white cursor-pointer">+5s</button>
+            <button id="btn-audio-speed" type="button" title="Đổi tốc độ phát" class="px-1.5 sm:px-2 py-0.5 rounded-full border border-[#ffe5a3]/55 bg-[#051024]/55 text-[10px] font-bold text-[#ffe5a3] cursor-pointer">1.0x</button>
+            <a id="link-audio-drive" href="#" target="_blank" rel="noopener noreferrer" class="px-1.5 sm:px-2 py-0.5 rounded-full border border-sky-200/40 bg-sky-500/20 hover:bg-sky-500/35 text-[10px] font-bold text-sky-100">Drive ↗</a>
+          </div>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="btn-audio-back" type="button" title="Tua lùi 5 giây" class="px-2 py-0.5 rounded-full border border-white/25 bg-white/12 hover:bg-white/22 text-[10.5px] font-bold text-white cursor-pointer">-5s</button>
-          <button id="btn-audio-fwd" type="button" title="Tua tới 5 giây" class="px-2 py-0.5 rounded-full border border-white/25 bg-white/12 hover:bg-white/22 text-[10.5px] font-bold text-white cursor-pointer">+5s</button>
-          <button id="btn-audio-speed" type="button" title="Đổi tốc độ phát" class="px-2 py-0.5 rounded-full border border-[#ffe5a3]/55 bg-[#051024]/55 text-[10.5px] font-bold text-[#ffe5a3] cursor-pointer">1.0x</button>
-          <a id="link-audio-drive" href="#" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full border border-sky-200/40 bg-sky-500/20 hover:bg-sky-500/35 text-[10.5px] font-bold text-sky-100">Drive ↗</a>
-        </div>
+        <audio id="listening-audio" controls preload="metadata" class="w-full h-8 rounded-lg" style="color-scheme: dark;"></audio>
       </div>
-      <audio id="listening-audio" controls preload="metadata" class="w-full h-8 rounded-lg" style="color-scheme: dark;"></audio>
-    </div>
 
-    <main id="app" class="pointer-events-auto w-full max-w-[580px]"></main>
+      <main id="app" class="pointer-events-auto w-full max-w-[580px] min-h-0 max-h-full flex flex-col justify-center"></main>
+    </div>
   </div>
 
   <!-- MODAL 1: Tạo Link Quà Tặng Cây Thông 3D (đem nguyên từ TransparentCreatorOverlay.tsx) -->
@@ -1384,28 +1429,28 @@
         `
         : "";
 
-      appEl.className = "pointer-events-auto w-full max-w-[560px]";
+      appEl.className = "pointer-events-auto w-full max-w-[560px] min-h-0 max-h-full flex flex-col justify-center";
       appEl.innerHTML = `
-        <div class="xmas-clear-card flex max-h-[calc(100vh-76px)] flex-col overflow-hidden text-white animate-pop-in">
+        <div class="xmas-clear-card flex max-h-full min-h-0 flex-col overflow-hidden text-white animate-pop-in">
           <!-- Header gọn -->
-          <div class="flex items-center justify-between gap-3 border-b border-white/18 px-5 py-3.5">
+          <div class="flex items-center justify-between gap-2.5 border-b border-white/18 px-3.5 py-2.5 sm:px-5 sm:py-3.5 shrink-0">
             <div class="min-w-0">
-              <div class="font-hand text-[11px] font-bold text-sky-200 txt-shadow">
+              <div class="font-hand text-[10.5px] sm:text-[11px] font-bold text-sky-200 txt-shadow truncate">
                 Lê Kim Lâm DEV • ${escapeHtml(subj.name)} • Cuối Kì I
               </div>
-              <h1 class="font-display text-base sm:text-lg font-bold text-[#ffe5a3] leading-snug txt-shadow truncate">
+              <h1 class="font-display text-sm sm:text-lg font-bold text-[#ffe5a3] leading-snug txt-shadow truncate">
                 ${escapeHtml(subj.title)}
               </h1>
             </div>
-            <div class="shrink-0 rounded-xl border border-[#ffe5a3]/50 bg-[#051024]/55 px-3 py-1.5 text-center">
-              <div class="text-lg font-extrabold leading-none text-[#ffe5a3]">${selectedCount}</div>
-              <div class="text-[10px] font-hand text-sky-100/80">câu</div>
+            <div class="shrink-0 rounded-xl border border-[#ffe5a3]/50 bg-[#051024]/55 px-2.5 py-1 sm:px-3 sm:py-1.5 text-center">
+              <div class="text-base sm:text-lg font-extrabold leading-none text-[#ffe5a3]">${selectedCount}</div>
+              <div class="text-[9.5px] sm:text-[10px] font-hand text-sky-100/80">câu</div>
             </div>
           </div>
 
           <!-- Nội dung cuộn gọn -->
-          <div class="custom-scroll flex-1 space-y-3.5 overflow-y-auto px-5 py-3.5">
-            <p class="text-xs text-white/90 leading-relaxed txt-shadow">${escapeHtml(subj.subtitle)}</p>
+          <div class="custom-scroll flex-1 min-h-0 space-y-3 overflow-y-auto px-3.5 py-3 sm:px-5 sm:py-3.5">
+            <p class="text-[11.5px] sm:text-xs text-white/90 leading-relaxed txt-shadow break-words">${escapeHtml(subj.subtitle)}</p>
 
             ${testGroupHtml}
 
@@ -1413,17 +1458,17 @@
               <div class="mb-1.5 font-hand text-[11px] font-bold uppercase tracking-wider text-sky-200/90 txt-shadow">
                 1. Chế độ ôn tập
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-${Math.min(filterButtons.length, 4)} gap-2">
+              <div class="grid grid-cols-2 sm:grid-cols-${Math.min(filterButtons.length, 4)} gap-1.5 sm:gap-2">
                 ${filterButtons
                   .map(
                     (fb) => `
-                    <button type="button" data-filter="${fb.key}" class="filter-btn px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                    <button type="button" data-filter="${fb.key}" class="filter-btn px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border text-left transition cursor-pointer ${
                       state.filterMode === fb.key
                         ? "border-[#ffe5a3]/85 bg-[#051024]/60 text-[#ffe5a3]"
                         : "border-white/25 bg-[#051024]/35 text-white hover:bg-[#051024]/55"
                     }">
-                      <div class="font-bold text-xs">${fb.title}</div>
-                      <div class="text-[11px] text-sky-100/75">${fb.desc}</div>
+                      <div class="font-bold text-[11.5px] sm:text-xs truncate">${fb.title}</div>
+                      <div class="text-[10.5px] sm:text-[11px] text-sky-100/75">${fb.desc}</div>
                     </button>
                   `
                   )
@@ -1435,21 +1480,21 @@
               <div class="mb-1.5 font-hand text-[11px] font-bold uppercase tracking-wider text-sky-200/90 txt-shadow">
                 2. Tùy chỉnh
               </div>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" id="toggle-shuffle-q" class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border border-white/25 bg-[#051024]/38 hover:bg-[#051024]/55 transition cursor-pointer">
-                  <span class="text-[11px] font-bold text-white leading-tight text-left">Xáo câu</span>
+              <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                <button type="button" id="toggle-shuffle-q" class="flex flex-col sm:flex-row items-center justify-between gap-1 px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl border border-white/25 bg-[#051024]/38 hover:bg-[#051024]/55 transition cursor-pointer">
+                  <span class="text-[10.5px] sm:text-[11px] font-bold text-white leading-tight text-center sm:text-left">Xáo câu</span>
                   <span class="w-8 h-4.5 shrink-0 rounded-full p-0.5 transition ${state.shuffleQuestions ? "bg-[#ff5a70]" : "bg-white/25"} flex items-center ${state.shuffleQuestions ? "justify-end" : "justify-start"}">
                     <span class="w-3.5 h-3.5 rounded-full bg-white"></span>
                   </span>
                 </button>
-                <button type="button" id="toggle-shuffle-o" class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border border-white/25 bg-[#051024]/38 hover:bg-[#051024]/55 transition cursor-pointer">
-                  <span class="text-[11px] font-bold text-white leading-tight text-left">Xáo A/B/C/D</span>
+                <button type="button" id="toggle-shuffle-o" class="flex flex-col sm:flex-row items-center justify-between gap-1 px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl border border-white/25 bg-[#051024]/38 hover:bg-[#051024]/55 transition cursor-pointer">
+                  <span class="text-[10.5px] sm:text-[11px] font-bold text-white leading-tight text-center sm:text-left">Xáo A/B/C/D</span>
                   <span class="w-8 h-4.5 shrink-0 rounded-full p-0.5 transition ${state.shuffleOptions ? "bg-[#ff5a70]" : "bg-white/25"} flex items-center ${state.shuffleOptions ? "justify-end" : "justify-start"}">
                     <span class="w-3.5 h-3.5 rounded-full bg-white"></span>
                   </span>
                 </button>
-                <button type="button" id="toggle-auto-next" class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border border-white/25 bg-[#051024]/38 hover:bg-[#051024]/55 transition cursor-pointer">
-                  <span class="text-[11px] font-bold text-white leading-tight text-left">Tự chuyển</span>
+                <button type="button" id="toggle-auto-next" class="flex flex-col sm:flex-row items-center justify-between gap-1 px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl border border-white/25 bg-[#051024]/38 hover:bg-[#051024]/55 transition cursor-pointer">
+                  <span class="text-[10.5px] sm:text-[11px] font-bold text-white leading-tight text-center sm:text-left">Tự chuyển</span>
                   <span class="w-8 h-4.5 shrink-0 rounded-full p-0.5 transition ${state.autoAdvance ? "bg-[#ff5a70]" : "bg-white/25"} flex items-center ${state.autoAdvance ? "justify-end" : "justify-start"}">
                     <span class="w-3.5 h-3.5 rounded-full bg-white"></span>
                   </span>
@@ -1460,7 +1505,7 @@
             <button
               id="btn-start-quiz"
               type="button"
-              class="flex min-h-[42px] w-full items-center justify-center rounded-xl border border-rose-200/40 bg-[#ff5a70]/88 px-5 py-2.5 font-hand text-sm font-bold tracking-wide text-white shadow-[0_8px_22px_rgba(255,90,112,0.34)] hover:bg-[#ff5a70] active:scale-[0.99] transition cursor-pointer"
+              class="flex min-h-[40px] sm:min-h-[42px] w-full items-center justify-center rounded-xl border border-rose-200/40 bg-[#ff5a70]/88 px-4 py-2 sm:py-2.5 font-hand text-xs sm:text-sm font-bold tracking-wide text-white shadow-[0_8px_22px_rgba(255,90,112,0.34)] hover:bg-[#ff5a70] active:scale-[0.99] transition cursor-pointer"
             >
               BẮT ĐẦU LÀM BÀI NGAY →
             </button>
@@ -1590,39 +1635,38 @@
       else bodyHtml = renderShortBody(q);
 
       syncListeningDock(q);
-      const cardMaxH = (q.audioUrl || q.audioDriveId) ? "max-h-[calc(100vh-165px)]" : "max-h-[calc(100vh-76px)]";
 
-      appEl.className = "pointer-events-auto w-full max-w-[630px]";
+      appEl.className = "pointer-events-auto w-full max-w-[630px] min-h-0 max-h-full flex flex-col justify-center";
       appEl.innerHTML = `
-        <div class="xmas-clear-card flex ${cardMaxH} flex-col overflow-hidden text-white animate-pop-in">
+        <div class="xmas-clear-card flex max-h-full min-h-0 flex-col overflow-hidden text-white animate-pop-in">
           <!-- Thanh tiến độ mỏng trên đầu thẻ -->
-          <div class="w-full h-1 bg-white/10">
+          <div class="w-full h-1 bg-white/10 shrink-0">
             <div class="h-full bg-gradient-to-r from-[#ffe5a3] via-[#ff5a70] to-[#bfe2ff] transition-all duration-300" style="width: ${pct}%"></div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/18 px-4 py-2.5 sm:px-5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2.5 py-0.5 rounded-full bg-[#ff5a70]/90 text-white font-hand font-bold text-xs">${escapeHtml(q.numberLabel)}</span>
-              <span class="px-2.5 py-0.5 rounded-full border border-[#ffe5a3]/40 bg-[#051024]/50 text-[#ffe5a3] font-bold text-[11px]">${escapeHtml(q.partShort)}</span>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-white/18 px-3 py-2 sm:px-5 sm:py-2.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="px-2 py-0.5 rounded-full bg-[#ff5a70]/90 text-white font-hand font-bold text-[11px] sm:text-xs">${escapeHtml(q.numberLabel)}</span>
+              <span class="px-2 py-0.5 rounded-full border border-[#ffe5a3]/40 bg-[#051024]/50 text-[#ffe5a3] font-bold text-[10.5px] sm:text-[11px]">${escapeHtml(q.partShort)}</span>
               ${testBadge}
             </div>
-            <button id="inline-auto-toggle" type="button" class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold cursor-pointer ${
+            <button id="inline-auto-toggle" type="button" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-[11px] font-bold cursor-pointer ${
               state.autoAdvance ? "bg-emerald-500/25 border-emerald-300/50 text-emerald-200" : "bg-white/10 border-white/25 text-white/75"
             }">
               Tự chuyển: ${state.autoAdvance ? "BẬT" : "TẮT"}
             </button>
           </div>
 
-          <div id="question-body" class="custom-scroll flex-1 overflow-y-auto px-4 py-3.5 sm:px-5">
+          <div id="question-body" class="custom-scroll flex-1 min-h-0 overflow-y-auto px-3 py-2.5 sm:px-5 sm:py-3.5 break-words">
             ${bodyHtml}
           </div>
 
-          <div class="flex items-center justify-between gap-2 border-t border-white/18 px-4 py-2.5 sm:px-5">
-            <button id="btn-prev" type="button" ${isFirst ? "disabled" : ""} class="px-3.5 py-1.5 rounded-full border border-white/28 bg-white/12 hover:bg-white/22 disabled:opacity-35 font-bold text-xs text-white cursor-pointer">
+          <div class="flex items-center justify-between gap-2 border-t border-white/18 px-3 py-2 sm:px-5 sm:py-2.5 shrink-0">
+            <button id="btn-prev" type="button" ${isFirst ? "disabled" : ""} class="px-3 py-1.5 rounded-full border border-white/28 bg-white/12 hover:bg-white/22 disabled:opacity-35 font-bold text-xs text-white cursor-pointer">
               ← Trước
             </button>
             <span class="text-[11px] text-sky-100/75">${state.currentIndex + 1} / ${state.sessionQuestions.length}</span>
-            <button id="btn-next" type="button" class="px-4 py-1.5 rounded-full border border-rose-200/40 bg-[#ff5a70]/90 hover:bg-[#ff5a70] text-white font-bold text-xs cursor-pointer">
+            <button id="btn-next" type="button" class="px-3.5 sm:px-4 py-1.5 rounded-full border border-rose-200/40 bg-[#ff5a70]/90 hover:bg-[#ff5a70] text-white font-bold text-xs cursor-pointer">
               ${isLast ? "Xem kết quả →" : "Tiếp theo →"}
             </button>
           </div>
@@ -1902,9 +1946,9 @@
         .join("");
 
       const activeSubj = getActiveSubject();
-      appEl.className = "pointer-events-auto w-full max-w-[600px]";
+      appEl.className = "pointer-events-auto w-full max-w-[600px] min-h-0 max-h-full flex flex-col justify-center";
       appEl.innerHTML = `
-        <div class="xmas-clear-card flex max-h-[calc(100vh-76px)] flex-col overflow-hidden text-white animate-pop-in">
+        <div class="xmas-clear-card flex max-h-full min-h-0 flex-col overflow-hidden text-white animate-pop-in">
           <div class="border-b border-white/18 px-5 py-4 text-center">
             <div class="font-hand text-xs text-sky-200">${escapeHtml(activeSubj ? activeSubj.name : "")} • Lê Kim Lâm DEV</div>
             <h2 class="font-display text-xl font-bold text-[#ffe5a3] mt-0.5">Kết Quả: ${roundedScore}/${maxScore} điểm (${pct}%)</h2>
@@ -1930,13 +1974,16 @@
       else renderSummary();
     }
 
-    document.getElementById("btn-home").addEventListener("click", () => {
+    function goHomeLobby() {
       clearAutoAdvanceTimer();
       stopSpeech();
       set3DViewMode(false);
       state.screen = "lobby";
       renderLobby();
-    });
+    }
+    document.getElementById("btn-home").addEventListener("click", goHomeLobby);
+    const btnHomeDesktop = document.getElementById("btn-home-desktop");
+    if (btnHomeDesktop) btnHomeDesktop.addEventListener("click", goHomeLobby);
     document.getElementById("btn-finish-early").addEventListener("click", () => {
       clearAutoAdvanceTimer();
       stopSpeech();
