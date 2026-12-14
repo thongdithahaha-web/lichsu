@@ -935,7 +935,7 @@
 
       <div id="maint-eta" class="maint-eta" style="display: none;"></div>
       <div class="maint-contact-box">
-        <p class="maint-contact-note">Để xử lý nhanh, vui lòng nhắn tin (IB) trực tiếp Admin (Lê Kim Lâm DEV):</p>
+        <p id="maint-contact-note" class="maint-contact-note">Để xử lý nhanh, vui lòng nhắn tin (IB) trực tiếp Admin (Lê Kim Lâm DEV):</p>
         <div class="maint-actions">
           <a id="maint-contact-link" class="maint-btn-fb" href="https://www.facebook.com/lkimlam16511" target="_blank" rel="noopener noreferrer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -947,7 +947,7 @@
         </div>
       </div>
       <div class="maint-footer">
-        <span>Kéo nền để xoay cây thông 3D trong lúc chờ</span>
+        <span id="maint-footer-note">Kéo nền để xoay cây thông 3D trong lúc chờ</span>
         <span id="maint-updated-at"></span>
       </div>
       <div id="maint-admin-return" class="maint-admin-return">
@@ -2339,6 +2339,9 @@
       const labelEl = document.getElementById("maint-contact-label");
       const updatedEl = document.getElementById("maint-updated-at");
       const recheckBtn = document.getElementById("maint-recheck-btn");
+      const contactNoteEl = document.getElementById("maint-contact-note");
+      const footerNoteEl = document.getElementById("maint-footer-note");
+      let currentRecheckLabel = "Kiểm tra lại";
 
       const urlParams = new URLSearchParams(window.location.search || "");
       let previewMaintenance = urlParams.get("preview_maintenance") === "1";
@@ -2495,6 +2498,13 @@
 
         linkEl.href = data.contactUrl || "https://www.facebook.com/lkimlam16511";
         labelEl.textContent = data.contactLabel || "IB Admin qua Facebook";
+        if (contactNoteEl) contactNoteEl.textContent = data.contactNote || sync.DEFAULT_STATE.contactNote;
+        if (footerNoteEl) {
+          footerNoteEl.textContent = data.footerNote || "";
+          footerNoteEl.style.display = data.footerNote ? "" : "none";
+        }
+        currentRecheckLabel = data.recheckLabel || "Kiểm tra lại";
+        if (!recheckBtn.disabled) recheckBtn.textContent = currentRecheckLabel;
         updatedEl.textContent = formatUpdated(data.updatedAt);
 
         const shouldShowOverlay = previewMaintenance || (effectivelyOn && !isAdmin);
@@ -2563,7 +2573,7 @@
         recheckBtn.textContent = "Đang kiểm tra...";
         await checkRemoteState();
         recheckBtn.disabled = false;
-        recheckBtn.textContent = "Kiểm tra lại";
+        recheckBtn.textContent = currentRecheckLabel;
       });
 
       window.addEventListener("focus", checkRemoteState);

@@ -12,6 +12,9 @@ const DEFAULT_STATE = {
   autoReopenAt: "",
   autoCloseAt: "",
   closeNote: "",
+  contactNote: "Để xử lý nhanh, vui lòng nhắn tin (IB) trực tiếp Admin (Lê Kim Lâm DEV):",
+  footerNote: "Kéo nền để xoay cây thông 3D trong lúc chờ",
+  recheckLabel: "Kiểm tra lại",
   contactUrl: "https://www.facebook.com/lkimlam16511",
   contactLabel: "IB Admin qua Facebook",
   realtimeUrl: "",
@@ -59,6 +62,15 @@ function normalizeState(raw) {
     autoReopenAt,
     autoCloseAt,
     closeNote: typeof raw.closeNote === "string" ? raw.closeNote.trim().slice(0, 160) : "",
+    contactNote:
+      typeof raw.contactNote === "string" && raw.contactNote.trim()
+        ? raw.contactNote.trim().slice(0, 300)
+        : DEFAULT_STATE.contactNote,
+    footerNote: typeof raw.footerNote === "string" ? raw.footerNote.trim().slice(0, 200) : DEFAULT_STATE.footerNote,
+    recheckLabel:
+      typeof raw.recheckLabel === "string" && raw.recheckLabel.trim()
+        ? raw.recheckLabel.trim().slice(0, 40)
+        : DEFAULT_STATE.recheckLabel,
     contactUrl:
       typeof raw.contactUrl === "string" && raw.contactUrl.trim()
         ? raw.contactUrl.trim().slice(0, 300)

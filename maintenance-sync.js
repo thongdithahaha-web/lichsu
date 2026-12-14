@@ -22,6 +22,9 @@
     autoReopenAt: "",
     autoCloseAt: "",
     closeNote: "",
+    contactNote: "Để xử lý nhanh, vui lòng nhắn tin (IB) trực tiếp Admin (Lê Kim Lâm DEV):",
+    footerNote: "Kéo nền để xoay cây thông 3D trong lúc chờ",
+    recheckLabel: "Kiểm tra lại",
     contactUrl: "https://www.facebook.com/lkimlam16511",
     contactLabel: "IB Admin qua Facebook",
     realtimeUrl: "",
@@ -54,6 +57,11 @@
       autoReopenAt,
       autoCloseAt,
       closeNote: typeof raw.closeNote === "string" ? raw.closeNote.trim() : "",
+      contactNote:
+        typeof raw.contactNote === "string" && raw.contactNote.trim() ? raw.contactNote.trim() : DEFAULT_STATE.contactNote,
+      footerNote: typeof raw.footerNote === "string" ? raw.footerNote.trim() : DEFAULT_STATE.footerNote,
+      recheckLabel:
+        typeof raw.recheckLabel === "string" && raw.recheckLabel.trim() ? raw.recheckLabel.trim() : DEFAULT_STATE.recheckLabel,
       contactUrl:
         typeof raw.contactUrl === "string" && raw.contactUrl.trim()
           ? raw.contactUrl.trim()

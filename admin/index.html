@@ -511,6 +511,22 @@
               </div>
             </div>
 
+            <div>
+              <label for="inp-contact-note" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Dòng chữ phía trên nút liên hệ</label>
+              <input id="inp-contact-note" type="text" placeholder="Để xử lý nhanh, vui lòng nhắn tin (IB) trực tiếp Admin (Lê Kim Lâm DEV):" class="xmas-input" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-2.5">
+              <div>
+                <label for="inp-footer-note" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Dòng chữ nhỏ cuối khung (để trống = ẩn)</label>
+                <input id="inp-footer-note" type="text" placeholder="Kéo nền để xoay cây thông 3D trong lúc chờ" class="xmas-input" />
+              </div>
+              <div>
+                <label for="inp-recheck-label" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Chữ nút kiểm tra</label>
+                <input id="inp-recheck-label" type="text" placeholder="Kiểm tra lại" class="xmas-input" />
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div class="flex flex-wrap items-center gap-2">
                 <button
@@ -986,6 +1002,9 @@
       const inpMessage = document.getElementById("inp-message");
       const inpContactUrl = document.getElementById("inp-contact-url");
       const inpContactLabel = document.getElementById("inp-contact-label");
+      const inpContactNote = document.getElementById("inp-contact-note");
+      const inpFooterNote = document.getElementById("inp-footer-note");
+      const inpRecheckLabel = document.getElementById("inp-recheck-label");
       const btnSaveContent = document.getElementById("btn-save-content");
       const btnResetDefault = document.getElementById("btn-reset-default");
 
@@ -1311,6 +1330,9 @@
         inpMessage.value = st.message || "";
         inpContactUrl.value = st.contactUrl || sync.DEFAULT_STATE.contactUrl;
         inpContactLabel.value = st.contactLabel || sync.DEFAULT_STATE.contactLabel;
+        inpContactNote.value = st.contactNote || sync.DEFAULT_STATE.contactNote;
+        inpFooterNote.value = typeof st.footerNote === "string" ? st.footerNote : sync.DEFAULT_STATE.footerNote;
+        inpRecheckLabel.value = st.recheckLabel || sync.DEFAULT_STATE.recheckLabel;
         inpAutoReopen.value = st.autoReopenAt ? toDatetimeLocalValue(st.autoReopenAt) : "";
         if (inpAutoClose) inpAutoClose.value = st.autoCloseAt ? toDatetimeLocalValue(st.autoCloseAt) : "";
         if (inpCloseNote && st.closeNote) inpCloseNote.value = st.closeNote;
@@ -1331,6 +1353,9 @@
           message: inpMessage.value.trim() || sync.DEFAULT_STATE.message,
           contactUrl: inpContactUrl.value.trim() || sync.DEFAULT_STATE.contactUrl,
           contactLabel: inpContactLabel.value.trim() || sync.DEFAULT_STATE.contactLabel,
+          contactNote: inpContactNote.value.trim() || sync.DEFAULT_STATE.contactNote,
+          footerNote: inpFooterNote.value.trim(),
+          recheckLabel: inpRecheckLabel.value.trim() || sync.DEFAULT_STATE.recheckLabel,
           autoReopenAt: fromDatetimeLocalValue(inpAutoReopen.value),
           autoCloseAt: inpAutoClose ? fromDatetimeLocalValue(inpAutoClose.value) : "",
           closeNote: inpCloseNote ? inpCloseNote.value.trim() : "",
@@ -2325,6 +2350,9 @@
         inpMessage.value = sync.DEFAULT_STATE.message;
         inpContactUrl.value = sync.DEFAULT_STATE.contactUrl;
         inpContactLabel.value = sync.DEFAULT_STATE.contactLabel;
+        inpContactNote.value = sync.DEFAULT_STATE.contactNote;
+        inpFooterNote.value = sync.DEFAULT_STATE.footerNote;
+        inpRecheckLabel.value = sync.DEFAULT_STATE.recheckLabel;
       });
 
       btnSaveCfg.addEventListener("click", async () => {
