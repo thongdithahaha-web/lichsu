@@ -18,7 +18,7 @@
   const DEFAULT_CARD = {
     title: "Giáng Sinh An Lành",
     message:
-      "Chúc bạn một mùa Giáng Sinh thật ấm áp, an lành và thi Cuối Kì I đạt điểm cao ở cả 4 môn Sử, Công Nghệ, Sinh, Tiếng Anh! Mong rằng năm mới sẽ mang đến thật nhiều sức khỏe, niềm vui và những ước mơ trở thành hiện thực!",
+      "Chúc bạn một mùa Giáng Sinh thật ấm áp, an lành và thi Cuối Kì I đạt điểm cao ở cả 5 môn Sử, Công Nghệ, Sinh, Vật Lí, Tiếng Anh! Mong rằng năm mới sẽ mang đến thật nhiều sức khỏe, niềm vui và những ước mơ trở thành hiện thực!",
     sender: "Lê Kim Lâm DEV",
     snowmanNote: DEFAULT_SNOWMAN_NOTE,
     musicId: "jingle-bells",
@@ -374,139 +374,154 @@
       lightboxModal.classList.add("hidden");
     }
 
-    // Wire Creator Events
-    if (openCreatorBtn) openCreatorBtn.addEventListener("click", openCreator);
-    document.getElementById("btn-close-creator").addEventListener("click", closeCreator);
-    creatorModal.addEventListener("click", (e) => {
-      if (e.target === creatorModal) closeCreator();
-    });
+    // Wire Creator Events (only if creator modal exists in DOM)
+    if (openCreatorBtn && creatorModal) openCreatorBtn.addEventListener("click", openCreator);
+    if (creatorModal && creatorForm) {
+      const btnCloseCreator = document.getElementById("btn-close-creator");
+      if (btnCloseCreator) btnCloseCreator.addEventListener("click", closeCreator);
+      creatorModal.addEventListener("click", (e) => {
+        if (e.target === creatorModal) closeCreator();
+      });
 
-    inpMsg.addEventListener("input", () => {
-      msgCounter.textContent = `${inpMsg.value.length}/${MAX_MESSAGE_LENGTH}`;
-    });
-
-    btnPreviewMusic.addEventListener("click", () => {
-      if (!global.christmasAudio) return;
-      if (isPreviewingMusic) {
-        global.christmasAudio.stop();
-        isPreviewingMusic = false;
-        btnPreviewMusic.textContent = "🔊";
-      } else {
-        global.christmasAudio.start(selMusic.value);
-        isPreviewingMusic = true;
-        btnPreviewMusic.textContent = "🔇";
+      if (inpMsg) {
+        inpMsg.addEventListener("input", () => {
+          if (msgCounter) msgCounter.textContent = `${inpMsg.value.length}/${MAX_MESSAGE_LENGTH}`;
+        });
       }
-    });
 
-    selMusic.addEventListener("change", () => {
-      if (isPreviewingMusic && global.christmasAudio) {
-        global.christmasAudio.setTrack(selMusic.value);
+      if (btnPreviewMusic) {
+        btnPreviewMusic.addEventListener("click", () => {
+          if (!global.christmasAudio) return;
+          if (isPreviewingMusic) {
+            global.christmasAudio.stop();
+            isPreviewingMusic = false;
+            btnPreviewMusic.textContent = "🔊";
+          } else {
+            global.christmasAudio.start(selMusic.value);
+            isPreviewingMusic = true;
+            btnPreviewMusic.textContent = "🔇";
+          }
+        });
       }
-    });
 
-    btnUploadPhoto.addEventListener("click", () => photoFileInput.click());
-    photoFileInput.addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (files.length === 0) return;
-      const remaining = MAX_PHOTOS - draftPhotos.length;
-      if (remaining <= 0) return;
-      btnUploadPhoto.disabled = true;
-      btnUploadPhoto.textContent = "Đang nén ảnh...";
-      creatorErrorEl.classList.add("hidden");
-      try {
-        for (const f of files.slice(0, remaining)) {
-          const url = await compressPhotoFile(f, 210, 0.58);
-          draftPhotos.push(url);
+      if (selMusic) {
+        selMusic.addEventListener("change", () => {
+          if (isPreviewingMusic && global.christmasAudio) {
+            global.christmasAudio.setTrack(selMusic.value);
+          }
+        });
+      }
+
+      if (btnUploadPhoto && photoFileInput) {
+        btnUploadPhoto.addEventListener("click", () => photoFileInput.click());
+        photoFileInput.addEventListener("change", async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length === 0) return;
+          const remaining = MAX_PHOTOS - draftPhotos.length;
+          if (remaining <= 0) return;
+          btnUploadPhoto.disabled = true;
+          btnUploadPhoto.textContent = "Đang nén ảnh...";
+          creatorErrorEl.classList.add("hidden");
+          try {
+            for (const f of files.slice(0, remaining)) {
+              const url = await compressPhotoFile(f, 210, 0.58);
+              draftPhotos.push(url);
+            }
+            resultPanel.classList.add("hidden");
+          } catch (err) {
+            creatorErrorEl.textContent = err.message || "Không thể xử lý ảnh.";
+            creatorErrorEl.classList.remove("hidden");
+          } finally {
+            btnUploadPhoto.textContent = "Upload ảnh";
+            e.target.value = "";
+            renderDraftPhotos();
+          }
+        });
+      }
+
+      creatorForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const title = inpTitle.value.trim();
+        const message = inpMsg.value.trim();
+        if (!title || !message) {
+          creatorErrorEl.textContent = !title ? "Vui lòng nhập tiêu đề thiệp." : "Vui lòng nhập lời chúc trong hộp quà.";
+          creatorErrorEl.classList.remove("hidden");
+          return;
         }
-        resultPanel.classList.add("hidden");
-      } catch (err) {
-        creatorErrorEl.textContent = err.message || "Không thể xử lý ảnh.";
-        creatorErrorEl.classList.remove("hidden");
-      } finally {
-        btnUploadPhoto.textContent = "Upload ảnh";
-        e.target.value = "";
-        renderDraftPhotos();
-      }
-    });
+        creatorErrorEl.classList.add("hidden");
 
-    creatorForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = inpTitle.value.trim();
-      const message = inpMsg.value.trim();
-      if (!title || !message) {
-        creatorErrorEl.textContent = !title ? "Vui lòng nhập tiêu đề thiệp." : "Vui lòng nhập lời chúc trong hộp quà.";
-        creatorErrorEl.classList.remove("hidden");
-        return;
-      }
-      creatorErrorEl.classList.add("hidden");
+        generatedCard = {
+          title,
+          message,
+          sender: inpSender.value.trim(),
+          snowmanNote: inpSnowman.value.trim() || DEFAULT_SNOWMAN_NOTE,
+          musicId: sanitizeMusicId(selMusic.value),
+          photos: [...draftPhotos]
+        };
 
-      generatedCard = {
-        title,
-        message,
-        sender: inpSender.value.trim(),
-        snowmanNote: inpSnowman.value.trim() || DEFAULT_SNOWMAN_NOTE,
-        musicId: sanitizeMusicId(selMusic.value),
-        photos: [...draftPhotos]
-      };
+        generatedUrl = buildShareUrl(generatedCard);
+        generatedUrlInput.value = generatedUrl;
+        btnCopyLink.textContent = "Sao chép";
+        resultPanel.classList.remove("hidden");
 
-      generatedUrl = buildShareUrl(generatedCard);
-      generatedUrlInput.value = generatedUrl;
-      btnCopyLink.textContent = "Sao chép";
-      resultPanel.classList.remove("hidden");
+        const qrTarget = isQrFriendlyUrl(generatedUrl)
+          ? generatedUrl
+          : buildShareUrl({ ...generatedCard, photos: [] });
 
-      const qrTarget = isQrFriendlyUrl(generatedUrl)
-        ? generatedUrl
-        : buildShareUrl({ ...generatedCard, photos: [] });
+        qrHint.textContent = isQrFriendlyUrl(generatedUrl)
+          ? "Quét mã QR hoặc gửi đường dẫn trên để người nhận mở đúng cây thông Giáng Sinh 3D này."
+          : "Link đính kèm ảnh nên hãy sao chép đường dẫn để gửi tin nhắn. Mã QR là bản rút gọn lời chúc.";
 
-      qrHint.textContent = isQrFriendlyUrl(generatedUrl)
-        ? "Quét mã QR hoặc gửi đường dẫn trên để người nhận mở đúng cây thông Giáng Sinh 3D này."
-        : "Link đính kèm ảnh nên hãy sao chép đường dẫn để gửi tin nhắn. Mã QR là bản rút gọn lời chúc.";
-
-      if (global.QRCode && typeof global.QRCode.toDataURL === "function") {
-        try {
-          const dataUrl = await global.QRCode.toDataURL(qrTarget, {
-            width: 160,
-            margin: 2,
-            color: { dark: "#0b1936", light: "#ffffff" }
-          });
-          qrImg.src = dataUrl;
-        } catch (_) {
+        if (global.QRCode && typeof global.QRCode.toDataURL === "function") {
+          try {
+            const dataUrl = await global.QRCode.toDataURL(qrTarget, {
+              width: 160,
+              margin: 2,
+              color: { dark: "#0b1936", light: "#ffffff" }
+            });
+            qrImg.src = dataUrl;
+          } catch (_) {
+            qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(qrTarget);
+          }
+        } else {
           qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(qrTarget);
         }
-      } else {
-        qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(qrTarget);
+
+        resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      if (btnCopyLink) {
+        btnCopyLink.addEventListener("click", async () => {
+          if (!generatedUrl) return;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(generatedUrl);
+            } else {
+              generatedUrlInput.select();
+              document.execCommand("copy");
+            }
+            btnCopyLink.textContent = "Đã sao chép ✓";
+            setTimeout(() => {
+              btnCopyLink.textContent = "Sao chép";
+            }, 2200);
+          } catch (_) {}
+        });
       }
 
-      resultPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-
-    btnCopyLink.addEventListener("click", async () => {
-      if (!generatedUrl) return;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(generatedUrl);
-        } else {
-          generatedUrlInput.select();
-          document.execCommand("copy");
-        }
-        btnCopyLink.textContent = "Đã sao chép ✓";
-        setTimeout(() => {
-          btnCopyLink.textContent = "Sao chép";
-        }, 2200);
-      } catch (_) {}
-    });
-
-    btnOpenGenerated.addEventListener("click", () => {
-      if (!generatedCard || !generatedUrl) return;
-      const hashIdx = generatedUrl.indexOf("#");
-      if (hashIdx >= 0) {
-        window.history.replaceState(null, "", generatedUrl.slice(hashIdx));
+      if (btnOpenGenerated) {
+        btnOpenGenerated.addEventListener("click", () => {
+          if (!generatedCard || !generatedUrl) return;
+          const hashIdx = generatedUrl.indexOf("#");
+          if (hashIdx >= 0) {
+            window.history.replaceState(null, "", generatedUrl.slice(hashIdx));
+          }
+          state = { card: generatedCard, isCustomLink: true, hasError: false };
+          closeCreator();
+          syncCardUI();
+          if (typeof cb.onEnter3DMode === "function") cb.onEnter3DMode();
+        });
       }
-      state = { card: generatedCard, isCustomLink: true, hasError: false };
-      closeCreator();
-      syncCardUI();
-      if (typeof cb.onEnter3DMode === "function") cb.onEnter3DMode();
-    });
+    }
 
     // Gift letter & Lightbox events
     document.getElementById("btn-close-gift").addEventListener("click", closeGiftLetter);
@@ -534,9 +549,9 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (!lightboxModal.classList.contains("hidden")) closeLightbox();
-      else if (!giftModal.classList.contains("hidden")) closeGiftLetter();
-      else if (!creatorModal.classList.contains("hidden")) closeCreator();
+      if (lightboxModal && !lightboxModal.classList.contains("hidden")) closeLightbox();
+      else if (giftModal && !giftModal.classList.contains("hidden")) closeGiftLetter();
+      else if (creatorModal && !creatorModal.classList.contains("hidden")) closeCreator();
     });
 
     window.addEventListener("hashchange", () => {
