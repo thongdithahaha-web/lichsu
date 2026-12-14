@@ -7,33 +7,103 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --xmas-pine: #143326;
+      --xmas-pine-mid: #1b4332;
+      --xmas-pine-dark: #0d241a;
+      --xmas-red: #9b2226;
+      --xmas-red-hover: #7f1b1e;
+      --xmas-gold: #b89146;
+      --xmas-cream: #f5f1e8;
+      --xmas-border: #e4dccb;
+    }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--xmas-cream);
+      background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231b4332' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M36 28v16M28 36h16M30.5 30.5l11 11M41.5 30.5l-11 11'/%3E%3Ccircle cx='10' cy='10' r='1.2' fill='%23b89146' fill-opacity='0.14' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+      color: #1c2420;
+    }
+    .font-serif-display {
+      font-family: 'Merriweather', Georgia, serif;
     }
     .option-card {
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease;
     }
     .option-card:active:not(:disabled) {
-      transform: scale(0.985);
+      transform: scale(0.99);
     }
     @keyframes popIn {
-      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
     .animate-pop-in {
-      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.22s ease-out forwards;
     }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
+    .xmas-card {
+      background: #ffffff;
+      border: 1px solid var(--xmas-border);
+      box-shadow: 0 3px 16px rgba(20, 51, 38, 0.06);
+    }
+    .xmas-header {
+      background-color: var(--xmas-pine);
+      border-bottom: 1px solid rgba(184, 145, 70, 0.35);
+    }
+    .xmas-tabbar {
+      background-color: var(--xmas-pine-dark);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .xmas-ribbon {
+      height: 3px;
+      background: repeating-linear-gradient(
+        90deg,
+        #9b2226 0px,
+        #9b2226 18px,
+        #b89146 18px,
+        #b89146 22px,
+        #1b4332 22px,
+        #1b4332 40px,
+        #b89146 40px,
+        #b89146 44px
+      );
+      opacity: 0.9;
     }
     .opt-underline u {
       text-decoration: underline;
       text-underline-offset: 3px;
       text-decoration-thickness: 2px;
       font-weight: 800;
+    }
+
+    /* Tuyết rơi nền tối giản, nhẹ, không che nội dung */
+    #snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    #snow-layer.snow-off {
+      display: none;
+    }
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: rgba(184, 145, 70, 0.28);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75);
+      animation: snowFall linear infinite;
+      will-change: transform;
+    }
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -10px, 0); opacity: 0; }
+      12% { opacity: 0.85; }
+      88% { opacity: 0.75; }
+      100% { transform: translate3d(var(--drift, 18px), 104vh, 0); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #snow-layer { display: none; }
     }
 
     /* Trang bảo trì tối giản, gọn gàng */
@@ -249,7 +319,9 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-fuchsia-900 text-slate-900 selection:bg-amber-300 selection:text-slate-900">
+<body class="min-h-screen selection:bg-[#f2e3bf] selection:text-[#143326]">
+  <!-- Lớp tuyết nhẹ trên nền (có nút bật/tắt trên thanh tiêu đề) -->
+  <div id="snow-layer" aria-hidden="true"></div>
   <!-- Thanh báo trạng thái chỉ hiện cho Admin khi đang bảo trì -->
   <div id="admin-maint-banner">
     <div class="admin-banner-inner">
@@ -301,45 +373,70 @@
   </div>
 
   <!-- Thanh điều hướng & thiết lập nhanh trên cùng -->
-  <header class="sticky top-0 z-30 bg-indigo-950/90 backdrop-blur-md border-b border-white/15 text-white">
+  <header class="sticky top-0 z-30 xmas-header text-[#f8f5ef] shadow-sm">
+    <div class="xmas-ribbon"></div>
     <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
-      <button id="btn-home" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
-        <span id="header-badge" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400 to-pink-500 flex items-center justify-center font-black text-xs text-indigo-950 shadow-lg group-hover:scale-105 transition">
+      <button id="btn-home" type="button" class="flex items-center gap-3 text-left group cursor-pointer focus:outline-none">
+        <span id="header-badge" class="relative w-10 h-10 rounded-lg bg-[#9b2226] border border-[#c8a258]/70 flex items-center justify-center font-extrabold text-xs text-[#fdfbf7] tracking-tight shadow-xs group-hover:bg-[#821b1f] transition">
           S10
         </span>
         <div>
-          <div id="header-title" class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">QUIZIZZ ÔN TẬP LỚP 10 • CUỐI KÌ I</div>
-          <div class="text-[11px] text-indigo-200 hidden sm:block">Năm học 2026 - 2027 • Sử • Công Nghệ • Sinh • Tiếng Anh</div>
+          <div class="flex items-center gap-2">
+            <div id="header-title" class="text-sm sm:text-base font-extrabold tracking-tight leading-tight text-[#fdfbf7]">ÔN TẬP LỚP 10 • CUỐI KÌ I</div>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c8a258" stroke-width="1.8" class="hidden sm:inline-block shrink-0" aria-hidden="true">
+              <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>
+            </svg>
+          </div>
+          <div class="text-[11px] text-[#bfd0c7] hidden sm:block">Năm học 2026 - 2027 • Sử • Công Nghệ • Sinh • Tiếng Anh</div>
         </div>
       </button>
 
-      <div id="live-hud" class="hidden items-center gap-2 sm:gap-3">
-        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm font-bold flex items-center gap-1.5">
-          <span class="text-amber-300">★</span>
-          <span id="hud-score">0</span>
-          <span class="text-indigo-200 font-medium">điểm</span>
-        </div>
-        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm font-bold">
-          <span id="hud-progress-text">1/67</span>
-        </div>
-        <button id="btn-finish-early" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/90 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
-          Nộp bài
+      <div class="flex items-center gap-2">
+        <button id="btn-snow-toggle" type="button" title="Bật / tắt hiệu ứng tuyết nền" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[#d7e2dc] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93"/>
+          </svg>
+          <span id="snow-toggle-label">Tuyết</span>
         </button>
+
+        <div id="live-hud" class="hidden items-center gap-2 sm:gap-2.5">
+          <div class="px-3 py-1.5 rounded-lg bg-[#0d241a] border border-[#c8a258]/40 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <span class="text-[#d4ae62]">★</span>
+            <span id="hud-score">0</span>
+            <span class="text-[#bfd0c7] font-medium">điểm</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-lg bg-[#0d241a] border border-white/15 text-xs sm:text-sm font-bold">
+            <span id="hud-progress-text">1/67</span>
+          </div>
+          <button id="btn-finish-early" type="button" class="px-3 py-1.5 rounded-lg bg-[#9b2226] hover:bg-[#7f1b1e] border border-[#c8a258]/30 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+            Nộp bài
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- Thanh chuyển Tab Môn học -->
-    <div class="border-t border-white/10 bg-indigo-950/60">
+    <div class="xmas-tabbar">
       <div id="subject-tabs" class="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto"></div>
     </div>
 
     <!-- Thanh tiến độ -->
-    <div class="w-full h-1.5 bg-white/10">
-      <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+    <div class="w-full h-1 bg-[#0a1d15]">
+      <div id="progress-bar" class="h-full bg-[#c8a258] transition-all duration-300" style="width: 0%"></div>
     </div>
   </header>
 
-  <main id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8"></main>
+  <main id="app" class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8"></main>
+
+  <footer class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 pb-8 pt-1 text-center text-xs text-[#5d6b64]">
+    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/75 border border-[#e4dccb]">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1b4332" stroke-width="2" aria-hidden="true">
+        <path d="M12 3L5 13h4l-3 6h12l-3-6h4L12 3z"/>
+        <path d="M12 19v3"/>
+      </svg>
+      <span>Mùa ôn thi Cuối Kì I • Giáng Sinh 2026 — Chúc làm bài đạt điểm cao.</span>
+    </div>
+  </footer>
 
   <!-- Dữ liệu các môn học -->
   <script src="./data-su.js"></script>
@@ -503,14 +600,14 @@
           const isActive = s.id === state.subjectId;
           const total = (s.questions || []).length;
           return `
-            <button type="button" data-subject="${escapeHtml(s.id)}" class="subj-tab shrink-0 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer border ${
+            <button type="button" data-subject="${escapeHtml(s.id)}" class="subj-tab shrink-0 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer border ${
               isActive
-                ? "bg-white text-indigo-950 border-white shadow-sm"
-                : "bg-white/10 text-indigo-100 border-white/15 hover:bg-white/20"
+                ? "bg-[#f5f1e8] text-[#143326] border-[#c8a258] shadow-xs"
+                : "bg-transparent text-[#c9d6cf] border-white/10 hover:bg-white/10 hover:text-white"
             }">
               <span>${escapeHtml(s.name)}</span>
-              <span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${
-                isActive ? "bg-indigo-100 text-indigo-800" : "bg-white/15 text-indigo-100"
+              <span class="px-1.5 py-0.5 rounded text-[11px] font-extrabold ${
+                isActive ? "bg-[#9b2226] text-white" : "bg-white/10 text-[#dce6e0]"
               }">${total}</span>
             </button>
           `;
@@ -673,7 +770,7 @@
       const testGroupHtml = subj.testGroups
         ? `
           <div class="mt-6">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-[#5d6b64] mb-2.5">
               Chọn bộ đề (Unit 1 – Unit 4)
             </label>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -685,13 +782,13 @@
                       ? subj.questions.length
                       : subj.questions.filter((q) => q.testGroup === tg.id).length;
                   return `
-                    <button type="button" data-test-group="${escapeHtml(tg.id)}" class="tg-btn px-3.5 py-2.5 rounded-xl border-2 text-left transition cursor-pointer ${
+                    <button type="button" data-test-group="${escapeHtml(tg.id)}" class="tg-btn px-3.5 py-2.5 rounded-xl border text-left transition cursor-pointer ${
                       activeTg
-                        ? "border-indigo-600 bg-indigo-50/90 shadow-xs"
-                        : "border-slate-200 bg-white hover:border-indigo-300"
+                        ? "border-[#1b4332] bg-[#f0f6f2] ring-1 ring-[#1b4332]"
+                        : "border-[#e4dccb] bg-white hover:border-[#b89146]"
                     }">
-                      <div class="font-extrabold text-xs sm:text-sm text-slate-900">${escapeHtml(tg.label)}</div>
-                      <div class="text-[11px] text-slate-500 mt-0.5">${count} câu</div>
+                      <div class="font-bold text-xs sm:text-sm text-[#143326]">${escapeHtml(tg.label)}</div>
+                      <div class="text-[11px] text-[#64706a] mt-0.5">${count} câu</div>
                     </button>
                   `;
                 })
@@ -721,22 +818,25 @@
       }
 
       appEl.innerHTML = `
-        <div class="glass-card rounded-3xl shadow-2xl border border-white/60 p-5 sm:p-8 animate-pop-in">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200/80">
+        <div class="xmas-card rounded-2xl p-5 sm:p-8 animate-pop-in">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-[#ebe4d6]">
             <div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-800 mb-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-[#f0f6f2] border border-[#c7dbce] text-[#143326] mb-2.5">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9b2226" stroke-width="2.2" aria-hidden="true">
+                  <path d="M12 3L5 13h4l-3 6h12l-3-6h4L12 3z"/>
+                </svg>
                 ${escapeHtml(subj.name)} • Cuối Kì I (2026 - 2027)
               </span>
-              <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <h1 class="font-serif-display text-xl sm:text-2xl font-black text-[#143326] tracking-tight leading-snug">
                 ${escapeHtml(subj.title)}
               </h1>
-              <p class="text-sm sm:text-base text-slate-600 mt-1.5">
+              <p class="text-sm text-[#4f5d56] mt-2 leading-relaxed">
                 ${escapeHtml(subj.subtitle)}
               </p>
             </div>
-            <div class="shrink-0 bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 rounded-2xl px-4 py-3 text-center shadow-md">
+            <div class="shrink-0 bg-[#9b2226] text-[#fdfbf7] rounded-xl px-5 py-3 text-center border border-[#c8a258]/60 shadow-xs">
               <div class="text-2xl font-black leading-none">${selectedCount}</div>
-              <div class="text-[11px] font-bold uppercase tracking-wide mt-1">Câu trong lượt</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wide mt-1 text-[#f6e4d8]">Câu trong lượt</div>
             </div>
           </div>
 
@@ -744,20 +844,20 @@
 
           <!-- Bộ lọc chế độ câu hỏi -->
           <div class="mt-6">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-[#5d6b64] mb-2.5">
               1. Chọn chế độ ôn tập
             </label>
             <div class="grid ${gridColsClass} gap-3">
               ${filterButtons
                 .map(
                   (fb) => `
-                  <button type="button" data-filter="${fb.key}" class="filter-btn p-4 rounded-2xl border-2 text-left transition cursor-pointer ${
+                  <button type="button" data-filter="${fb.key}" class="filter-btn p-4 rounded-xl border text-left transition cursor-pointer ${
                     state.filterMode === fb.key
-                      ? "border-indigo-600 bg-indigo-50/90 shadow-sm"
-                      : "border-slate-200 bg-white hover:border-indigo-300"
+                      ? "border-[#1b4332] bg-[#f0f6f2] ring-1 ring-[#1b4332]"
+                      : "border-[#e4dccb] bg-white hover:border-[#b89146]"
                   }">
-                    <div class="font-extrabold text-slate-900">${fb.title}</div>
-                    <div class="text-xs text-slate-600 mt-0.5">${fb.desc}</div>
+                    <div class="font-bold text-[#143326]">${fb.title}</div>
+                    <div class="text-xs text-[#5d6b64] mt-0.5">${fb.desc}</div>
                   </button>
                 `
                 )
@@ -767,50 +867,50 @@
 
           <!-- Tùy chọn xáo trộn & tự động chuyển câu -->
           <div class="mt-6">
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-[#5d6b64] mb-2.5">
               2. Tùy chỉnh làm bài
             </label>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <button type="button" id="toggle-shuffle-q" class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer">
+              <button type="button" id="toggle-shuffle-q" class="flex items-center justify-between p-4 rounded-xl border border-[#e4dccb] bg-white hover:bg-[#faf8f3] transition cursor-pointer">
                 <div class="text-left pr-2">
-                  <div class="font-bold text-sm text-slate-900">Xáo trộn thứ tự câu</div>
-                  <div class="text-xs text-slate-500">Đổi vị trí các câu hỏi</div>
+                  <div class="font-bold text-sm text-[#143326]">Xáo trộn thứ tự câu</div>
+                  <div class="text-xs text-[#64706a]">Đổi vị trí các câu hỏi</div>
                 </div>
-                <span class="w-12 h-7 rounded-full p-1 transition ${state.shuffleQuestions ? "bg-emerald-500" : "bg-slate-300"} flex items-center ${state.shuffleQuestions ? "justify-end" : "justify-start"}">
-                  <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                <span class="w-11 h-6 rounded-full p-0.5 transition ${state.shuffleQuestions ? "bg-[#1b4332]" : "bg-[#d6cfc2]"} flex items-center ${state.shuffleQuestions ? "justify-end" : "justify-start"}">
+                  <span class="w-5 h-5 rounded-full bg-white shadow-xs"></span>
                 </span>
               </button>
 
-              <button type="button" id="toggle-shuffle-o" class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer">
+              <button type="button" id="toggle-shuffle-o" class="flex items-center justify-between p-4 rounded-xl border border-[#e4dccb] bg-white hover:bg-[#faf8f3] transition cursor-pointer">
                 <div class="text-left pr-2">
-                  <div class="font-bold text-sm text-slate-900">Xáo trộn đáp án A/B/C/D</div>
-                  <div class="text-xs text-slate-500">Vẫn đối chiếu chuẩn đáp án gốc</div>
+                  <div class="font-bold text-sm text-[#143326]">Xáo trộn đáp án A/B/C/D</div>
+                  <div class="text-xs text-[#64706a]">Vẫn đối chiếu chuẩn đáp án gốc</div>
                 </div>
-                <span class="w-12 h-7 rounded-full p-1 transition ${state.shuffleOptions ? "bg-emerald-500" : "bg-slate-300"} flex items-center ${state.shuffleOptions ? "justify-end" : "justify-start"}">
-                  <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                <span class="w-11 h-6 rounded-full p-0.5 transition ${state.shuffleOptions ? "bg-[#1b4332]" : "bg-[#d6cfc2]"} flex items-center ${state.shuffleOptions ? "justify-end" : "justify-start"}">
+                  <span class="w-5 h-5 rounded-full bg-white shadow-xs"></span>
                 </span>
               </button>
 
-              <button type="button" id="toggle-auto-next" class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer">
+              <button type="button" id="toggle-auto-next" class="flex items-center justify-between p-4 rounded-xl border border-[#e4dccb] bg-white hover:bg-[#faf8f3] transition cursor-pointer">
                 <div class="text-left pr-2">
-                  <div class="font-bold text-sm text-slate-900">Tự động qua câu tiếp theo</div>
-                  <div class="text-xs text-slate-500">Sau ~1.3s khi hoàn tất câu</div>
+                  <div class="font-bold text-sm text-[#143326]">Tự động qua câu tiếp theo</div>
+                  <div class="text-xs text-[#64706a]">Sau ~1.3s khi hoàn tất câu</div>
                 </div>
-                <span class="w-12 h-7 rounded-full p-1 transition ${state.autoAdvance ? "bg-emerald-500" : "bg-slate-300"} flex items-center ${state.autoAdvance ? "justify-end" : "justify-start"}">
-                  <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                <span class="w-11 h-6 rounded-full p-0.5 transition ${state.autoAdvance ? "bg-[#1b4332]" : "bg-[#d6cfc2]"} flex items-center ${state.autoAdvance ? "justify-end" : "justify-start"}">
+                  <span class="w-5 h-5 rounded-full bg-white shadow-xs"></span>
                 </span>
               </button>
             </div>
           </div>
 
           <!-- Hướng dẫn ngắn gọn -->
-          <div class="mt-6 rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-950 space-y-1">
-            <div class="font-extrabold text-amber-900">Quy tắc chấm & phản hồi tức thì:</div>
+          <div class="mt-6 rounded-xl bg-[#faf6ec] border border-[#e6d7b4] p-4 text-xs sm:text-sm text-[#4a3915] space-y-1">
+            <div class="font-extrabold text-[#3c2d0f]">Quy tắc chấm & phản hồi tức thì:</div>
             ${ruleLines.map((line) => `<div>${line}</div>`).join("")}
           </div>
 
           <div class="mt-7 flex justify-center">
-            <button id="btn-start-quiz" type="button" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-black text-base sm:text-lg shadow-xl shadow-purple-900/25 hover:scale-[1.02] active:scale-[0.99] transition cursor-pointer">
+            <button id="btn-start-quiz" type="button" class="w-full sm:w-auto px-10 py-3.5 rounded-xl bg-[#9b2226] hover:bg-[#7f1b1e] text-white font-extrabold text-sm sm:text-base tracking-wide border border-[#7f1b1e] shadow-sm active:scale-[0.99] transition cursor-pointer">
               BẮT ĐẦU LÀM BÀI NGAY →
             </button>
           </div>
@@ -857,23 +957,23 @@
       }
       if (q.audioScript) {
         html += `
-          <div class="mb-4 rounded-2xl border border-sky-200 bg-sky-50/70 p-3.5">
+          <div class="mb-4 rounded-xl border border-[#c7dbce] bg-[#f2f7f4] p-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs sm:text-sm font-extrabold text-sky-900">
+              <div class="text-xs sm:text-sm font-bold text-[#143326]">
                 Audio Listening: ${escapeHtml(q.audioTitle || "Audio Script")}
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" id="btn-tts-play" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer transition">
+                <button type="button" id="btn-tts-play" class="px-3 py-1.5 rounded-lg bg-[#1b4332] hover:bg-[#143326] text-white text-xs font-bold cursor-pointer transition">
                   ▶ Nghe đọc mẫu (EN)
                 </button>
-                <button type="button" id="btn-tts-stop" class="px-2.5 py-1.5 rounded-lg bg-white border border-sky-300 text-sky-900 text-xs font-bold cursor-pointer hover:bg-sky-100">
+                <button type="button" id="btn-tts-stop" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#c7dbce] text-[#143326] text-xs font-bold cursor-pointer hover:bg-[#e8f1eb]">
                   ■ Dừng
                 </button>
               </div>
             </div>
             <details class="mt-2">
-              <summary class="text-xs font-bold text-sky-800 cursor-pointer select-none">Mở / Ẩn Audio Script để đọc theo</summary>
-              <div class="mt-2 p-3 rounded-xl bg-white border border-sky-200 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line max-h-56 overflow-y-auto">
+              <summary class="text-xs font-bold text-[#1b4332] cursor-pointer select-none">Mở / Ẩn Audio Script để đọc theo</summary>
+              <div class="mt-2 p-3 rounded-lg bg-white border border-[#d7e5dc] text-xs sm:text-sm text-[#1c2420] leading-relaxed whitespace-pre-line max-h-56 overflow-y-auto">
                 ${escapeHtml(q.audioScript)}
               </div>
             </details>
@@ -882,8 +982,8 @@
       }
       if (q.sourceText) {
         html += `
-          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/90 text-slate-800 text-xs sm:text-sm leading-relaxed whitespace-pre-line mb-4 max-h-72 overflow-y-auto">
-            ${q.sourceTitle ? `<div class="font-extrabold text-amber-900 mb-1.5">${escapeHtml(q.sourceTitle)}</div>` : ""}
+          <div class="p-4 rounded-xl bg-[#faf6ec] border border-[#e5d8bc] text-[#1c2420] text-xs sm:text-sm leading-relaxed whitespace-pre-line mb-4 max-h-72 overflow-y-auto">
+            ${q.sourceTitle ? `<div class="font-extrabold text-[#5c4618] mb-1.5">${escapeHtml(q.sourceTitle)}</div>` : ""}
             ${escapeHtml(q.sourceText)}
           </div>
         `;
@@ -895,7 +995,7 @@
         const ths = q.table.headers
           .map(
             (h, i) =>
-              `<th class="px-3.5 py-2.5 text-left text-xs sm:text-sm font-extrabold text-indigo-950 bg-indigo-100/80 border border-indigo-200 ${
+              `<th class="px-3.5 py-2.5 text-left text-xs sm:text-sm font-bold text-[#143326] bg-[#eef4f0] border border-[#d6e2da] ${
                 i === 0 ? "w-28 sm:w-44" : ""
               }">${escapeHtml(h)}</th>`
           )
@@ -906,8 +1006,8 @@
             const tds = row
               .map(
                 (cell, i) =>
-                  `<td class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 border border-slate-200 align-top leading-relaxed ${
-                    i === 0 ? "font-bold text-slate-900 bg-slate-50/80" : "bg-white"
+                  `<td class="px-3.5 py-2.5 text-xs sm:text-sm text-[#1c2420] border border-[#e4dccb] align-top leading-relaxed ${
+                    i === 0 ? "font-bold text-[#143326] bg-[#faf8f3]" : "bg-white"
                   }">${formatMultiline(cell)}</td>`
               )
               .join("");
@@ -916,7 +1016,7 @@
           .join("");
 
         html += `
-          <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm mb-4">
+          <div class="overflow-x-auto rounded-xl border border-[#e4dccb] mb-4">
             <table class="w-full border-collapse">
               <thead><tr>${ths}</tr></thead>
               <tbody>${trs}</tbody>
@@ -925,7 +1025,7 @@
         `;
       }
       if (q.prompt) {
-        html += `<p class="font-extrabold text-indigo-900 text-sm sm:text-base mb-3">${escapeHtml(q.prompt)}</p>`;
+        html += `<p class="font-extrabold text-[#143326] text-sm sm:text-base mb-3">${escapeHtml(q.prompt)}</p>`;
       }
       return html;
     }
@@ -974,23 +1074,23 @@
       else bodyHtml = renderShortBody(q);
 
       appEl.innerHTML = `
-        <div class="glass-card rounded-3xl shadow-2xl border border-white/60 p-4 sm:p-7 animate-pop-in">
+        <div class="xmas-card rounded-2xl p-4 sm:p-7 animate-pop-in">
           <!-- Header câu hỏi -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#ebe4d6]">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-black text-xs sm:text-sm shadow-sm">
+              <span class="px-3 py-1 rounded-lg bg-[#9b2226] text-white font-extrabold text-xs sm:text-sm">
                 ${escapeHtml(q.numberLabel)}
               </span>
-              <span class="px-3 py-1 rounded-xl bg-purple-100 text-purple-800 font-bold text-xs">
+              <span class="px-3 py-1 rounded-lg bg-[#f0f6f2] border border-[#c7dbce] text-[#143326] font-bold text-xs">
                 ${escapeHtml(q.partShort)}
               </span>
               ${testBadge}
             </div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <div class="flex items-center gap-2 text-xs font-semibold text-[#5d6b64]">
               <button id="inline-auto-toggle" type="button" class="px-2.5 py-1 rounded-lg border ${
                 state.autoAdvance
-                  ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-                  : "bg-slate-100 border-slate-200 text-slate-600"
+                  ? "bg-[#f0f6f2] border-[#b7d3c2] text-[#143326]"
+                  : "bg-[#f5f1e8] border-[#e4dccb] text-[#5d6b64]"
               } cursor-pointer">
                 Tự chuyển câu: ${state.autoAdvance ? "BẬT" : "TẮT"}
               </button>
@@ -1003,18 +1103,18 @@
           </div>
 
           <!-- Điều hướng dưới cùng -->
-          <div class="mt-7 pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="mt-7 pt-4 border-t border-[#ebe4d6] flex flex-wrap items-center justify-between gap-3">
             <button id="btn-prev" type="button" ${
               isFirst ? "disabled" : ""
-            } class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-sm text-slate-700 transition cursor-pointer">
+            } class="px-4 py-2.5 rounded-xl border border-[#d8d0c0] bg-white hover:bg-[#f7f4ee] disabled:opacity-40 disabled:cursor-not-allowed font-bold text-sm text-[#143326] transition cursor-pointer">
               ← Câu trước
             </button>
 
-            <div class="text-xs text-slate-500 font-medium">
+            <div class="text-xs text-[#64706a] font-medium">
               ${state.autoAdvance ? "Tự động chuyển sau khi trả lời" : "Chế độ tự chuyển đang tắt"}
             </div>
 
-            <button id="btn-next" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition cursor-pointer">
+            <button id="btn-next" type="button" class="px-5 py-2.5 rounded-xl bg-[#1b4332] hover:bg-[#143326] text-white font-bold text-sm transition cursor-pointer">
               ${isLast ? "Xem kết quả →" : "Câu tiếp theo →"}
             </button>
           </div>
@@ -1073,44 +1173,37 @@
       const ans = state.answers[q.id];
       const hasAnswered = Boolean(ans && ans.selectedKey);
 
-      const palette = [
-        "from-rose-500 to-red-600",
-        "from-sky-500 to-blue-600",
-        "from-amber-400 to-orange-500",
-        "from-emerald-500 to-teal-600"
-      ];
-
       const optionsHtml = q.renderedOptions
-        .map((opt, idx) => {
-          let cardStyle = "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40";
-          let badgeStyle = `${palette[idx % palette.length]} text-white`;
+        .map((opt) => {
+          let cardStyle = "border-[#e4dccb] bg-white hover:border-[#1b4332] hover:bg-[#f7f4ee]";
+          let badgeStyle = "bg-[#f3eee4] border border-[#dfd7c7] text-[#143326]";
           let statusTag = "";
 
           if (hasAnswered) {
             const isSelected = ans.selectedKey === opt.originalKey;
             if (opt.isCorrect) {
-              cardStyle = "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-400/50";
-              badgeStyle = "bg-emerald-600 text-white";
-              statusTag = `<span class="ml-auto shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">ĐÁP ÁN ĐÚNG</span>`;
+              cardStyle = "border-emerald-600 bg-emerald-50 ring-1 ring-emerald-500/40";
+              badgeStyle = "bg-emerald-700 text-white border border-emerald-700";
+              statusTag = `<span class="ml-auto shrink-0 px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-emerald-700 text-white">ĐÁP ÁN ĐÚNG</span>`;
             } else if (isSelected && !opt.isCorrect) {
-              cardStyle = "border-rose-500 bg-rose-50 ring-2 ring-rose-400/40";
-              badgeStyle = "bg-rose-600 text-white";
-              statusTag = `<span class="ml-auto shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white">BẠN CHỌN SAI</span>`;
+              cardStyle = "border-[#b91c1c] bg-red-50 ring-1 ring-red-400/40";
+              badgeStyle = "bg-[#9b2226] text-white border border-[#9b2226]";
+              statusTag = `<span class="ml-auto shrink-0 px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-[#9b2226] text-white">BẠN CHỌN SAI</span>`;
             } else {
-              cardStyle = "border-slate-200 bg-slate-50/70 opacity-75";
+              cardStyle = "border-[#ebe4d6] bg-[#faf8f4] opacity-70";
             }
           }
 
           return `
             <button type="button" ${
               hasAnswered ? "disabled" : ""
-            } data-orig-key="${escapeHtml(opt.originalKey)}" class="mcq-opt option-card w-full p-3.5 sm:p-4 rounded-2xl border-2 ${cardStyle} flex items-center gap-3.5 text-left ${
+            } data-orig-key="${escapeHtml(opt.originalKey)}" class="mcq-opt option-card w-full p-3.5 sm:p-4 rounded-xl border ${cardStyle} flex items-center gap-3.5 text-left ${
             hasAnswered ? "cursor-default" : "cursor-pointer"
           }">
-              <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${badgeStyle} font-black text-sm sm:text-base flex items-center justify-center shrink-0 shadow-sm">
+              <span class="w-9 h-9 rounded-lg ${badgeStyle} font-extrabold text-sm flex items-center justify-center shrink-0">
                 ${escapeHtml(opt.displayKey)}
               </span>
-              <span class="opt-underline text-sm sm:text-base font-semibold text-slate-800 leading-snug flex-1">
+              <span class="opt-underline text-sm sm:text-base font-medium text-[#1c2420] leading-snug flex-1">
                 ${renderOptionText(opt.text, q.allowHtmlOptions)}
               </span>
               ${statusTag}
@@ -1217,20 +1310,20 @@
 
           const getBtnClass = (choice) => {
             const base =
-              "tf-choice-btn px-4 py-2 rounded-xl font-black text-xs sm:text-sm border-2 transition cursor-pointer min-w-[48px] text-center shadow-xs";
+              "tf-choice-btn px-4 py-2 rounded-lg font-extrabold text-xs sm:text-sm border transition cursor-pointer min-w-[46px] text-center";
             if (!hasPicked) {
-              return `${base} border-slate-300 bg-white text-slate-700 hover:border-indigo-500 hover:bg-indigo-50`;
+              return `${base} border-[#d8d0c0] bg-white text-[#143326] hover:border-[#1b4332] hover:bg-[#f0f6f2]`;
             }
             const isThisPicked = userPick === choice;
             const isThisCorrect = item.answer === choice;
 
             if (isThisCorrect) {
-              return `${base} border-emerald-600 bg-emerald-600 text-white shadow`;
+              return `${base} border-emerald-700 bg-emerald-700 text-white`;
             }
             if (isThisPicked && !isThisCorrect) {
-              return `${base} border-rose-600 bg-rose-600 text-white`;
+              return `${base} border-[#9b2226] bg-[#9b2226] text-white`;
             }
-            return `${base} border-slate-200 bg-slate-100 text-slate-400 opacity-70`;
+            return `${base} border-[#e4dccb] bg-[#f5f1e8] text-[#8a948e] opacity-70`;
           };
 
           let itemFeedback = "";
@@ -1266,8 +1359,8 @@
           return `
             <div class="p-3.5 sm:p-4 rounded-2xl border-2 ${rowBorder} transition">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="text-sm sm:text-base text-slate-900 leading-snug flex-1">
-                  <strong class="text-indigo-700 mr-1">${escapeHtml(item.label)}</strong>
+                <div class="text-sm sm:text-base text-[#1c2420] leading-snug flex-1">
+                  <strong class="text-[#9b2226] mr-1">${escapeHtml(item.label)}</strong>
                   <span>${escapeHtml(item.statement)}</span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
@@ -1405,22 +1498,22 @@
             value="${escapeHtml(ans ? ans.inputText : "")}"
             ${hasSubmitted ? "disabled" : ""}
             placeholder="${escapeHtml(q.placeholder || "Nhập câu trả lời...")}"
-            class="w-full px-4 py-3.5 rounded-2xl border-2 ${
+            class="w-full px-4 py-3.5 rounded-xl border ${
               hasSubmitted
                 ? ans.isCorrect
-                  ? "border-emerald-500 bg-emerald-50/50"
-                  : "border-rose-400 bg-rose-50/40"
-                : "border-slate-300 bg-white focus:border-indigo-600"
-            } text-sm sm:text-base font-semibold text-slate-900 focus:outline-none"
+                  ? "border-emerald-600 bg-emerald-50/50"
+                  : "border-[#b91c1c] bg-red-50/40"
+                : "border-[#d8d0c0] bg-white focus:border-[#1b4332]"
+            } text-sm sm:text-base font-semibold text-[#1c2420] focus:outline-none"
           />
           ${
             !hasSubmitted
               ? `
                 <div class="flex flex-wrap items-center gap-2.5">
-                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow cursor-pointer transition">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#1b4332] hover:bg-[#143326] text-white font-bold text-sm cursor-pointer transition">
                     Kiểm tra đáp án
                   </button>
-                  <button id="btn-short-reveal" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm cursor-pointer transition">
+                  <button id="btn-short-reveal" type="button" class="px-4 py-2.5 rounded-xl border border-[#d8d0c0] bg-white hover:bg-[#f7f4ee] text-[#143326] font-bold text-sm cursor-pointer transition">
                     Xem đáp án chuẩn
                   </button>
                 </div>
@@ -1622,47 +1715,47 @@
       const activeSubj = getActiveSubject();
 
       appEl.innerHTML = `
-        <div class="glass-card rounded-3xl shadow-2xl border border-white/60 p-5 sm:p-8 animate-pop-in">
-          <div class="text-center pb-6 border-b border-slate-200">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-indigo-100 text-indigo-800 mb-2">
+        <div class="xmas-card rounded-2xl p-5 sm:p-8 animate-pop-in">
+          <div class="text-center pb-6 border-b border-[#ebe4d6]">
+            <span class="inline-block px-3 py-1 rounded-md text-xs font-bold uppercase bg-[#f0f6f2] border border-[#c7dbce] text-[#143326] mb-2">
               Hoàn Thành Ôn Tập • ${escapeHtml(activeSubj ? activeSubj.name : "")}
             </span>
-            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">
+            <h2 class="font-serif-display text-2xl sm:text-3xl font-black text-[#143326]">
               Kết Quả Làm Bài Của Bạn
             </h2>
             <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto">
-              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
-                <div class="text-2xl sm:text-3xl font-black text-indigo-700">${roundedScore}</div>
-                <div class="text-xs font-bold text-slate-600 mt-1">/ ${maxScore} điểm (${pct}%)</div>
+              <div class="p-4 rounded-xl bg-[#faf6ec] border border-[#e6d7b4]">
+                <div class="text-2xl sm:text-3xl font-black text-[#9b2226]">${roundedScore}</div>
+                <div class="text-xs font-bold text-[#5d6b64] mt-1">/ ${maxScore} điểm (${pct}%)</div>
               </div>
-              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-                <div class="text-2xl sm:text-3xl font-black text-emerald-700">${fullCorrectQuestions}/${totalQuestions}</div>
-                <div class="text-xs font-bold text-slate-600 mt-1">Câu đạt trọn vẹn</div>
+              <div class="p-4 rounded-xl bg-[#f0f6f2] border border-[#c7dbce]">
+                <div class="text-2xl sm:text-3xl font-black text-[#1b4332]">${fullCorrectQuestions}/${totalQuestions}</div>
+                <div class="text-xs font-bold text-[#5d6b64] mt-1">Câu đạt trọn vẹn</div>
               </div>
-              <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-                <div class="text-2xl sm:text-3xl font-black text-purple-700">
+              <div class="p-4 rounded-xl bg-white border border-[#e4dccb]">
+                <div class="text-2xl sm:text-3xl font-black text-[#143326]">
                   ${totalTfSubItems > 0 ? `${correctTfSubItems}/${totalTfSubItems}` : "—"}
                 </div>
-                <div class="text-xs font-bold text-slate-600 mt-1">Ý Đúng/Sai đúng</div>
+                <div class="text-xs font-bold text-[#5d6b64] mt-1">Ý Đúng/Sai đúng</div>
               </div>
-              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
-                <div class="text-2xl sm:text-3xl font-black text-amber-700">${pct >= 80 ? "Giỏi" : pct >= 50 ? "Đạt" : "Cần ôn"}</div>
-                <div class="text-xs font-bold text-slate-600 mt-1">Mức độ ôn tập</div>
+              <div class="p-4 rounded-xl bg-[#faf6ec] border border-[#e6d7b4]">
+                <div class="text-2xl sm:text-3xl font-black text-[#8a6823]">${pct >= 80 ? "Giỏi" : pct >= 50 ? "Đạt" : "Cần ôn"}</div>
+                <div class="text-xs font-bold text-[#5d6b64] mt-1">Mức độ ôn tập</div>
               </div>
             </div>
 
             <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <button id="btn-retry" type="button" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-sm sm:text-base shadow-lg transition cursor-pointer">
+              <button id="btn-retry" type="button" class="px-6 py-3 rounded-xl bg-[#9b2226] hover:bg-[#7f1b1e] text-white font-extrabold text-sm sm:text-base transition cursor-pointer">
                 ↻ Làm lại lượt mới
               </button>
-              <button id="btn-back-lobby" type="button" class="px-6 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer">
+              <button id="btn-back-lobby" type="button" class="px-6 py-3 rounded-xl border border-[#d8d0c0] bg-white hover:bg-[#f7f4ee] text-[#143326] font-bold text-sm sm:text-base transition cursor-pointer">
                 Đổi chế độ / Tùy chọn
               </button>
             </div>
           </div>
 
           <div class="mt-6">
-            <h3 class="text-base sm:text-lg font-black text-slate-900 mb-3">Xem lại chi tiết từng câu</h3>
+            <h3 class="text-base sm:text-lg font-extrabold text-[#143326] mb-3">Xem lại chi tiết từng câu</h3>
             <div class="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
               ${reviewHtml}
             </div>
@@ -1700,6 +1793,48 @@
       state.screen = "summary";
       renderSummary();
     });
+
+    // Hiệu ứng tuyết rơi nền rất nhẹ, có thể bật/tắt (lưu vào localStorage)
+    (function initSubtleSnow() {
+      const layer = document.getElementById("snow-layer");
+      const btn = document.getElementById("btn-snow-toggle");
+      const lbl = document.getElementById("snow-toggle-label");
+      if (!layer || !btn) return;
+
+      const STORAGE_SNOW_KEY = "s10_xmas_snow_v1";
+      let enabled = localStorage.getItem(STORAGE_SNOW_KEY) !== "0";
+
+      const flakes = 16;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < flakes; i++) {
+        const dot = document.createElement("span");
+        dot.className = "snowflake";
+        const size = 4 + (i % 4) * 1.5;
+        dot.style.width = size + "px";
+        dot.style.height = size + "px";
+        dot.style.left = ((i * 6.3 + 2) % 98) + "%";
+        dot.style.animationDuration = 11 + (i % 7) * 2.2 + "s";
+        dot.style.animationDelay = -((i * 1.7) % 14) + "s";
+        dot.style.setProperty("--drift", (i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 6) + "px");
+        frag.appendChild(dot);
+      }
+      layer.appendChild(frag);
+
+      function applySnow() {
+        layer.classList.toggle("snow-off", !enabled);
+        if (lbl) lbl.textContent = enabled ? "Tuyết: Bật" : "Tuyết: Tắt";
+      }
+
+      btn.addEventListener("click", () => {
+        enabled = !enabled;
+        try {
+          localStorage.setItem(STORAGE_SNOW_KEY, enabled ? "1" : "0");
+        } catch (_) {}
+        applySnow();
+      });
+
+      applySnow();
+    })();
 
     // Khởi chạy ứng dụng
     renderSubjectTabs();
