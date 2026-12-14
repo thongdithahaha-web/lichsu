@@ -1,5 +1,5 @@
 {
-  "enabled": false,
+  "enabled": true,
   "title": "Hệ thống đang bảo trì",
   "message": "Trang ôn tập đang được cập nhật dữ liệu và bảo trì. Vui lòng quay lại sau ít phút.",
   "eta": "admin đang update code lên server đợi một tí",
@@ -8,5 +8,5 @@
   "realtimeUrl": "",
   "repo": "thongdithahaha-web/lichsu",
   "branch": "main",
-  "updatedAt": "2026-12-14T13:39:53.176Z"
+  "updatedAt": "2026-12-14T13:40:24.241Z"
 }
