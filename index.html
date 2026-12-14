@@ -1935,6 +1935,9 @@
     const customBgAudioEl = document.getElementById("custom-bg-audio");
     let cmsMusicTracks = [];
     let selectedBgTrackKey = "box:jingle-bells";
+    let autoPlayMusicDone = false;
+    let userManuallyToggledMusic = false;
+    let userPickedMusicTrack = false;
 
     function updateMusicBtn() {
       btnMusic.setAttribute("aria-pressed", musicOn ? "true" : "false");
@@ -1960,6 +1963,13 @@
       updateMusicBtn();
     }
 
+    function detachAutoPlayListeners() {
+      document.removeEventListener("pointerdown", handleFirstClickAutoPlay, true);
+      document.removeEventListener("click", handleFirstClickAutoPlay, true);
+      document.removeEventListener("touchstart", handleFirstClickAutoPlay, true);
+      document.removeEventListener("keydown", handleFirstClickAutoPlay, true);
+    }
+
     function playSelectedBackgroundMusic() {
       const key = selectedBgTrackKey || "box:jingle-bells";
       try {
@@ -1977,9 +1987,20 @@
             customBgAudioEl.src = track.url;
             customBgAudioEl.load();
           }
-          customBgAudioEl.play().catch(() => {});
+          const playPromise = customBgAudioEl.play();
           musicOn = true;
+          autoPlayMusicDone = true;
+          detachAutoPlayListeners();
           updateMusicBtn();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {
+              // Nếu trình duyệt chặn autoplay trước gesture, giữ lại listener để click kế tiếp tự phát
+              musicOn = false;
+              autoPlayMusicDone = false;
+              updateMusicBtn();
+              attachAutoPlayListeners();
+            });
+          }
           return;
         }
       }
@@ -1988,11 +2009,47 @@
       if (window.christmasAudio) {
         window.christmasAudio.start(boxId);
         musicOn = true;
+        autoPlayMusicDone = true;
+        detachAutoPlayListeners();
         updateMusicBtn();
       }
     }
 
+    function handleFirstClickAutoPlay(ev) {
+      if (autoPlayMusicDone || userManuallyToggledMusic || musicOn) {
+        detachAutoPlayListeners();
+        return;
+      }
+      if (listeningAudioEl && !listeningAudioEl.paused) {
+        return;
+      }
+      const target = ev && ev.target;
+      if (target && typeof target.closest === "function") {
+        // Không tranh chấp với nút bật/tắt nhạc, menu chọn nhạc, hoặc khung nghe bài Listening
+        if (
+          target.closest("#btn-music-toggle") ||
+          target.closest("#bg-music-select") ||
+          target.closest("#listening-dock") ||
+          target.closest("audio")
+        ) {
+          return;
+        }
+      }
+      playSelectedBackgroundMusic();
+    }
+
+    function attachAutoPlayListeners() {
+      if (autoPlayMusicDone || userManuallyToggledMusic) return;
+      document.addEventListener("pointerdown", handleFirstClickAutoPlay, { capture: true, passive: true });
+      document.addEventListener("click", handleFirstClickAutoPlay, { capture: true, passive: true });
+      document.addEventListener("touchstart", handleFirstClickAutoPlay, { capture: true, passive: true });
+      document.addEventListener("keydown", handleFirstClickAutoPlay, { capture: true, passive: true });
+    }
+
+    attachAutoPlayListeners();
+
     function populateBackgroundMusicOptions(cmsMusic, userPicked) {
+      const prevKey = selectedBgTrackKey;
       cmsMusicTracks = (cmsMusic && Array.isArray(cmsMusic.tracks) ? cmsMusic.tracks : []).filter((t) => t && t.enabled !== false && t.url);
       const defId = (cmsMusic && cmsMusic.defaultTrackId) || "";
 
@@ -2018,18 +2075,28 @@
         bgMusicSelectEl.innerHTML = blobOpts + boxOpts;
         bgMusicSelectEl.value = selectedBgTrackKey;
       }
+
+      // Nếu nhạc đã tự phát sớm trước khi /api/cms tải xong và Admin có đặt bài Blob mặc định -> chuyển mượt sang bài Admin chọn
+      if (!userPicked && !userManuallyToggledMusic && musicOn && prevKey !== selectedBgTrackKey && selectedBgTrackKey.startsWith("blob:")) {
+        playSelectedBackgroundMusic();
+      }
     }
 
     if (bgMusicSelectEl) {
       bgMusicSelectEl.addEventListener("change", () => {
+        userPickedMusicTrack = true;
+        userManuallyToggledMusic = true;
+        autoPlayMusicDone = true;
+        detachAutoPlayListeners();
         selectedBgTrackKey = bgMusicSelectEl.value;
-        if (musicOn) {
-          playSelectedBackgroundMusic();
-        }
+        playSelectedBackgroundMusic();
       });
     }
 
     btnMusic.addEventListener("click", () => {
+      userManuallyToggledMusic = true;
+      autoPlayMusicDone = true;
+      detachAutoPlayListeners();
       if (musicOn) {
         stopBackgroundMusic();
       } else {
@@ -2089,7 +2156,7 @@
     function applyLiveCmsData(nextCms) {
       if (!window.CmsSync || !nextCms) return;
       window.CmsSync.applyCmsToSubjects(nextCms);
-      populateBackgroundMusicOptions(nextCms.music, false);
+      populateBackgroundMusicOptions(nextCms.music, userPickedMusicTrack);
       renderSubjectTabs();
       if (state.screen === "lobby") {
         renderLobby();
