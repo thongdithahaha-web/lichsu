@@ -20,6 +20,8 @@
     message: "Trang ôn tập đang được cập nhật dữ liệu và bảo trì. Vui lòng quay lại sau ít phút.",
     eta: "",
     autoReopenAt: "",
+    autoCloseAt: "",
+    closeNote: "",
     contactUrl: "https://www.facebook.com/lkimlam16511",
     contactLabel: "IB Admin qua Facebook",
     realtimeUrl: "",
@@ -30,7 +32,7 @@
 
   let cachedApiInfo = null; // { available: boolean, persistent: boolean, storage: string }
 
-  function normalizeAutoReopenAt(rawVal) {
+  function normalizeIsoDate(rawVal) {
     if (!rawVal || typeof rawVal !== "string") return "";
     const trimmed = rawVal.trim();
     if (!trimmed) return "";
@@ -42,13 +44,16 @@
   function normalizeState(raw) {
     if (!raw || typeof raw !== "object") return { ...DEFAULT_STATE };
     const enabled = Boolean(raw.enabled);
-    const autoReopenAt = enabled ? normalizeAutoReopenAt(raw.autoReopenAt) : "";
+    const autoCloseAt = !enabled ? normalizeIsoDate(raw.autoCloseAt) : "";
+    const autoReopenAt = enabled || autoCloseAt ? normalizeIsoDate(raw.autoReopenAt) : "";
     return {
       enabled,
       title: typeof raw.title === "string" && raw.title.trim() ? raw.title.trim() : DEFAULT_STATE.title,
       message: typeof raw.message === "string" && raw.message.trim() ? raw.message.trim() : DEFAULT_STATE.message,
       eta: typeof raw.eta === "string" ? raw.eta.trim() : "",
       autoReopenAt,
+      autoCloseAt,
+      closeNote: typeof raw.closeNote === "string" ? raw.closeNote.trim() : "",
       contactUrl:
         typeof raw.contactUrl === "string" && raw.contactUrl.trim()
           ? raw.contactUrl.trim()
@@ -64,6 +69,14 @@
     };
   }
 
+  function getRemainingCloseMs(state, nowMs) {
+    if (!state || state.enabled || !state.autoCloseAt) return null;
+    const closeTs = Date.parse(state.autoCloseAt);
+    if (!Number.isFinite(closeTs)) return null;
+    const now = typeof nowMs === "number" ? nowMs : Date.now();
+    return Math.max(0, closeTs - now);
+  }
+
   function getRemainingReopenMs(state, nowMs) {
     if (!state || !state.enabled || !state.autoReopenAt) return null;
     const reopenTs = Date.parse(state.autoReopenAt);
@@ -72,23 +85,47 @@
     return Math.max(0, reopenTs - now);
   }
 
-  function isEffectivelyEnabled(state, nowMs) {
-    if (!state || !state.enabled) return false;
-    const remaining = getRemainingReopenMs(state, nowMs);
-    if (remaining !== null && remaining <= 0) return false;
-    return true;
+  function applyClientAutoReopen(state, nowMs) {
+    let next = normalizeState(state);
+    const now = typeof nowMs === "number" ? nowMs : Date.now();
+
+    // 1. Tự động đóng server nếu đã đến giờ autoCloseAt
+    if (!next.enabled && next.autoCloseAt) {
+      const closeTs = Date.parse(next.autoCloseAt);
+      if (Number.isFinite(closeTs) && now >= closeTs) {
+        const keepReopen =
+          next.autoReopenAt && Number.isFinite(Date.parse(next.autoReopenAt)) && Date.parse(next.autoReopenAt) > now
+            ? next.autoReopenAt
+            : "";
+        next = {
+          ...next,
+          enabled: true,
+          autoCloseAt: "",
+          autoReopenAt: keepReopen,
+          updatedAt: new Date(closeTs).toISOString()
+        };
+      }
+    }
+
+    // 2. Tự động mở lại server nếu đã đến giờ autoReopenAt
+    if (next.enabled && next.autoReopenAt) {
+      const reopenTs = Date.parse(next.autoReopenAt);
+      if (Number.isFinite(reopenTs) && now >= reopenTs) {
+        next = {
+          ...next,
+          enabled: false,
+          autoReopenAt: "",
+          autoCloseAt: ""
+        };
+      }
+    }
+
+    return next;
   }
 
-  function applyClientAutoReopen(state) {
-    const normalized = normalizeState(state);
-    if (normalized.enabled && !isEffectivelyEnabled(normalized)) {
-      return {
-        ...normalized,
-        enabled: false,
-        autoReopenAt: ""
-      };
-    }
-    return normalized;
+  function isEffectivelyEnabled(state, nowMs) {
+    const resolved = applyClientAutoReopen(state, nowMs);
+    return Boolean(resolved && resolved.enabled);
   }
 
   function formatCountdown(ms) {
@@ -753,6 +790,7 @@
     DEFAULT_STATE,
     normalizeState,
     isEffectivelyEnabled,
+    getRemainingCloseMs,
     getRemainingReopenMs,
     formatCountdown,
     applyClientAutoReopen,

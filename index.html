@@ -436,6 +436,44 @@
       cursor: pointer;
     }
     .admin-banner-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    #server-close-banner {
+      display: none;
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 44;
+      max-width: calc(100vw - 84px);
+      background: rgba(17, 24, 64, 0.86);
+      color: #e0e7ff;
+      border: 1px solid rgba(165, 180, 252, 0.52);
+      border-radius: 999px;
+      font-size: 11.5px;
+      padding: 6px 13px;
+      box-shadow: 0 10px 26px rgba(3, 10, 26, 0.58);
+      pointer-events: auto;
+    }
+    #server-close-banner.is-active {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .close-banner-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
+      flex-shrink: 0;
+    }
+    .close-banner-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      color: #ffe5a3;
+      letter-spacing: 0.04em;
+    }
 
     /* Widget Liên hệ Admin nổi góc phải dưới (đồng bộ từ lkimlamdevcode) */
     #contact-widget {
@@ -836,6 +874,13 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- Thanh báo đếm ngược hẹn giờ đóng server (Admin đi ngủ) -->
+  <div id="server-close-banner" role="status" aria-live="polite">
+    <span class="close-banner-dot"></span>
+    <span id="server-close-text" class="truncate">Server tạm đóng sau</span>
+    <span id="server-close-countdown" class="close-banner-time">00:00:00</span>
   </div>
 
   <!-- Thanh báo Admin khi đang bật bảo trì -->
@@ -2269,6 +2314,9 @@
       if (!sync) return;
 
       const overlayEl = document.getElementById("maintenance-overlay");
+      const serverCloseBannerEl = document.getElementById("server-close-banner");
+      const serverCloseTextEl = document.getElementById("server-close-text");
+      const serverCloseCountdownEl = document.getElementById("server-close-countdown");
       const adminBannerEl = document.getElementById("admin-maint-banner");
       const adminBannerLabel = document.getElementById("admin-banner-label");
       const adminPreviewBtn = document.getElementById("btn-admin-preview-maint");
@@ -2314,6 +2362,33 @@
       }
 
       function updateCountdownDisplay() {
+        // 1. Đếm ngược sắp ĐÓNG server (Admin hẹn giờ đi ngủ)
+        const remClose = sync.getRemainingCloseMs(latestState);
+        if (remClose !== null) {
+          if (remClose <= 0) {
+            if (serverCloseBannerEl) serverCloseBannerEl.classList.remove("is-active");
+            if (countdownInterval) {
+              clearInterval(countdownInterval);
+              countdownInterval = null;
+            }
+            latestState = sync.applyClientAutoReopen(latestState);
+            applyMaintenanceState(latestState);
+            checkRemoteState();
+            return;
+          }
+          if (serverCloseBannerEl) {
+            const note = latestState.closeNote ? latestState.closeNote + " • Đóng sau" : "Server sẽ đóng sau";
+            if (serverCloseTextEl) serverCloseTextEl.textContent = note;
+            if (serverCloseCountdownEl) serverCloseCountdownEl.textContent = sync.formatCountdown(remClose);
+            serverCloseBannerEl.classList.add("is-active");
+          }
+          countdownBoxEl.classList.remove("is-visible");
+          return;
+        } else if (serverCloseBannerEl) {
+          serverCloseBannerEl.classList.remove("is-active");
+        }
+
+        // 2. Đếm ngược tự động MỞ LẠI trang khi đang bảo trì
         const rem = sync.getRemainingReopenMs(latestState);
         if (rem === null) {
           countdownBoxEl.classList.remove("is-visible");
@@ -2385,11 +2460,13 @@
           clearInterval(countdownInterval);
           countdownInterval = null;
         }
-        const rem = sync.getRemainingReopenMs(latestState);
-        if (rem !== null && rem > 0) {
+        const remClose = sync.getRemainingCloseMs(latestState);
+        const remReopen = sync.getRemainingReopenMs(latestState);
+        if ((remClose !== null && remClose > 0) || (remReopen !== null && remReopen > 0)) {
           updateCountdownDisplay();
           countdownInterval = setInterval(updateCountdownDisplay, 1000);
         } else {
+          if (serverCloseBannerEl) serverCloseBannerEl.classList.remove("is-active");
           countdownBoxEl.classList.remove("is-visible");
           if (adminBannerLabel) adminBannerLabel.textContent = "Bảo trì đang BẬT (Admin)";
         }
@@ -2476,7 +2553,9 @@
       }
 
       const cached = sync.loadLocalState();
-      if (cached && sync.isEffectivelyEnabled(cached)) applyMaintenanceState(cached);
+      if (cached && (sync.isEffectivelyEnabled(cached) || sync.getRemainingCloseMs(cached) !== null)) {
+        applyMaintenanceState(cached);
+      }
       sync.subscribeLocalUpdates((nextState) => applyMaintenanceState(nextState));
 
       recheckBtn.addEventListener("click", async () => {

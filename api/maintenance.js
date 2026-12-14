@@ -8,6 +8,8 @@ const DEFAULT_STATE = {
   message: "Trang ôn tập đang được cập nhật dữ liệu và bảo trì. Vui lòng quay lại sau ít phút.",
   eta: "",
   autoReopenAt: "",
+  autoCloseAt: "",
+  closeNote: "",
   contactUrl: "https://www.facebook.com/lkimlam16511",
   contactLabel: "IB Admin qua Facebook",
   realtimeUrl: "",
@@ -31,7 +33,7 @@ function jsonResponse(payload, status = 200) {
   });
 }
 
-function normalizeAutoReopenAt(rawVal) {
+function normalizeIsoDate(rawVal) {
   if (!rawVal || typeof rawVal !== "string") return "";
   const trimmed = rawVal.trim();
   if (!trimmed) return "";
@@ -43,13 +45,16 @@ function normalizeAutoReopenAt(rawVal) {
 function normalizeState(raw) {
   if (!raw || typeof raw !== "object") return { ...DEFAULT_STATE };
   const enabled = Boolean(raw.enabled);
-  const autoReopenAt = enabled ? normalizeAutoReopenAt(raw.autoReopenAt) : "";
+  const autoCloseAt = !enabled ? normalizeIsoDate(raw.autoCloseAt) : "";
+  const autoReopenAt = enabled || autoCloseAt ? normalizeIsoDate(raw.autoReopenAt) : "";
   return {
     enabled,
     title: typeof raw.title === "string" && raw.title.trim() ? raw.title.trim().slice(0, 140) : DEFAULT_STATE.title,
     message: typeof raw.message === "string" && raw.message.trim() ? raw.message.trim().slice(0, 1200) : DEFAULT_STATE.message,
     eta: typeof raw.eta === "string" ? raw.eta.trim().slice(0, 180) : "",
     autoReopenAt,
+    autoCloseAt,
+    closeNote: typeof raw.closeNote === "string" ? raw.closeNote.trim().slice(0, 160) : "",
     contactUrl:
       typeof raw.contactUrl === "string" && raw.contactUrl.trim()
         ? raw.contactUrl.trim().slice(0, 300)
@@ -140,27 +145,58 @@ async function writeStateToStorage(state) {
   return { state: normalized, storage: "vercel-blob" };
 }
 
-async function applyAutoReopenIfExpired(state) {
-  if (!state.enabled || !state.autoReopenAt) return { state, autoReopened: false };
-  const reopenTs = Date.parse(state.autoReopenAt);
-  if (!Number.isFinite(reopenTs) || Date.now() < reopenTs) {
-    return { state, autoReopened: false };
+async function applyScheduledTimersIfExpired(state) {
+  let next = normalizeState(state);
+  let changed = false;
+  let autoClosed = false;
+  let autoReopened = false;
+  const now = Date.now();
+
+  // 1. Hẹn giờ tự động ĐÓNG server (Admin đi ngủ)
+  if (!next.enabled && next.autoCloseAt) {
+    const closeTs = Date.parse(next.autoCloseAt);
+    if (Number.isFinite(closeTs) && now >= closeTs) {
+      const keepReopen =
+        next.autoReopenAt && Number.isFinite(Date.parse(next.autoReopenAt)) && Date.parse(next.autoReopenAt) > now
+          ? next.autoReopenAt
+          : "";
+      next = normalizeState({
+        ...next,
+        enabled: true,
+        autoCloseAt: "",
+        autoReopenAt: keepReopen,
+        updatedAt: new Date(closeTs).toISOString()
+      });
+      changed = true;
+      autoClosed = true;
+    }
   }
 
-  const unlocked = normalizeState({
-    ...state,
-    enabled: false,
-    autoReopenAt: "",
-    updatedAt: new Date().toISOString()
-  });
-
-  try {
-    await writeStateToStorage(unlocked);
-  } catch (err) {
-    console.error("[maintenance] auto-reopen write error:", err && err.message ? err.message : err);
+  // 2. Hẹn giờ tự động MỞ lại server
+  if (next.enabled && next.autoReopenAt) {
+    const reopenTs = Date.parse(next.autoReopenAt);
+    if (Number.isFinite(reopenTs) && now >= reopenTs) {
+      next = normalizeState({
+        ...next,
+        enabled: false,
+        autoReopenAt: "",
+        autoCloseAt: "",
+        updatedAt: new Date().toISOString()
+      });
+      changed = true;
+      autoReopened = true;
+    }
   }
 
-  return { state: unlocked, autoReopened: true };
+  if (changed) {
+    try {
+      await writeStateToStorage(next);
+    } catch (err) {
+      console.error("[maintenance] scheduled timer write error:", err && err.message ? err.message : err);
+    }
+  }
+
+  return { state: next, autoClosed, autoReopened };
 }
 
 function getExpectedPasscode() {
@@ -175,11 +211,12 @@ export async function OPTIONS() {
 export async function GET() {
   try {
     const readRes = await readStateFromStorage();
-    const { state, autoReopened } = await applyAutoReopenIfExpired(readRes.state);
+    const { state, autoClosed, autoReopened } = await applyScheduledTimersIfExpired(readRes.state);
     return jsonResponse({
       ok: true,
       storage: readRes.storage,
       persistent: readRes.storage === "vercel-blob",
+      autoClosed,
       autoReopened,
       serverTime: new Date().toISOString(),
       state
@@ -217,7 +254,7 @@ export async function POST(request) {
 
     if (body.action === "auth") {
       const readRes = await readStateFromStorage();
-      const { state } = await applyAutoReopenIfExpired(readRes.state);
+      const { state } = await applyScheduledTimersIfExpired(readRes.state);
       return jsonResponse({
         ok: true,
         authenticated: true,
@@ -233,6 +270,25 @@ export async function POST(request) {
       ...incoming,
       updatedAt: new Date().toISOString()
     });
+
+    if (!nextState.enabled && nextState.autoCloseAt) {
+      const closeTs = Date.parse(nextState.autoCloseAt);
+      if (!Number.isFinite(closeTs) || closeTs <= Date.now()) {
+        return jsonResponse(
+          { ok: false, error: "Giờ hẹn tự động đóng server phải lớn hơn thời điểm hiện tại." },
+          400
+        );
+      }
+      if (nextState.autoReopenAt) {
+        const reopenTs = Date.parse(nextState.autoReopenAt);
+        if (!Number.isFinite(reopenTs) || reopenTs <= closeTs) {
+          return jsonResponse(
+            { ok: false, error: "Giờ tự động mở lại phải sau giờ tự động đóng server." },
+            400
+          );
+        }
+      }
+    }
 
     if (nextState.enabled && nextState.autoReopenAt) {
       const ts = Date.parse(nextState.autoReopenAt);

@@ -347,6 +347,26 @@
             </div>
 
             <div
+              id="admin-close-countdown-bar"
+              class="hidden mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-300/50 bg-indigo-950/65 px-3.5 py-2.5"
+            >
+              <div>
+                <div class="text-[11px] font-bold text-indigo-200">Đang hẹn giờ tự động ĐÓNG server</div>
+                <div id="admin-close-countdown-at" class="text-[11px] text-white/80"></div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="admin-close-countdown-val" class="font-mono text-base font-extrabold text-[#ffe5a3] tracking-wider">00:00:00</span>
+                <button
+                  id="btn-clear-close-timer-live"
+                  type="button"
+                  class="rounded-full border border-white/28 bg-white/12 hover:bg-white/22 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                >
+                  Huỷ hẹn đóng
+                </button>
+              </div>
+            </div>
+
+            <div
               id="admin-countdown-bar"
               class="hidden mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ffe5a3]/45 bg-[#040d1d]/70 px-3.5 py-2.5"
             >
@@ -367,6 +387,61 @@
             </div>
 
             <div id="toggle-feedback" class="hidden mt-3 rounded-xl border px-3 py-2 text-xs font-semibold"></div>
+          </section>
+
+          <section class="rounded-2xl border border-indigo-300/35 bg-indigo-950/32 p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">Hẹn giờ đóng server tự động (Admin đi ngủ)</h2>
+              <p class="text-[11.5px] text-white/80">
+                Trang vẫn mở để học sinh làm nốt bài kèm đồng hồ đếm ngược — hết giờ sẽ tự khoá server sang màn hình bảo trì ngay lập tức dù bạn đã tắt máy đi ngủ.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5" id="close-timer-presets">
+              <button type="button" data-cmins="1" class="preset-btn">+1 phút</button>
+              <button type="button" data-cmins="5" class="preset-btn">+5 phút</button>
+              <button type="button" data-cmins="10" class="preset-btn">+10 phút</button>
+              <button type="button" data-cmins="15" class="preset-btn">+15 phút</button>
+              <button type="button" data-cmins="30" class="preset-btn">+30 phút</button>
+              <button type="button" data-cmins="60" class="preset-btn">+1 giờ</button>
+              <button type="button" data-cmins="120" class="preset-btn">+2 giờ</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inp-auto-close" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">
+                  Hoặc chọn chính xác giờ đóng server
+                </label>
+                <input id="inp-auto-close" type="datetime-local" class="xmas-input" />
+              </div>
+              <div>
+                <label for="inp-close-note" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">
+                  Lý do hiện trên thanh đếm ngược
+                </label>
+                <input
+                  id="inp-close-note"
+                  type="text"
+                  value="Admin đi ngủ rồi"
+                  placeholder="VD: Admin đi ngủ rồi"
+                  class="xmas-input"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+              <label class="inline-flex items-center gap-2 text-xs text-sky-100 cursor-pointer select-none">
+                <input id="chk-sleep-message" type="checkbox" checked class="h-4 w-4 rounded accent-[#ff5a70]" />
+                <span>Tự đặt lời nhắn "Admin đi ngủ rồi" khi server đóng</span>
+              </label>
+              <button
+                id="btn-apply-close-timer"
+                type="button"
+                class="rounded-xl border border-indigo-200/55 bg-indigo-500/80 hover:bg-indigo-500 disabled:opacity-55 px-4 py-2 text-xs font-bold text-white cursor-pointer transition whitespace-nowrap shadow-[0_6px_18px_rgba(99,102,241,0.35)]"
+              >
+                Hẹn đóng server ngay
+              </button>
+            </div>
+            <div id="close-timer-preview-hint" class="hidden text-[11.5px] font-semibold text-indigo-200"></div>
           </section>
 
           <section class="rounded-2xl border border-white/22 bg-[#051024]/40 p-4 space-y-3">
@@ -888,6 +963,16 @@
       const btnToggle = document.getElementById("btn-toggle-maint");
       const toggleFeedback = document.getElementById("toggle-feedback");
 
+      const closeCountdownBar = document.getElementById("admin-close-countdown-bar");
+      const closeCountdownAt = document.getElementById("admin-close-countdown-at");
+      const closeCountdownVal = document.getElementById("admin-close-countdown-val");
+      const btnClearCloseTimerLive = document.getElementById("btn-clear-close-timer-live");
+      const closeTimerPresetsWrap = document.getElementById("close-timer-presets");
+      const inpAutoClose = document.getElementById("inp-auto-close");
+      const inpCloseNote = document.getElementById("inp-close-note");
+      const chkSleepMessage = document.getElementById("chk-sleep-message");
+      const btnApplyCloseTimer = document.getElementById("btn-apply-close-timer");
+
       const countdownBar = document.getElementById("admin-countdown-bar");
       const countdownAt = document.getElementById("admin-countdown-at");
       const countdownVal = document.getElementById("admin-countdown-val");
@@ -1122,6 +1207,29 @@
       }
 
       function updateAdminCountdown() {
+        // 1. Đếm ngược hẹn ĐÓNG server (Admin đi ngủ)
+        const remClose = sync.getRemainingCloseMs(currentState);
+        if (remClose !== null) {
+          if (remClose <= 0) {
+            closeCountdownBar.classList.add("hidden");
+            closeCountdownBar.classList.remove("flex");
+            currentState = sync.applyClientAutoReopen(currentState);
+            addLog("Đã đến giờ hẹn — server tự động đóng (bảo trì)!");
+            renderStateUI("auto-close");
+            refreshAll(true);
+            return;
+          }
+          closeCountdownBar.classList.remove("hidden");
+          closeCountdownBar.classList.add("flex");
+          closeCountdownVal.textContent = sync.formatCountdown(remClose);
+          closeCountdownAt.textContent =
+            "Đóng lúc " + formatTime(currentState.autoCloseAt) + (currentState.closeNote ? " • " + currentState.closeNote : "");
+        } else {
+          closeCountdownBar.classList.add("hidden");
+          closeCountdownBar.classList.remove("flex");
+        }
+
+        // 2. Đếm ngược hẹn MỞ LẠI server
         const rem = sync.getRemainingReopenMs(currentState);
         if (rem === null) {
           countdownBar.classList.add("hidden");
@@ -1148,11 +1256,14 @@
           clearInterval(countdownTimer);
           countdownTimer = null;
         }
-        const rem = sync.getRemainingReopenMs(currentState);
-        if (rem !== null && rem > 0) {
+        const remClose = sync.getRemainingCloseMs(currentState);
+        const remReopen = sync.getRemainingReopenMs(currentState);
+        if ((remClose !== null && remClose > 0) || (remReopen !== null && remReopen > 0)) {
           updateAdminCountdown();
           countdownTimer = setInterval(updateAdminCountdown, 1000);
         } else {
+          closeCountdownBar.classList.add("hidden");
+          closeCountdownBar.classList.remove("flex");
           countdownBar.classList.add("hidden");
           countdownBar.classList.remove("flex");
         }
@@ -1182,6 +1293,7 @@
         btnToggle.disabled = isBusy;
         btnSaveContent.disabled = isBusy;
         btnApplyTimer.disabled = isBusy;
+        if (btnApplyCloseTimer) btnApplyCloseTimer.disabled = isBusy;
         switchMeta.textContent = "Cập nhật gần nhất: " + formatTime(currentState.updatedAt) + (sourceLabel ? " • Nguồn: " + sourceLabel : "");
         renderSyncBadge();
         ensureCountdownTimer();
@@ -1194,6 +1306,8 @@
         inpContactUrl.value = st.contactUrl || sync.DEFAULT_STATE.contactUrl;
         inpContactLabel.value = st.contactLabel || sync.DEFAULT_STATE.contactLabel;
         inpAutoReopen.value = st.autoReopenAt ? toDatetimeLocalValue(st.autoReopenAt) : "";
+        if (inpAutoClose) inpAutoClose.value = st.autoCloseAt ? toDatetimeLocalValue(st.autoCloseAt) : "";
+        if (inpCloseNote && st.closeNote) inpCloseNote.value = st.closeNote;
       }
 
       function fillConfigInputs() {
@@ -1212,12 +1326,28 @@
           contactUrl: inpContactUrl.value.trim() || sync.DEFAULT_STATE.contactUrl,
           contactLabel: inpContactLabel.value.trim() || sync.DEFAULT_STATE.contactLabel,
           autoReopenAt: fromDatetimeLocalValue(inpAutoReopen.value),
+          autoCloseAt: inpAutoClose ? fromDatetimeLocalValue(inpAutoClose.value) : "",
+          closeNote: inpCloseNote ? inpCloseNote.value.trim() : "",
           ...(overrides || {})
         };
       }
 
       async function publishState(nextPartial, actionName) {
         if (isBusy) return;
+        if (!nextPartial.enabled && nextPartial.autoCloseAt) {
+          const closeTs = Date.parse(nextPartial.autoCloseAt);
+          if (!Number.isFinite(closeTs) || closeTs <= Date.now()) {
+            showAlert(toggleFeedback, "err", "Giờ hẹn tự động đóng server phải lớn hơn thời điểm hiện tại.");
+            return;
+          }
+          if (nextPartial.autoReopenAt) {
+            const reopenTs = Date.parse(nextPartial.autoReopenAt);
+            if (!Number.isFinite(reopenTs) || reopenTs <= closeTs) {
+              showAlert(toggleFeedback, "err", "Giờ tự động mở lại phải sau giờ đóng server.");
+              return;
+            }
+          }
+        }
         if (nextPartial.enabled && nextPartial.autoReopenAt) {
           const ts = Date.parse(nextPartial.autoReopenAt);
           if (!Number.isFinite(ts) || ts <= Date.now()) {
@@ -2038,10 +2168,93 @@
       btnToggle.addEventListener("click", () => {
         const nextEnabled = !sync.isEffectivelyEnabled(currentState);
         publishState(
-          readFormState({ enabled: nextEnabled, autoReopenAt: nextEnabled ? fromDatetimeLocalValue(inpAutoReopen.value) : "" }),
+          readFormState({
+            enabled: nextEnabled,
+            autoCloseAt: "",
+            autoReopenAt: nextEnabled ? fromDatetimeLocalValue(inpAutoReopen.value) : ""
+          }),
           nextEnabled ? "Bật chế độ bảo trì" : "Tắt bảo trì — Mở lại trang"
         );
       });
+
+      function setClosePresetActive(minsStr) {
+        if (!closeTimerPresetsWrap) return;
+        closeTimerPresetsWrap.querySelectorAll(".preset-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.cmins === String(minsStr));
+        });
+      }
+
+      function updateCloseTimerPreviewHint() {
+        const hintEl = document.getElementById("close-timer-preview-hint");
+        if (!hintEl) return;
+        const iso = fromDatetimeLocalValue(inpAutoClose.value);
+        if (!iso) {
+          hintEl.classList.add("hidden");
+          hintEl.textContent = "";
+          return;
+        }
+        hintEl.classList.remove("hidden");
+        hintEl.textContent =
+          "Server sẽ tự động khoá lúc " + formatTime(iso) + " — bấm 'Hẹn đóng server ngay' để kích hoạt đồng hồ đếm ngược cho học sinh.";
+      }
+
+      if (closeTimerPresetsWrap) {
+        closeTimerPresetsWrap.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mins = Number(btn.dataset.cmins || "0");
+            setClosePresetActive(mins);
+            inpAutoClose.value = toDatetimeLocalValue(new Date(Date.now() + mins * 60 * 1000).toISOString());
+            updateCloseTimerPreviewHint();
+          });
+        });
+      }
+
+      if (inpAutoClose) {
+        inpAutoClose.addEventListener("input", () => {
+          setClosePresetActive("-1");
+          updateCloseTimerPreviewHint();
+        });
+      }
+
+      if (btnApplyCloseTimer) {
+        btnApplyCloseTimer.addEventListener("click", () => {
+          const closeIso = fromDatetimeLocalValue(inpAutoClose.value);
+          if (!closeIso) {
+            showAlert(toggleFeedback, "warn", "Hãy bấm chọn thời gian (+5p, +15p, +30p...) hoặc chọn giờ đóng server trước.");
+            return;
+          }
+          const noteText = (inpCloseNote && inpCloseNote.value.trim()) || "Admin đi ngủ rồi";
+          const useSleepMsg = chkSleepMessage && chkSleepMessage.checked;
+          const reopenRaw = fromDatetimeLocalValue(inpAutoReopen.value);
+          const validReopen = reopenRaw && Date.parse(reopenRaw) > Date.parse(closeIso) ? reopenRaw : "";
+          const sleepOverride = useSleepMsg
+            ? {
+                title: "Server tạm đóng — Admin đi ngủ rồi 🌙",
+                message:
+                  "Admin Lê Kim Lâm DEV đi ngủ nghỉ ngơi rồi! Trang ôn tập tạm đóng theo lịch hẹn, các bạn nghỉ ngơi sớm rồi mai ôn tiếp nhé."
+              }
+            : {};
+          publishState(
+            readFormState({
+              ...sleepOverride,
+              enabled: false,
+              autoCloseAt: closeIso,
+              autoReopenAt: validReopen,
+              closeNote: noteText
+            }),
+            "Hẹn giờ tự động đóng server"
+          );
+        });
+      }
+
+      if (btnClearCloseTimerLive) {
+        btnClearCloseTimerLive.addEventListener("click", () => {
+          if (inpAutoClose) inpAutoClose.value = "";
+          setClosePresetActive("");
+          updateCloseTimerPreviewHint();
+          publishState(readFormState({ enabled: false, autoCloseAt: "", autoReopenAt: "" }), "Đã huỷ hẹn giờ đóng server");
+        });
+      }
 
       function updateTimerPreviewHint() {
         const hintEl = document.getElementById("timer-preview-hint");
@@ -2073,7 +2286,7 @@
       btnApplyTimer.addEventListener("click", () => {
         const reopenIso = fromDatetimeLocalValue(inpAutoReopen.value);
         publishState(
-          readFormState({ enabled: true, autoReopenAt: reopenIso }),
+          readFormState({ enabled: true, autoCloseAt: "", autoReopenAt: reopenIso }),
           reopenIso ? "Bật bảo trì & hẹn giờ tự mở lại" : "Bật bảo trì (không hẹn giờ)"
         );
       });
@@ -2081,13 +2294,18 @@
       btnClearTimerLive.addEventListener("click", () => {
         inpAutoReopen.value = "";
         setPresetActive(0);
-        publishState(readFormState({ enabled: true, autoReopenAt: "" }), "Đã huỷ hẹn giờ mở lại");
+        publishState(readFormState({ enabled: true, autoCloseAt: "", autoReopenAt: "" }), "Đã huỷ hẹn giờ mở lại");
       });
 
       btnSaveContent.addEventListener("click", () => {
         const isOn = sync.isEffectivelyEnabled(currentState);
+        const closeIso = !isOn && currentState.autoCloseAt ? currentState.autoCloseAt : "";
         publishState(
-          readFormState({ enabled: isOn, autoReopenAt: isOn ? fromDatetimeLocalValue(inpAutoReopen.value) : "" }),
+          readFormState({
+            enabled: isOn,
+            autoCloseAt: closeIso,
+            autoReopenAt: isOn || closeIso ? fromDatetimeLocalValue(inpAutoReopen.value) : ""
+          }),
           "Lưu nội dung trang bảo trì"
         );
       });
