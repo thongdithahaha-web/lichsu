@@ -1193,12 +1193,18 @@
       function renderSyncBadge() {
         const apiInfo = sync.getCachedApiInfo();
         if (apiInfo && apiInfo.available) {
-          if (apiInfo.persistent) {
+          if (apiInfo.storage === "upstash-redis") {
+            syncBadge.className = "inline-flex items-center gap-1.5 rounded-full border border-emerald-300/55 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200";
+            syncBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-300"></span><span>Upstash Redis (Vĩnh viễn • 500k/tháng)</span>';
+          } else if (apiInfo.persistent) {
             syncBadge.className = "inline-flex items-center gap-1.5 rounded-full border border-emerald-300/55 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200";
             syncBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-300"></span><span>Vercel Blob Store (Vĩnh viễn)</span>';
+          } else if (apiInfo.blobSuspended) {
+            syncBadge.className = "inline-flex items-center gap-1.5 rounded-full border border-rose-300/55 bg-rose-500/25 px-3 py-1 text-[11px] font-bold text-rose-100";
+            syncBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-rose-300"></span><span>Blob hết hạn mức tháng — Cần gắn Upstash Redis</span>';
           } else {
             syncBadge.className = "inline-flex items-center gap-1.5 rounded-full border border-amber-300/55 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-100";
-            syncBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-amber-300"></span><span>Vercel API (Chưa gắn Blob)</span>';
+            syncBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-amber-300"></span><span>Vercel API (RAM tạm — gắn Redis/Blob)</span>';
           }
           return;
         }
@@ -1364,6 +1370,9 @@
           fillContentInputs(currentState);
           if (res.errors.length > 0) {
             showAlert(toggleFeedback, "err", "Lỗi đồng bộ: " + res.errors.join(" | "));
+          } else if (res.warning) {
+            showAlert(toggleFeedback, "warn", res.warning);
+            addLog(actionName + " (RAM tạm — Blob đang tạm khoá)");
           } else if (res.remoteSynced) {
             const targetText = res.targets.filter((t) => t !== "local").join(" + ");
             showAlert(toggleFeedback, "ok", actionName + " thành công (" + res.elapsedMs + "ms • " + targetText + ")");

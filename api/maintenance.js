@@ -1,6 +1,8 @@
-import { put, list, del } from "@vercel/blob";
+import { put } from "@vercel/blob";
 
-const BLOB_PREFIX = "maintenance-v2/";
+const BLOB_STATE_PATH = "state/maintenance.json";
+const REDIS_STATE_KEY = "lekimlam:maintenance:v2";
+const READ_CACHE_TTL_MS = 15000; // Cache đọc trên RAM function 15 giây để tránh spam quota
 
 const DEFAULT_STATE = {
   enabled: false,
@@ -19,6 +21,8 @@ const DEFAULT_STATE = {
 };
 
 let memoryState = null;
+let memoryFetchedAt = 0;
+let cachedBlobUrl = "";
 
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -70,79 +74,146 @@ function normalizeState(raw) {
   };
 }
 
+function getRedisConfig() {
+  const url = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "").trim().replace(/\/+$/, "");
+  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "").trim();
+  if (!url || !token) return null;
+  return { url, token };
+}
+
+async function redisCommand(cfg, commandArr) {
+  const res = await fetch(cfg.url, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + cfg.token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(commandArr),
+    cache: "no-store"
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    throw new Error("Redis HTTP " + res.status + (txt ? ": " + txt.slice(0, 120) : ""));
+  }
+  const data = await res.json();
+  if (data && data.error) throw new Error("Redis error: " + data.error);
+  return data ? data.result : null;
+}
+
 function hasBlobToken() {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
-function extractVersionTs(pathname, uploadedAt) {
-  const m = String(pathname || "").match(/state-(\d+)-/);
-  if (m) return Number(m[1]) || 0;
-  const t = Date.parse(uploadedAt || "");
-  return Number.isFinite(t) ? t : 0;
+function getDeterministicBlobUrl(pathname) {
+  if (cachedBlobUrl) return cachedBlobUrl;
+  const token = String(process.env.BLOB_READ_WRITE_TOKEN || "").trim();
+  const m = token.match(/^vercel_blob_rw_([a-zA-Z0-9]+)_/);
+  if (!m) return "";
+  return "https://" + m[1].toLowerCase() + ".public.blob.vercel-storage.com/" + pathname;
 }
 
-async function readStateFromStorage() {
-  if (!hasBlobToken()) {
-    return { state: memoryState ? normalizeState(memoryState) : { ...DEFAULT_STATE }, storage: "memory-fallback" };
+function isQuotaOrSuspendedError(err) {
+  const msg = String((err && err.message) || err || "").toLowerCase();
+  return msg.includes("suspended") || msg.includes("quota") || msg.includes("limit") || msg.includes("403");
+}
+
+async function readStateFromStorage(forceFresh = false) {
+  // 0. Dùng cache RAM ngắn hạn (15s) để giảm 95% số lần gọi Storage khi đông người dùng
+  if (!forceFresh && memoryState && Date.now() - memoryFetchedAt < READ_CACHE_TTL_MS) {
+    const storageName = getRedisConfig() ? "upstash-redis" : hasBlobToken() ? "vercel-blob" : "memory-fallback";
+    return { state: normalizeState(memoryState), storage: storageName, suspended: false };
   }
 
-  try {
-    const { blobs } = await list({ prefix: BLOB_PREFIX, limit: 20 });
-    if (blobs && blobs.length > 0) {
-      const sorted = [...blobs].sort(
-        (a, b) => extractVersionTs(b.pathname, b.uploadedAt) - extractVersionTs(a.pathname, a.uploadedAt)
-      );
-      const latest = sorted[0];
-      if (latest && latest.url) {
-        const fetched = await fetch(latest.url, { cache: "no-store" });
+  // 1. Ưu tiên Upstash Redis / Vercel KV (500.000 lệnh miễn phí/tháng — không bao giờ chạm giới hạn Blob!)
+  const redisCfg = getRedisConfig();
+  if (redisCfg) {
+    try {
+      const raw = await redisCommand(redisCfg, ["GET", REDIS_STATE_KEY]);
+      if (raw && typeof raw === "string") {
+        const parsed = JSON.parse(raw);
+        const state = normalizeState(parsed);
+        memoryState = state;
+        memoryFetchedAt = Date.now();
+        return { state, storage: "upstash-redis", suspended: false };
+      }
+      memoryFetchedAt = Date.now();
+      return { state: memoryState ? normalizeState(memoryState) : { ...DEFAULT_STATE }, storage: "upstash-redis", suspended: false };
+    } catch (err) {
+      console.error("[maintenance] redis read error:", err && err.message ? err.message : err);
+    }
+  }
+
+  // 2. Vercel Blob (Đọc trực tiếp qua URL cố định — 0 lệnh list() / 0 Advanced Operations!)
+  if (hasBlobToken()) {
+    const directUrl = getDeterministicBlobUrl(BLOB_STATE_PATH);
+    if (directUrl) {
+      try {
+        const fetched = await fetch(directUrl + "?_t=" + Date.now(), { cache: "no-store" });
         if (fetched.ok) {
           const parsed = await fetched.json();
           const state = normalizeState(parsed);
           memoryState = state;
-          return { state, storage: "vercel-blob" };
+          memoryFetchedAt = Date.now();
+          return { state, storage: "vercel-blob", suspended: false };
         }
+        if (fetched.status === 403) {
+          return {
+            state: memoryState ? normalizeState(memoryState) : { ...DEFAULT_STATE },
+            storage: "memory-fallback",
+            suspended: true
+          };
+        }
+      } catch (err) {
+        console.error("[maintenance] blob direct read error:", err && err.message ? err.message : err);
       }
     }
-  } catch (err) {
-    console.error("[maintenance] blob list/read error:", err && err.message ? err.message : err);
   }
 
-  return { state: memoryState ? normalizeState(memoryState) : { ...DEFAULT_STATE }, storage: "vercel-blob" };
+  return {
+    state: memoryState ? normalizeState(memoryState) : { ...DEFAULT_STATE },
+    storage: "memory-fallback",
+    suspended: false
+  };
 }
 
 async function writeStateToStorage(state) {
   const normalized = normalizeState(state);
   memoryState = normalized;
+  memoryFetchedAt = Date.now();
 
-  if (!hasBlobToken()) {
-    return { state: normalized, storage: "memory-fallback" };
+  // 1. Ưu tiên Upstash Redis / Vercel KV
+  const redisCfg = getRedisConfig();
+  if (redisCfg) {
+    await redisCommand(redisCfg, ["SET", REDIS_STATE_KEY, JSON.stringify(normalized)]);
+    return { state: normalized, storage: "upstash-redis", warning: "" };
   }
 
-  // Immutable unique key per write -> zero CDN stale cache!
-  const rand = Math.random().toString(36).slice(2, 8);
-  const newPath = BLOB_PREFIX + "state-" + Date.now() + "-" + rand + ".json";
-
-  const created = await put(newPath, JSON.stringify(normalized, null, 2), {
-    access: "public",
-    addRandomSuffix: false,
-    contentType: "application/json; charset=utf-8",
-    cacheControlMaxAge: 0
-  });
-
-  // Clean up old version blobs so the store stays tiny (keep latest)
-  try {
-    const { blobs } = await list({ prefix: BLOB_PREFIX, limit: 30 });
-    const staleUrls = (blobs || [])
-      .filter((b) => b.url !== created.url && b.pathname !== newPath)
-      .map((b) => b.url);
-    if (staleUrls.length > 0) {
-      await del(staleUrls);
+  // 2. Vercel Blob (Ghi đè 1 key cố định — CHỈ 1 lệnh put(), KHÔNG gọi list() hay del()!)
+  if (hasBlobToken()) {
+    try {
+      const created = await put(BLOB_STATE_PATH, JSON.stringify(normalized, null, 2), {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json; charset=utf-8",
+        cacheControlMaxAge: 0
+      });
+      if (created && created.url) cachedBlobUrl = created.url;
+      return { state: normalized, storage: "vercel-blob", warning: "" };
+    } catch (err) {
+      if (isQuotaOrSuspendedError(err)) {
+        return {
+          state: normalized,
+          storage: "memory-fallback",
+          warning:
+            "Kho Vercel Blob đang tạm khóa do hết hạn mức miễn phí tháng này (đã lưu tạm trên RAM). Hãy kết nối Upstash Redis miễn phí (500.000 lệnh/tháng) trong Vercel → Storage để đồng bộ vĩnh viễn!"
+        };
+      }
+      throw err;
     }
-  } catch (err) {
-    console.error("[maintenance] cleanup old blobs error:", err && err.message ? err.message : err);
   }
 
-  return { state: normalized, storage: "vercel-blob" };
+  return { state: normalized, storage: "memory-fallback", warning: "" };
 }
 
 async function applyScheduledTimersIfExpired(state) {
@@ -210,12 +281,13 @@ export async function OPTIONS() {
 
 export async function GET() {
   try {
-    const readRes = await readStateFromStorage();
+    const readRes = await readStateFromStorage(false);
     const { state, autoClosed, autoReopened } = await applyScheduledTimersIfExpired(readRes.state);
     return jsonResponse({
       ok: true,
       storage: readRes.storage,
-      persistent: readRes.storage === "vercel-blob",
+      persistent: readRes.storage === "upstash-redis" || readRes.storage === "vercel-blob",
+      blobSuspended: Boolean(readRes.suspended),
       autoClosed,
       autoReopened,
       serverTime: new Date().toISOString(),
@@ -253,13 +325,14 @@ export async function POST(request) {
     }
 
     if (body.action === "auth") {
-      const readRes = await readStateFromStorage();
+      const readRes = await readStateFromStorage(true);
       const { state } = await applyScheduledTimersIfExpired(readRes.state);
       return jsonResponse({
         ok: true,
         authenticated: true,
         storage: readRes.storage,
-        persistent: readRes.storage === "vercel-blob",
+        persistent: readRes.storage === "upstash-redis" || readRes.storage === "vercel-blob",
+        blobSuspended: Boolean(readRes.suspended),
         serverTime: new Date().toISOString(),
         state
       });
@@ -304,7 +377,8 @@ export async function POST(request) {
     return jsonResponse({
       ok: true,
       storage: saved.storage,
-      persistent: saved.storage === "vercel-blob",
+      persistent: saved.storage === "upstash-redis" || saved.storage === "vercel-blob",
+      warning: saved.warning || "",
       serverTime: new Date().toISOString(),
       state: saved.state
     });

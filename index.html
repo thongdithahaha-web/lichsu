@@ -2539,7 +2539,7 @@
         pollTimer = setTimeout(() => {
           if (document.visibilityState === "visible") checkRemoteState();
           else scheduleNextPoll();
-        }, fastPoll ? 12000 : 45000);
+        }, fastPoll ? 60000 : 90000);
       }
 
       async function checkRemoteState() {

@@ -353,11 +353,17 @@
       cachedApiInfo = {
         available: true,
         persistent: Boolean(data.persistent),
-        storage: data.storage || "vercel-api"
+        storage: data.storage || "vercel-api",
+        blobSuspended: Boolean(data.blobSuspended)
       };
       return {
         state: applyClientAutoReopen(data.state),
-        source: data.storage === "vercel-blob" ? "vercel-blob" : "vercel-api",
+        source:
+          data.storage === "upstash-redis"
+            ? "vercel-redis"
+            : data.storage === "vercel-blob"
+            ? "vercel-blob"
+            : "vercel-api",
         apiInfo: cachedApiInfo
       };
     } catch (_) {
@@ -437,12 +443,14 @@
     cachedApiInfo = {
       available: true,
       persistent: Boolean(data.persistent),
-      storage: data.storage || "vercel-api"
+      storage: data.storage || "vercel-api",
+      blobSuspended: Boolean(data.warning && data.warning.includes("tạm khóa"))
     };
     return {
       state: normalizeState(data.state),
       storage: data.storage || "vercel-api",
-      persistent: Boolean(data.persistent)
+      persistent: Boolean(data.persistent),
+      warning: data.warning || ""
     };
   }
 
@@ -694,6 +702,7 @@
 
     const targets = ["local"];
     const errors = [];
+    let warning = "";
     let commitSha = "";
     let vercelStorage = "";
 
@@ -703,8 +712,15 @@
         const apiRes = await writeToVercelApi(nextState, cfg && cfg.passcode ? cfg.passcode : "");
         nextState = apiRes.state;
         vercelStorage = apiRes.storage;
+        if (apiRes.warning) warning = apiRes.warning;
         saveLocalState(nextState, true);
-        targets.push(apiRes.storage === "vercel-blob" ? "vercel-blob" : "vercel-api");
+        targets.push(
+          apiRes.storage === "upstash-redis"
+            ? "upstash-redis"
+            : apiRes.storage === "vercel-blob"
+            ? "vercel-blob"
+            : "vercel-api"
+        );
       } catch (err) {
         // Only record as user-visible error if Vercel API was known to be available or auth failed
         if (cachedApiInfo && cachedApiInfo.available) {
@@ -740,9 +756,11 @@
       targets,
       commitSha,
       vercelStorage,
+      warning,
       errors,
       elapsedMs,
       remoteSynced:
+        targets.includes("upstash-redis") ||
         targets.includes("vercel-blob") ||
         targets.includes("vercel-api") ||
         targets.includes("github") ||

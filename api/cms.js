@@ -1,6 +1,8 @@
-import { put, list, del } from "@vercel/blob";
+import { put, del } from "@vercel/blob";
 
-const CMS_PREFIX = "cms-state-v1/";
+const CMS_BLOB_PATH = "state/cms.json";
+const CMS_REDIS_KEY = "lekimlam:cms:v1";
+const CMS_READ_CACHE_TTL_MS = 20000;
 const MUSIC_PREFIX = "music-uploads/";
 const VALID_BUILTIN_MUSIC_IDS = ["jingle-bells", "we-wish", "silent-night", "starlight-waltz"];
 
@@ -27,6 +29,47 @@ const DEFAULT_CMS = {
 };
 
 let memoryCms = null;
+let memoryCmsFetchedAt = 0;
+let cachedCmsBlobUrl = "";
+
+function getRedisConfig() {
+  const url = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "").trim().replace(/\/+$/, "");
+  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "").trim();
+  if (!url || !token) return null;
+  return { url, token };
+}
+
+async function redisCommand(cfg, commandArr) {
+  const res = await fetch(cfg.url, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + cfg.token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(commandArr),
+    cache: "no-store"
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    throw new Error("Redis HTTP " + res.status + (txt ? ": " + txt.slice(0, 120) : ""));
+  }
+  const data = await res.json();
+  if (data && data.error) throw new Error("Redis error: " + data.error);
+  return data ? data.result : null;
+}
+
+function getDeterministicBlobUrl(pathname) {
+  if (cachedCmsBlobUrl) return cachedCmsBlobUrl;
+  const token = String(process.env.BLOB_READ_WRITE_TOKEN || "").trim();
+  const m = token.match(/^vercel_blob_rw_([a-zA-Z0-9]+)_/);
+  if (!m) return "";
+  return "https://" + m[1].toLowerCase() + ".public.blob.vercel-storage.com/" + pathname;
+}
+
+function isQuotaOrSuspendedError(err) {
+  const msg = String((err && err.message) || err || "").toLowerCase();
+  return msg.includes("suspended") || msg.includes("quota") || msg.includes("limit") || msg.includes("403");
+}
 
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -99,80 +142,93 @@ function normalizeCms(raw) {
   };
 }
 
-function extractVersionTs(pathname, uploadedAt) {
-  const m = String(pathname || "").match(/state-(\d+)-/);
-  if (m) return Number(m[1]) || 0;
-  const t = Date.parse(uploadedAt || "");
-  return Number.isFinite(t) ? t : 0;
-}
-
-async function readCmsFromStorage() {
-  if (!hasBlobToken()) {
-    return {
-      cms: memoryCms ? normalizeCms(memoryCms) : normalizeCms(DEFAULT_CMS),
-      storage: "memory-fallback"
-    };
+async function readCmsFromStorage(forceFresh = false) {
+  if (!forceFresh && memoryCms && Date.now() - memoryCmsFetchedAt < CMS_READ_CACHE_TTL_MS) {
+    const storageName = getRedisConfig() ? "upstash-redis" : hasBlobToken() ? "vercel-blob" : "memory-fallback";
+    return { cms: normalizeCms(memoryCms), storage: storageName };
   }
 
-  try {
-    const { blobs } = await list({ prefix: CMS_PREFIX, limit: 20 });
-    if (blobs && blobs.length > 0) {
-      const sorted = [...blobs].sort(
-        (a, b) => extractVersionTs(b.pathname, b.uploadedAt) - extractVersionTs(a.pathname, a.uploadedAt)
-      );
-      const latest = sorted[0];
-      if (latest && latest.url) {
-        const fetched = await fetch(latest.url, { cache: "no-store" });
+  // 1. Ưu tiên Upstash Redis / Vercel KV (500.000 lệnh miễn phí/tháng)
+  const redisCfg = getRedisConfig();
+  if (redisCfg) {
+    try {
+      const raw = await redisCommand(redisCfg, ["GET", CMS_REDIS_KEY]);
+      if (raw && typeof raw === "string") {
+        const cms = normalizeCms(JSON.parse(raw));
+        memoryCms = cms;
+        memoryCmsFetchedAt = Date.now();
+        return { cms, storage: "upstash-redis" };
+      }
+      memoryCmsFetchedAt = Date.now();
+      return {
+        cms: memoryCms ? normalizeCms(memoryCms) : normalizeCms(DEFAULT_CMS),
+        storage: "upstash-redis"
+      };
+    } catch (err) {
+      console.error("[cms] redis read error:", err && err.message ? err.message : err);
+    }
+  }
+
+  // 2. Vercel Blob (Đọc trực tiếp URL cố định — 0 lệnh list()!)
+  if (hasBlobToken()) {
+    const directUrl = getDeterministicBlobUrl(CMS_BLOB_PATH);
+    if (directUrl) {
+      try {
+        const fetched = await fetch(directUrl + "?_t=" + Date.now(), { cache: "no-store" });
         if (fetched.ok) {
           const parsed = await fetched.json();
           const cms = normalizeCms(parsed);
           memoryCms = cms;
+          memoryCmsFetchedAt = Date.now();
           return { cms, storage: "vercel-blob" };
         }
+      } catch (err) {
+        console.error("[cms] blob direct read error:", err && err.message ? err.message : err);
       }
     }
-  } catch (err) {
-    console.error("[cms] read error:", err && err.message ? err.message : err);
   }
 
   return {
     cms: memoryCms ? normalizeCms(memoryCms) : normalizeCms(DEFAULT_CMS),
-    storage: "vercel-blob"
+    storage: "memory-fallback"
   };
 }
 
 async function writeCmsToStorage(cmsData) {
   const normalized = normalizeCms(cmsData);
   memoryCms = normalized;
+  memoryCmsFetchedAt = Date.now();
 
-  if (!hasBlobToken()) {
-    return { cms: normalized, storage: "memory-fallback" };
+  // 1. Ưu tiên Upstash Redis / Vercel KV
+  const redisCfg = getRedisConfig();
+  if (redisCfg) {
+    await redisCommand(redisCfg, ["SET", CMS_REDIS_KEY, JSON.stringify(normalized)]);
+    return { cms: normalized, storage: "upstash-redis" };
   }
 
-  const rand = Math.random().toString(36).slice(2, 8);
-  const newPath = CMS_PREFIX + "state-" + Date.now() + "-" + rand + ".json";
-
-  const created = await put(newPath, JSON.stringify(normalized, null, 2), {
-    access: "public",
-    addRandomSuffix: false,
-    contentType: "application/json; charset=utf-8",
-    cacheControlMaxAge: 0
-  });
-
-  // Clean up previous state JSON snapshots (NEVER touch music-uploads/ blobs!)
-  try {
-    const { blobs } = await list({ prefix: CMS_PREFIX, limit: 30 });
-    const staleUrls = (blobs || [])
-      .filter((b) => b.url !== created.url && b.pathname !== newPath)
-      .map((b) => b.url);
-    if (staleUrls.length > 0) {
-      await del(staleUrls);
+  // 2. Vercel Blob (Ghi đè 1 key cố định — CHỈ 1 lệnh put(), KHÔNG gọi list()!)
+  if (hasBlobToken()) {
+    try {
+      const created = await put(CMS_BLOB_PATH, JSON.stringify(normalized, null, 2), {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json; charset=utf-8",
+        cacheControlMaxAge: 0
+      });
+      if (created && created.url) cachedCmsBlobUrl = created.url;
+      return { cms: normalized, storage: "vercel-blob" };
+    } catch (err) {
+      if (isQuotaOrSuspendedError(err)) {
+        throw new Error(
+          "Kho Vercel Blob đang tạm khóa do hết hạn mức miễn phí tháng này. Hãy gắn Upstash Redis (miễn phí 500.000 lệnh/tháng) trong Vercel → Storage để lưu câu hỏi & cấu hình ngay lập tức."
+        );
+      }
+      throw err;
     }
-  } catch (err) {
-    console.error("[cms] cleanup old snapshots error:", err && err.message ? err.message : err);
   }
 
-  return { cms: normalized, storage: "vercel-blob" };
+  return { cms: normalized, storage: "memory-fallback" };
 }
 
 function sanitizeFileName(name) {
@@ -260,7 +316,7 @@ export async function GET() {
     return jsonResponse({
       ok: true,
       storage: res.storage,
-      persistent: res.storage === "vercel-blob",
+      persistent: res.storage === "upstash-redis" || res.storage === "vercel-blob",
       serverTime: new Date().toISOString(),
       cms: res.cms
     });
@@ -304,7 +360,7 @@ export async function POST(request) {
         cacheControlMaxAge: 31536000
       });
 
-      const current = (await readCmsFromStorage()).cms;
+      const current = (await readCmsFromStorage(true)).cms;
       const track = {
         id: "trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         title: trackTitle.slice(0, 120),
@@ -327,7 +383,7 @@ export async function POST(request) {
       return jsonResponse({
         ok: true,
         storage: saved.storage,
-        persistent: saved.storage === "vercel-blob",
+        persistent: saved.storage === "upstash-redis" || saved.storage === "vercel-blob",
         track,
         cms: saved.cms
       });
@@ -347,7 +403,7 @@ export async function POST(request) {
     }
 
     const action = String(body.action || "").trim();
-    const current = (await readCmsFromStorage()).cms;
+    const current = (await readCmsFromStorage(true)).cms;
     const nowIso = new Date().toISOString();
 
     if (action === "save_question") {
