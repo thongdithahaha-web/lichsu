@@ -2,6 +2,7 @@ import { put, list, del } from "@vercel/blob";
 
 const CMS_PREFIX = "cms-state-v1/";
 const MUSIC_PREFIX = "music-uploads/";
+const VALID_BUILTIN_MUSIC_IDS = ["jingle-bells", "we-wish", "silent-night", "starlight-waltz"];
 
 const DEFAULT_CMS = {
   questions: {
@@ -19,6 +20,8 @@ const DEFAULT_CMS = {
   music: {
     tracks: [],
     defaultTrackId: "",
+    deletedBuiltins: [],
+    builtinRenames: {},
     updatedAt: "1970-01-01T00:00:00.000Z"
   }
 };
@@ -66,6 +69,19 @@ function normalizeCms(raw) {
     ? mSrc.tracks.filter((t) => t && typeof t === "object" && t.id && t.url)
     : [];
 
+  const deletedBuiltins = Array.isArray(mSrc.deletedBuiltins)
+    ? Array.from(new Set(mSrc.deletedBuiltins.map(String).filter((id) => VALID_BUILTIN_MUSIC_IDS.includes(id))))
+    : [];
+
+  const builtinRenames = {};
+  if (mSrc.builtinRenames && typeof mSrc.builtinRenames === "object") {
+    for (const id of VALID_BUILTIN_MUSIC_IDS) {
+      if (typeof mSrc.builtinRenames[id] === "string" && mSrc.builtinRenames[id].trim()) {
+        builtinRenames[id] = mSrc.builtinRenames[id].trim().slice(0, 120);
+      }
+    }
+  }
+
   return {
     questions: {
       overrides: qSrc.overrides && typeof qSrc.overrides === "object" ? qSrc.overrides : {},
@@ -76,6 +92,8 @@ function normalizeCms(raw) {
     music: {
       tracks,
       defaultTrackId: typeof mSrc.defaultTrackId === "string" ? mSrc.defaultTrackId : "",
+      deletedBuiltins,
+      builtinRenames,
       updatedAt: typeof mSrc.updatedAt === "string" ? mSrc.updatedAt : DEFAULT_CMS.music.updatedAt
     }
   };
@@ -475,6 +493,80 @@ export async function POST(request) {
       }
       current.music.updatedAt = nowIso;
 
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "delete_builtin_music") {
+      const builtinId = String(body.builtinId || "").trim();
+      if (!VALID_BUILTIN_MUSIC_IDS.includes(builtinId)) {
+        return jsonResponse({ ok: false, error: "Mã nhạc hệ thống không hợp lệ." }, 400);
+      }
+      if (!current.music.deletedBuiltins.includes(builtinId)) {
+        current.music.deletedBuiltins.push(builtinId);
+      }
+      if (current.music.defaultTrackId === "box:" + builtinId) {
+        if (current.music.tracks[0]) {
+          current.music.defaultTrackId = current.music.tracks[0].id;
+        } else {
+          const nextBuiltin = VALID_BUILTIN_MUSIC_IDS.find((id) => !current.music.deletedBuiltins.includes(id));
+          current.music.defaultTrackId = nextBuiltin ? "box:" + nextBuiltin : "";
+        }
+      }
+      current.music.updatedAt = nowIso;
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "delete_all_builtins") {
+      current.music.deletedBuiltins = [...VALID_BUILTIN_MUSIC_IDS];
+      if (String(current.music.defaultTrackId || "").startsWith("box:")) {
+        current.music.defaultTrackId = current.music.tracks[0] ? current.music.tracks[0].id : "";
+      }
+      current.music.updatedAt = nowIso;
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "restore_builtin_music") {
+      if (body.restoreAll) {
+        current.music.deletedBuiltins = [];
+      } else {
+        const builtinId = String(body.builtinId || "").trim();
+        if (!VALID_BUILTIN_MUSIC_IDS.includes(builtinId)) {
+          return jsonResponse({ ok: false, error: "Mã nhạc hệ thống không hợp lệ." }, 400);
+        }
+        current.music.deletedBuiltins = current.music.deletedBuiltins.filter((id) => id !== builtinId);
+      }
+      current.music.updatedAt = nowIso;
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "rename_builtin_music") {
+      const builtinId = String(body.builtinId || "").trim();
+      const title = String(body.title || "").trim().slice(0, 120);
+      if (!VALID_BUILTIN_MUSIC_IDS.includes(builtinId)) {
+        return jsonResponse({ ok: false, error: "Mã nhạc hệ thống không hợp lệ." }, 400);
+      }
+      if (title) {
+        current.music.builtinRenames[builtinId] = title;
+      } else {
+        delete current.music.builtinRenames[builtinId];
+      }
+      current.music.updatedAt = nowIso;
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "set_default_builtin_music") {
+      const builtinId = String(body.builtinId || "").trim();
+      if (!VALID_BUILTIN_MUSIC_IDS.includes(builtinId)) {
+        return jsonResponse({ ok: false, error: "Mã nhạc hệ thống không hợp lệ." }, 400);
+      }
+      current.music.deletedBuiltins = current.music.deletedBuiltins.filter((id) => id !== builtinId);
+      current.music.defaultTrackId = "box:" + builtinId;
+      current.music.updatedAt = nowIso;
       const saved = await writeCmsToStorage(current);
       return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
     }

@@ -9,6 +9,13 @@
   const CMS_CHANNEL = "s10_cms_channel_v1";
   const DIRECT_UPLOAD_LIMIT_BYTES = 4 * 1024 * 1024; // 4 MB direct; >4 MB uses Vercel Blob client upload (up to 50 MB)
 
+  const SYSTEM_MUSIC_TRACKS = [
+    { id: "jingle-bells", defaultTitle: "Jingle Bells (Hộp nhạc)", artist: "Hệ thống • Hộp nhạc Giáng Sinh" },
+    { id: "we-wish", defaultTitle: "We Wish You (Hộp nhạc)", artist: "Hệ thống • Hộp nhạc Giáng Sinh" },
+    { id: "silent-night", defaultTitle: "Silent Night (Hộp nhạc)", artist: "Hệ thống • Hộp nhạc Giáng Sinh" },
+    { id: "starlight-waltz", defaultTitle: "Starlight Waltz (Hộp nhạc)", artist: "Hệ thống • Hộp nhạc Giáng Sinh" }
+  ];
+
   const EMPTY_CMS = {
     questions: {
       overrides: {},
@@ -19,6 +26,8 @@
     music: {
       tracks: [],
       defaultTrackId: "",
+      deletedBuiltins: [],
+      builtinRenames: {},
       updatedAt: "1970-01-01T00:00:00.000Z"
     }
   };
@@ -67,6 +76,8 @@
       music: {
         tracks: Array.isArray(mSrc.tracks) ? mSrc.tracks.filter((t) => t && t.id && t.url) : [],
         defaultTrackId: typeof mSrc.defaultTrackId === "string" ? mSrc.defaultTrackId : "",
+        deletedBuiltins: Array.isArray(mSrc.deletedBuiltins) ? Array.from(new Set(mSrc.deletedBuiltins.map(String))) : [],
+        builtinRenames: mSrc.builtinRenames && typeof mSrc.builtinRenames === "object" ? mSrc.builtinRenames : {},
         updatedAt: typeof mSrc.updatedAt === "string" ? mSrc.updatedAt : EMPTY_CMS.music.updatedAt
       }
     };
@@ -327,6 +338,29 @@
     return postCmsAction({ action: "delete_music_track", trackId }, passcode);
   }
 
+  async function deleteBuiltinMusic(builtinId, passcode) {
+    return postCmsAction({ action: "delete_builtin_music", builtinId }, passcode);
+  }
+
+  async function deleteAllBuiltins(passcode) {
+    return postCmsAction({ action: "delete_all_builtins" }, passcode);
+  }
+
+  async function restoreBuiltinMusic(builtinId, passcode) {
+    if (!builtinId) {
+      return postCmsAction({ action: "restore_builtin_music", restoreAll: true }, passcode);
+    }
+    return postCmsAction({ action: "restore_builtin_music", builtinId }, passcode);
+  }
+
+  async function renameBuiltinMusic(builtinId, title, passcode) {
+    return postCmsAction({ action: "rename_builtin_music", builtinId, title }, passcode);
+  }
+
+  async function setDefaultBuiltinMusic(builtinId, passcode) {
+    return postCmsAction({ action: "set_default_builtin_music", builtinId }, passcode);
+  }
+
   function subscribeCmsUpdates(callback) {
     let ch = null;
     if (typeof BroadcastChannel !== "undefined") {
@@ -368,6 +402,7 @@
 
   global.CmsSync = {
     EMPTY_CMS,
+    SYSTEM_MUSIC_TRACKS,
     snapshotBaseSubjects,
     getBaseQuestions,
     applyCmsToSubjects,
@@ -381,6 +416,11 @@
     updateMusicTrack,
     clearDefaultMusic,
     deleteMusicTrack,
+    deleteBuiltinMusic,
+    deleteAllBuiltins,
+    restoreBuiltinMusic,
+    renameBuiltinMusic,
+    setDefaultBuiltinMusic,
     subscribeCmsUpdates,
     formatBytes,
     getLastCms: function () { return lastCms || loadCache() || normalizeCms(EMPTY_CMS); }

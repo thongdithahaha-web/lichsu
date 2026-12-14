@@ -1970,14 +1970,22 @@
       document.removeEventListener("keydown", handleFirstClickAutoPlay, true);
     }
 
+    let activeBuiltinMusicIds = ["jingle-bells", "we-wish", "silent-night", "starlight-waltz"];
+
     function playSelectedBackgroundMusic() {
-      const key = selectedBgTrackKey || "box:jingle-bells";
+      const key = selectedBgTrackKey || "";
       try {
         if (window.christmasAudio) window.christmasAudio.stop();
       } catch (_) {}
       try {
         if (customBgAudioEl) customBgAudioEl.pause();
       } catch (_) {}
+
+      if (!key) {
+        musicOn = false;
+        updateMusicBtn();
+        return;
+      }
 
       if (key.startsWith("blob:")) {
         const trackId = key.slice(5);
@@ -2005,14 +2013,20 @@
         }
       }
 
-      const boxId = key.startsWith("box:") ? key.slice(4) : "jingle-bells";
-      if (window.christmasAudio) {
-        window.christmasAudio.start(boxId);
-        musicOn = true;
-        autoPlayMusicDone = true;
-        detachAutoPlayListeners();
-        updateMusicBtn();
+      if (key.startsWith("box:")) {
+        const boxId = key.slice(4);
+        if (activeBuiltinMusicIds.includes(boxId) && window.christmasAudio) {
+          window.christmasAudio.start(boxId);
+          musicOn = true;
+          autoPlayMusicDone = true;
+          detachAutoPlayListeners();
+          updateMusicBtn();
+          return;
+        }
       }
+
+      musicOn = false;
+      updateMusicBtn();
     }
 
     function handleFirstClickAutoPlay(ev) {
@@ -2020,6 +2034,7 @@
         detachAutoPlayListeners();
         return;
       }
+      if (!selectedBgTrackKey) return;
       if (listeningAudioEl && !listeningAudioEl.paused) {
         return;
       }
@@ -2052,33 +2067,75 @@
       const prevKey = selectedBgTrackKey;
       cmsMusicTracks = (cmsMusic && Array.isArray(cmsMusic.tracks) ? cmsMusic.tracks : []).filter((t) => t && t.enabled !== false && t.url);
       const defId = (cmsMusic && cmsMusic.defaultTrackId) || "";
+      const deletedBuiltins = new Set(Array.isArray(cmsMusic && cmsMusic.deletedBuiltins) ? cmsMusic.deletedBuiltins : []);
+      const builtinRenames = (cmsMusic && cmsMusic.builtinRenames && typeof cmsMusic.builtinRenames === "object") ? cmsMusic.builtinRenames : {};
 
-      if (!userPicked) {
-        if (defId && cmsMusicTracks.some((t) => t.id === defId)) {
-          selectedBgTrackKey = "blob:" + defId;
-        } else if (!selectedBgTrackKey.startsWith("blob:") || !cmsMusicTracks.some((t) => "blob:" + t.id === selectedBgTrackKey)) {
-          const cardMusic = giftApp ? giftApp.getCard().musicId : "jingle-bells";
-          selectedBgTrackKey = "box:" + (cardMusic || "jingle-bells");
+      const systemCatalog =
+        (window.CmsSync && Array.isArray(window.CmsSync.SYSTEM_MUSIC_TRACKS) && window.CmsSync.SYSTEM_MUSIC_TRACKS) || [
+          { id: "jingle-bells", defaultTitle: "Jingle Bells (Hộp nhạc)" },
+          { id: "we-wish", defaultTitle: "We Wish You (Hộp nhạc)" },
+          { id: "silent-night", defaultTitle: "Silent Night (Hộp nhạc)" },
+          { id: "starlight-waltz", defaultTitle: "Starlight Waltz (Hộp nhạc)" }
+        ];
+      const activeBuiltins = systemCatalog.filter((b) => !deletedBuiltins.has(b.id));
+      activeBuiltinMusicIds = activeBuiltins.map((b) => b.id);
+
+      const allValidKeys = [
+        ...cmsMusicTracks.map((t) => "blob:" + t.id),
+        ...activeBuiltins.map((b) => "box:" + b.id)
+      ];
+
+      const pickDefaultKey = () => {
+        if (defId && defId.startsWith("box:") && activeBuiltinMusicIds.includes(defId.slice(4))) {
+          return defId;
         }
+        if (defId && cmsMusicTracks.some((t) => t.id === defId)) {
+          return "blob:" + defId;
+        }
+        if (cmsMusicTracks.length > 0) {
+          return "blob:" + cmsMusicTracks[0].id;
+        }
+        if (activeBuiltins.length > 0) {
+          return "box:" + activeBuiltins[0].id;
+        }
+        return "";
+      };
+
+      if (!userPicked || !allValidKeys.includes(selectedBgTrackKey)) {
+        selectedBgTrackKey = pickDefaultKey();
       }
 
       if (bgMusicSelectEl) {
-        const blobOpts = cmsMusicTracks
-          .map((t) => `<option value="blob:${escapeHtml(t.id)}" class="bg-[#091836]">♪ ${escapeHtml(t.title)}</option>`)
-          .join("");
-        const boxOpts = `
-          <option value="box:jingle-bells" class="bg-[#091836]">Jingle Bells (Hộp nhạc)</option>
-          <option value="box:we-wish" class="bg-[#091836]">We Wish You (Hộp nhạc)</option>
-          <option value="box:silent-night" class="bg-[#091836]">Silent Night (Hộp nhạc)</option>
-          <option value="box:starlight-waltz" class="bg-[#091836]">Starlight Waltz (Hộp nhạc)</option>
-        `;
-        bgMusicSelectEl.innerHTML = blobOpts + boxOpts;
-        bgMusicSelectEl.value = selectedBgTrackKey;
+        if (allValidKeys.length === 0) {
+          bgMusicSelectEl.innerHTML = '<option value="" class="bg-[#091836]">Chưa có nhạc</option>';
+          bgMusicSelectEl.value = "";
+          bgMusicSelectEl.disabled = true;
+        } else {
+          const blobOpts = cmsMusicTracks
+            .map((t) => `<option value="blob:${escapeHtml(t.id)}" class="bg-[#091836]">♪ ${escapeHtml(t.title)}</option>`)
+            .join("");
+          const boxOpts = activeBuiltins
+            .map((b) => {
+              const title = builtinRenames[b.id] || b.defaultTitle;
+              return `<option value="box:${escapeHtml(b.id)}" class="bg-[#091836]">${escapeHtml(title)}</option>`;
+            })
+            .join("");
+          bgMusicSelectEl.innerHTML = blobOpts + boxOpts;
+          bgMusicSelectEl.disabled = false;
+          bgMusicSelectEl.value = selectedBgTrackKey;
+        }
       }
 
-      // Nếu nhạc đã tự phát sớm trước khi /api/cms tải xong và Admin có đặt bài Blob mặc định -> chuyển mượt sang bài Admin chọn
-      if (!userPicked && !userManuallyToggledMusic && musicOn && prevKey !== selectedBgTrackKey && selectedBgTrackKey.startsWith("blob:")) {
-        playSelectedBackgroundMusic();
+      if (!selectedBgTrackKey && musicOn) {
+        stopBackgroundMusic();
+        return;
+      }
+
+      // Nếu nhạc đang phát nhưng bài đó vừa bị Admin xoá, hoặc Admin có bài mặc định mới tải xong -> chuyển mượt
+      if (musicOn && prevKey !== selectedBgTrackKey) {
+        if (!allValidKeys.includes(prevKey) || (!userPicked && !userManuallyToggledMusic)) {
+          playSelectedBackgroundMusic();
+        }
       }
     }
 
@@ -2110,7 +2167,7 @@
         if (xmas3dController) {
           xmas3dController.updatePolaroidPhotos(card.photos);
         }
-        if (card && card.musicId && !selectedBgTrackKey.startsWith("blob:")) {
+        if (card && card.musicId && !selectedBgTrackKey.startsWith("blob:") && activeBuiltinMusicIds.includes(card.musicId)) {
           selectedBgTrackKey = "box:" + card.musicId;
           if (bgMusicSelectEl) bgMusicSelectEl.value = selectedBgTrackKey;
           if (musicOn) playSelectedBackgroundMusic();

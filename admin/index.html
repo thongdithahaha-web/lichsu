@@ -608,16 +608,37 @@
           <!-- Danh sách nhạc đang lưu vĩnh viễn trên Vercel Blob -->
           <section class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-[#ffe5a3] txt-shadow">Danh sách nhạc đã đồng bộ trên Vercel Blob</h3>
-              <button
-                id="btn-clear-default-music"
-                type="button"
-                class="rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-3 py-1 text-[11px] font-bold text-sky-100 cursor-pointer"
-              >
-                Dùng hộp nhạc Giáng Sinh mặc định
-              </button>
+              <h3 class="text-sm font-bold text-[#ffe5a3] txt-shadow">Nhạc đã tải lên Vercel Blob (Lưu vĩnh viễn)</h3>
+              <span id="blob-music-count-pill" class="rounded-full border border-white/22 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-sky-100">0 bài</span>
             </div>
             <div id="music-tracks-list" class="space-y-2"></div>
+          </section>
+
+          <!-- Danh sách toàn bộ nhạc hệ thống có sẵn (Hộp nhạc Giáng Sinh) -->
+          <section class="space-y-2.5 pt-2 border-t border-white/15">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-[#ffe5a3] txt-shadow">Nhạc hệ thống có sẵn (Hộp nhạc Giáng Sinh)</h3>
+                <p class="text-[11px] text-sky-200/80">Quản lý đầy đủ các bản nhạc mặc định của trang — bấm Xoá để gỡ khỏi danh sách phát của người dùng.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  id="btn-delete-all-builtins"
+                  type="button"
+                  class="rounded-full border border-rose-300/45 bg-rose-500/20 hover:bg-rose-500/35 px-3 py-1 text-[11px] font-bold text-rose-100 cursor-pointer"
+                >
+                  Xoá hết nhạc hệ thống
+                </button>
+                <button
+                  id="btn-restore-all-builtins"
+                  type="button"
+                  class="hidden rounded-full border border-emerald-300/45 bg-emerald-500/20 hover:bg-emerald-500/35 px-3 py-1 text-[11px] font-bold text-emerald-100 cursor-pointer"
+                >
+                  Khôi phục tất cả
+                </button>
+              </div>
+            </div>
+            <div id="system-music-list" class="space-y-2"></div>
           </section>
           </div>
         </div>
@@ -936,7 +957,11 @@
       const musicUploadPct = document.getElementById("music-upload-pct");
       const musicUploadBar = document.getElementById("music-upload-bar");
       const musicTracksList = document.getElementById("music-tracks-list");
-      const btnClearDefaultMusic = document.getElementById("btn-clear-default-music");
+      const blobMusicCountPill = document.getElementById("blob-music-count-pill");
+      const systemMusicList = document.getElementById("system-music-list");
+      const btnDeleteAllBuiltins = document.getElementById("btn-delete-all-builtins");
+      const btnRestoreAllBuiltins = document.getElementById("btn-restore-all-builtins");
+      let previewingBuiltinId = "";
 
       // ==================== 3D SCENE & MUSIC ====================
       function init3DScene() {
@@ -957,13 +982,16 @@
         if (musicOn) {
           window.christmasAudio.stop();
           musicOn = false;
+          previewingBuiltinId = "";
         } else {
           window.christmasAudio.start("jingle-bells");
           musicOn = true;
+          previewingBuiltinId = "jingle-bells";
         }
         btnMusic.setAttribute("aria-pressed", musicOn ? "true" : "false");
         iconPlay.classList.toggle("hidden", musicOn);
         iconPause.classList.toggle("hidden", !musicOn);
+        if (activeAdminTab === "music") renderMusicStore();
       });
 
       // ==================== HELPERS ====================
@@ -1057,7 +1085,10 @@
         });
         badgeQTotal.textContent = String(totalQ);
         const tracks = (cmsData && cmsData.music && cmsData.music.tracks) || [];
-        badgeMusicTotal.textContent = String(tracks.length);
+        const deletedBuiltins = new Set((cmsData && cmsData.music && cmsData.music.deletedBuiltins) || []);
+        const sysTracks = (cms && Array.isArray(cms.SYSTEM_MUSIC_TRACKS)) ? cms.SYSTEM_MUSIC_TRACKS : [];
+        const activeSysCount = sysTracks.filter((b) => !deletedBuiltins.has(b.id)).length;
+        badgeMusicTotal.textContent = String(tracks.length + activeSysCount);
       }
 
       // ==================== TAB 1: MAINTENANCE ====================
@@ -1576,87 +1607,224 @@
         }
       });
 
-      // ==================== TAB 3: MUSIC STORE (VERCEL BLOB) ====================
+      // ==================== TAB 3: MUSIC STORE (VERCEL BLOB + NHẠC HỆ THỐNG) ====================
       function renderMusicStore() {
         updateHeaderBadges();
         const tracks = (cmsData.music && cmsData.music.tracks) || [];
         const defId = (cmsData.music && cmsData.music.defaultTrackId) || "";
+        const deletedBuiltins = new Set((cmsData.music && cmsData.music.deletedBuiltins) || []);
+        const builtinRenames = (cmsData.music && cmsData.music.builtinRenames) || {};
+        const sysCatalog = (cms && Array.isArray(cms.SYSTEM_MUSIC_TRACKS)) ? cms.SYSTEM_MUSIC_TRACKS : [];
+        const activeSys = sysCatalog.filter((b) => !deletedBuiltins.has(b.id));
+        const deletedSys = sysCatalog.filter((b) => deletedBuiltins.has(b.id));
 
-        if (tracks.length === 0) {
-          musicTracksList.innerHTML =
-            '<div class="rounded-xl border border-white/18 bg-[#051024]/45 p-5 text-center text-xs text-sky-200/80">Chưa có bài nhạc nào được tải lên Vercel Blob. Chọn file nhạc ở trên để tải lên lưu vĩnh viễn!</div>';
-          return;
+        if (blobMusicCountPill) {
+          blobMusicCountPill.textContent = tracks.length + " bài";
+        }
+        if (btnDeleteAllBuiltins) {
+          btnDeleteAllBuiltins.classList.toggle("hidden", activeSys.length === 0);
+        }
+        if (btnRestoreAllBuiltins) {
+          btnRestoreAllBuiltins.classList.toggle("hidden", deletedSys.length === 0);
         }
 
-        musicTracksList.innerHTML = tracks
-          .map((t) => {
-            const isDef = t.id === defId;
-            return `
-              <div class="rounded-2xl border ${isDef ? "border-[#ffe5a3]/65 bg-[#051024]/65" : "border-white/22 bg-[#051024]/48"} p-3.5 space-y-2.5">
-                <div class="flex flex-wrap items-start justify-between gap-2">
+        // 1. Nhạc đã tải lên Vercel Blob
+        if (tracks.length === 0) {
+          musicTracksList.innerHTML =
+            '<div class="rounded-xl border border-white/18 bg-[#051024]/45 p-4 text-center text-xs text-sky-200/80">Chưa có bài nhạc tải lên trên Vercel Blob. Chọn file nhạc ở trên để tải lên lưu vĩnh viễn!</div>';
+        } else {
+          musicTracksList.innerHTML = tracks
+            .map((t) => {
+              const isDef = t.id === defId;
+              return `
+                <div class="rounded-2xl border ${isDef ? "border-[#ffe5a3]/65 bg-[#051024]/65" : "border-white/22 bg-[#051024]/48"} p-3.5 space-y-2.5">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-300/35 text-sky-200 text-[10px] font-bold">BLOB</span>
+                        <span class="text-sm font-bold text-white txt-shadow truncate">${escapeHtml(t.title)}</span>
+                        ${isDef ? '<span class="px-2 py-0.5 rounded-full bg-[#ffe5a3]/25 border border-[#ffe5a3]/60 text-[#ffe5a3] text-[10px] font-bold">MẶC ĐỊNH</span>' : ""}
+                      </div>
+                      <div class="text-[11px] text-sky-200/80 mt-0.5">
+                        ${escapeHtml(t.artist || "Lê Kim Lâm DEV")} • ${cms.formatBytes(t.size)} • Tải lên: ${formatTime(t.uploadedAt)}
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      ${
+                        !isDef
+                          ? `<button type="button" data-mact="default" data-mid="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-[#ffe5a3]/50 bg-[#ffe5a3]/18 hover:bg-[#ffe5a3]/30 text-[#ffe5a3] text-[11px] font-bold cursor-pointer">Đặt mặc định</button>`
+                          : ""
+                      }
+                      <button type="button" data-mact="rename" data-mid="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-white/25 bg-white/12 hover:bg-white/22 text-white text-[11px] font-bold cursor-pointer">Đổi tên</button>
+                      <button type="button" data-mact="copy" data-murl="${escapeHtml(t.url)}" class="px-2.5 py-1 rounded-lg border border-sky-200/35 bg-sky-500/18 hover:bg-sky-500/30 text-sky-100 text-[11px] font-bold cursor-pointer">Copy URL</button>
+                      <button type="button" data-mact="delete" data-mid="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-rose-300/40 bg-rose-500/20 hover:bg-rose-500/40 text-rose-100 text-[11px] font-bold cursor-pointer">Xoá</button>
+                    </div>
+                  </div>
+                  <audio controls preload="none" src="${escapeHtml(t.url)}" class="w-full h-8 rounded-lg" style="color-scheme: dark;"></audio>
+                </div>
+              `;
+            })
+            .join("");
+
+          musicTracksList.querySelectorAll("button[data-mact]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const act = btn.dataset.mact;
+              const mid = btn.dataset.mid;
+              try {
+                if (act === "copy") {
+                  await navigator.clipboard.writeText(btn.dataset.murl || "");
+                  showAlert(musicFeedback, "ok", "Đã sao chép link nhạc vĩnh viễn trên Vercel Blob!");
+                  return;
+                }
+                if (act === "default") {
+                  const res = await cms.updateMusicTrack(mid, { setDefault: true }, getSessionPasscode());
+                  cmsData = res.cms;
+                  showAlert(musicFeedback, "ok", "Đã đặt làm nhạc nền mặc định cho toàn bộ người dùng!");
+                  addLog("Đặt nhạc mặc định: " + mid);
+                  renderMusicStore();
+                } else if (act === "rename") {
+                  const target = tracks.find((x) => x.id === mid);
+                  const nextTitle = prompt("Nhập tên bài hát mới:", (target && target.title) || "");
+                  if (!nextTitle || !nextTitle.trim()) return;
+                  const res = await cms.updateMusicTrack(mid, { title: nextTitle.trim() }, getSessionPasscode());
+                  cmsData = res.cms;
+                  showAlert(musicFeedback, "ok", "Đã đổi tên bài hát và đồng bộ!");
+                  renderMusicStore();
+                } else if (act === "delete") {
+                  if (!confirm("Xoá vĩnh viễn file nhạc này khỏi Vercel Blob Store?")) return;
+                  const res = await cms.deleteMusicTrack(mid, getSessionPasscode());
+                  cmsData = res.cms;
+                  showAlert(musicFeedback, "ok", "Đã xoá file nhạc khỏi Vercel Blob Store.");
+                  addLog("Xoá nhạc khỏi Blob: " + mid);
+                  renderMusicStore();
+                }
+              } catch (err) {
+                showAlert(musicFeedback, "err", err.message || String(err));
+              }
+            });
+          });
+        }
+
+        // 2. Toàn bộ nhạc hệ thống (Hộp nhạc Giáng Sinh)
+        if (systemMusicList) {
+          const activeHtml = activeSys
+            .map((b) => {
+              const title = builtinRenames[b.id] || b.defaultTitle;
+              const isDef = defId === "box:" + b.id || (!defId && tracks.length === 0 && activeSys[0] && activeSys[0].id === b.id);
+              const isPlayingPreview = previewingBuiltinId === b.id && musicOn;
+              return `
+                <div class="rounded-2xl border ${isDef ? "border-[#ffe5a3]/65 bg-[#051024]/65" : "border-white/20 bg-[#051024]/45"} p-3 flex flex-wrap items-center justify-between gap-2.5">
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-sm font-bold text-white txt-shadow truncate">${escapeHtml(t.title)}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold">HỆ THỐNG</span>
+                      <span class="text-sm font-bold text-white txt-shadow truncate">${escapeHtml(title)}</span>
                       ${isDef ? '<span class="px-2 py-0.5 rounded-full bg-[#ffe5a3]/25 border border-[#ffe5a3]/60 text-[#ffe5a3] text-[10px] font-bold">MẶC ĐỊNH</span>' : ""}
                     </div>
-                    <div class="text-[11px] text-sky-200/80 mt-0.5">
-                      ${escapeHtml(t.artist || "Lê Kim Lâm DEV")} • ${cms.formatBytes(t.size)} • Tải lên: ${formatTime(t.uploadedAt)}
-                    </div>
+                    <div class="text-[11px] text-sky-200/75 mt-0.5">${escapeHtml(b.artist)} • ID: ${escapeHtml(b.id)}</div>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button type="button" data-sysact="preview" data-sysid="${escapeHtml(b.id)}" class="px-2.5 py-1 rounded-lg border ${isPlayingPreview ? "border-emerald-300/60 bg-emerald-500/30 text-emerald-100" : "border-sky-200/35 bg-sky-500/18 hover:bg-sky-500/30 text-sky-100"} text-[11px] font-bold cursor-pointer">${isPlayingPreview ? "⏹ Dừng" : "▶ Nghe thử"}</button>
                     ${
                       !isDef
-                        ? `<button type="button" data-mact="default" data-mid="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-[#ffe5a3]/50 bg-[#ffe5a3]/18 hover:bg-[#ffe5a3]/30 text-[#ffe5a3] text-[11px] font-bold cursor-pointer">Đặt mặc định</button>`
+                        ? `<button type="button" data-sysact="default" data-sysid="${escapeHtml(b.id)}" class="px-2.5 py-1 rounded-lg border border-[#ffe5a3]/50 bg-[#ffe5a3]/18 hover:bg-[#ffe5a3]/30 text-[#ffe5a3] text-[11px] font-bold cursor-pointer">Đặt mặc định</button>`
                         : ""
                     }
-                    <button type="button" data-mact="rename" data-mid="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-white/25 bg-white/12 hover:bg-white/22 text-white text-[11px] font-bold cursor-pointer">Đổi tên</button>
-                    <button type="button" data-mact="copy" data-murl="${escapeHtml(t.url)}" class="px-2.5 py-1 rounded-lg border border-sky-200/35 bg-sky-500/18 hover:bg-sky-500/30 text-sky-100 text-[11px] font-bold cursor-pointer">Copy URL</button>
-                    <button type="button" data-mact="delete" data-mid="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-rose-300/40 bg-rose-500/20 hover:bg-rose-500/40 text-rose-100 text-[11px] font-bold cursor-pointer">Xoá</button>
+                    <button type="button" data-sysact="rename" data-sysid="${escapeHtml(b.id)}" class="px-2.5 py-1 rounded-lg border border-white/25 bg-white/12 hover:bg-white/22 text-white text-[11px] font-bold cursor-pointer">Đổi tên</button>
+                    <button type="button" data-sysact="delete" data-sysid="${escapeHtml(b.id)}" class="px-2.5 py-1 rounded-lg border border-rose-300/45 bg-rose-500/20 hover:bg-rose-500/40 text-rose-100 text-[11px] font-bold cursor-pointer">Xoá</button>
                   </div>
                 </div>
-                <audio controls preload="none" src="${escapeHtml(t.url)}" class="w-full h-8 rounded-lg" style="color-scheme: dark;"></audio>
-              </div>
-            `;
-          })
-          .join("");
+              `;
+            })
+            .join("");
 
-        musicTracksList.querySelectorAll("button[data-mact]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const act = btn.dataset.mact;
-            const mid = btn.dataset.mid;
-            try {
-              if (act === "copy") {
-                await navigator.clipboard.writeText(btn.dataset.murl || "");
-                showAlert(musicFeedback, "ok", "Đã sao chép link nhạc vĩnh viễn trên Vercel Blob!");
-                return;
+          const deletedHtml =
+            deletedSys.length > 0
+              ? `
+                <div class="rounded-xl border border-white/15 bg-[#040d1d]/55 p-3 space-y-2 mt-2">
+                  <div class="text-[11px] font-bold text-rose-200/90">Đã xoá khỏi trang chính (${deletedSys.length} bài hệ thống):</div>
+                  <div class="space-y-1.5">
+                    ${deletedSys
+                      .map((b) => {
+                        const title = builtinRenames[b.id] || b.defaultTitle;
+                        return `
+                          <div class="flex items-center justify-between gap-2 text-xs text-white/65 border-t border-white/10 pt-1.5 first:border-t-0 first:pt-0">
+                            <span class="truncate line-through">${escapeHtml(title)}</span>
+                            <button type="button" data-sysact="restore" data-sysid="${escapeHtml(b.id)}" class="px-2.5 py-0.5 rounded-lg border border-emerald-300/40 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100 text-[11px] font-bold cursor-pointer shrink-0">Khôi phục</button>
+                          </div>
+                        `;
+                      })
+                      .join("")}
+                  </div>
+                </div>
+              `
+              : "";
+
+          systemMusicList.innerHTML =
+            (activeHtml || '<div class="rounded-xl border border-white/15 bg-[#051024]/40 p-3.5 text-center text-xs text-sky-200/80">Đã xoá toàn bộ nhạc hệ thống khỏi trang chính.</div>') +
+            deletedHtml;
+
+          systemMusicList.querySelectorAll("button[data-sysact]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const act = btn.dataset.sysact;
+              const sysId = btn.dataset.sysid;
+              try {
+                if (act === "preview") {
+                  if (!window.christmasAudio) return;
+                  if (previewingBuiltinId === sysId && musicOn) {
+                    window.christmasAudio.stop();
+                    musicOn = false;
+                    previewingBuiltinId = "";
+                  } else {
+                    window.christmasAudio.start(sysId);
+                    musicOn = true;
+                    previewingBuiltinId = sysId;
+                  }
+                  btnMusic.setAttribute("aria-pressed", musicOn ? "true" : "false");
+                  iconPlay.classList.toggle("hidden", musicOn);
+                  iconPause.classList.toggle("hidden", !musicOn);
+                  renderMusicStore();
+                  return;
+                }
+                if (act === "default") {
+                  const res = await cms.setDefaultBuiltinMusic(sysId, getSessionPasscode());
+                  cmsData = res.cms;
+                  showAlert(musicFeedback, "ok", "Đã đặt bài nhạc hệ thống làm mặc định cho toàn bộ trang!");
+                  addLog("Đặt nhạc hệ thống mặc định: " + sysId);
+                  renderMusicStore();
+                } else if (act === "rename") {
+                  const target = sysCatalog.find((x) => x.id === sysId);
+                  const curTitle = builtinRenames[sysId] || (target && target.defaultTitle) || "";
+                  const nextTitle = prompt("Nhập tên hiển thị mới cho bài nhạc hệ thống:", curTitle);
+                  if (nextTitle === null) return;
+                  const res = await cms.renameBuiltinMusic(sysId, nextTitle.trim(), getSessionPasscode());
+                  cmsData = res.cms;
+                  showAlert(musicFeedback, "ok", "Đã cập nhật tên bài nhạc hệ thống và đồng bộ!");
+                  renderMusicStore();
+                } else if (act === "delete") {
+                  if (!confirm("Xoá bài nhạc hệ thống này khỏi trang chính? (Bạn vẫn có thể khôi phục lại bất cứ lúc nào)")) return;
+                  if (previewingBuiltinId === sysId && window.christmasAudio) {
+                    window.christmasAudio.stop();
+                    musicOn = false;
+                    previewingBuiltinId = "";
+                  }
+                  const res = await cms.deleteBuiltinMusic(sysId, getSessionPasscode());
+                  cmsData = res.cms;
+                  showAlert(musicFeedback, "ok", "Đã xoá bài nhạc hệ thống khỏi danh sách phát của người dùng!");
+                  addLog("Xoá nhạc hệ thống: " + sysId);
+                  renderMusicStore();
+                } else if (act === "restore") {
+                  const res = await cms.restoreBuiltinMusic(sysId, getSessionPasscode());
+                  cmsData = res.cms;
+                  showAlert(musicFeedback, "ok", "Đã khôi phục bài nhạc hệ thống!");
+                  addLog("Khôi phục nhạc hệ thống: " + sysId);
+                  renderMusicStore();
+                }
+              } catch (err) {
+                showAlert(musicFeedback, "err", err.message || String(err));
               }
-              if (act === "default") {
-                const res = await cms.updateMusicTrack(mid, { setDefault: true }, getSessionPasscode());
-                cmsData = res.cms;
-                showAlert(musicFeedback, "ok", "Đã đặt làm nhạc nền mặc định cho toàn bộ người dùng!");
-                addLog("Đặt nhạc mặc định: " + mid);
-                renderMusicStore();
-              } else if (act === "rename") {
-                const target = tracks.find((x) => x.id === mid);
-                const nextTitle = prompt("Nhập tên bài hát mới:", (target && target.title) || "");
-                if (!nextTitle || !nextTitle.trim()) return;
-                const res = await cms.updateMusicTrack(mid, { title: nextTitle.trim() }, getSessionPasscode());
-                cmsData = res.cms;
-                showAlert(musicFeedback, "ok", "Đã đổi tên bài hát và đồng bộ!");
-                renderMusicStore();
-              } else if (act === "delete") {
-                if (!confirm("Xoá vĩnh viễn file nhạc này khỏi Vercel Blob Store?")) return;
-                const res = await cms.deleteMusicTrack(mid, getSessionPasscode());
-                cmsData = res.cms;
-                showAlert(musicFeedback, "ok", "Đã xoá file nhạc khỏi Vercel Blob Store.");
-                addLog("Xoá nhạc khỏi Blob: " + mid);
-                renderMusicStore();
-              }
-            } catch (err) {
-              showAlert(musicFeedback, "err", err.message || String(err));
-            }
+            });
           });
-        });
+        }
       }
 
       inpMusicFile.addEventListener("change", () => {
@@ -1729,16 +1897,39 @@
         }
       });
 
-      btnClearDefaultMusic.addEventListener("click", async () => {
-        try {
-          const res = await cms.clearDefaultMusic(getSessionPasscode());
-          cmsData = res.cms;
-          showAlert(musicFeedback, "ok", "Đã chuyển về Hộp nhạc Giáng Sinh làm mặc định.");
-          renderMusicStore();
-        } catch (err) {
-          showAlert(musicFeedback, "err", err.message || String(err));
-        }
-      });
+      if (btnDeleteAllBuiltins) {
+        btnDeleteAllBuiltins.addEventListener("click", async () => {
+          if (!confirm("Xoá toàn bộ 4 bản nhạc hệ thống (Hộp nhạc Giáng Sinh) khỏi trang chính?")) return;
+          try {
+            if (window.christmasAudio) {
+              window.christmasAudio.stop();
+              musicOn = false;
+              previewingBuiltinId = "";
+            }
+            const res = await cms.deleteAllBuiltins(getSessionPasscode());
+            cmsData = res.cms;
+            showAlert(musicFeedback, "ok", "Đã xoá toàn bộ nhạc hệ thống khỏi trang chính (chỉ giữ nhạc bạn tải lên)!");
+            addLog("Xoá toàn bộ nhạc hệ thống");
+            renderMusicStore();
+          } catch (err) {
+            showAlert(musicFeedback, "err", err.message || String(err));
+          }
+        });
+      }
+
+      if (btnRestoreAllBuiltins) {
+        btnRestoreAllBuiltins.addEventListener("click", async () => {
+          try {
+            const res = await cms.restoreBuiltinMusic("", getSessionPasscode());
+            cmsData = res.cms;
+            showAlert(musicFeedback, "ok", "Đã khôi phục toàn bộ 4 bản nhạc hệ thống!");
+            addLog("Khôi phục tất cả nhạc hệ thống");
+            renderMusicStore();
+          } catch (err) {
+            showAlert(musicFeedback, "err", err.message || String(err));
+          }
+        });
+      }
 
       // ==================== REFRESH & AUTH ====================
       async function refreshAll(silent) {
