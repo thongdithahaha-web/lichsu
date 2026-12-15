@@ -995,6 +995,7 @@
   <script src="./data-congnghe.js"></script>
   <script src="./data-sinh.js"></script>
   <script src="./data-ly.js"></script>
+  <script src="./data-ly-de.js"></script>
   <script src="./data-anh-1.js"></script>
   <script src="./data-anh-2.js"></script>
   <script src="./cms-sync.js"></script>
@@ -1014,13 +1015,22 @@
       return "su";
     }
 
+    function getDefaultTestGroup(subjectId) {
+      const store = window.SUBJECT_DATA || {};
+      const subj = store[subjectId];
+      if (!subj || !Array.isArray(subj.testGroups) || subj.testGroups.length === 0) return "all";
+      if (subj.defaultTestGroup) return subj.defaultTestGroup;
+      return subj.testGroups[0].id;
+    }
+
+    const initialSubjId = getInitialSubjectId();
     const state = {
-      subjectId: getInitialSubjectId(),
-      testGroup: "u1-t1",
+      subjectId: initialSubjId,
+      testGroup: initialSubjId === "anh" ? "u1-t1" : getDefaultTestGroup(initialSubjId),
       screen: "lobby",
       filterMode: "all",
-      shuffleQuestions: true,
-      shuffleOptions: true,
+      shuffleQuestions: initialSubjId !== "anh" && initialSubjId !== "ly",
+      shuffleOptions: initialSubjId !== "anh",
       autoAdvance: true,
       autoAdvanceDelayMs: 1300,
       sessionQuestions: [],
@@ -1115,6 +1125,7 @@
       stopSpeech();
       set3DViewMode(false);
       state.subjectId = subjectId;
+      state.testGroup = subjectId === "anh" ? "u1-t1" : getDefaultTestGroup(subjectId);
       state.filterMode = "all";
       state.screen = "lobby";
       state.answers = {};
@@ -1123,6 +1134,9 @@
       if (subjectId === "anh") {
         state.shuffleQuestions = false;
         state.shuffleOptions = false;
+      } else if (subjectId === "ly") {
+        state.shuffleQuestions = false;
+        state.shuffleOptions = true;
       } else {
         state.shuffleQuestions = true;
         state.shuffleOptions = true;
@@ -1391,9 +1405,9 @@
         ? `
           <div>
             <div class="mb-1.5 font-hand text-[11px] font-bold uppercase tracking-wider text-sky-200/90 txt-shadow">
-              Chọn bộ đề (Unit 1 – 4)
+              ${escapeHtml(subj.testGroupLabel || "Chọn bộ đề (Unit 1 – 4)")}
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 ${subj.testGroups.length > 9 ? "max-h-40 overflow-y-auto custom-scroll pr-1" : ""}">
               ${subj.testGroups
                 .map((tg) => {
                   const activeTg = state.testGroup === tg.id;

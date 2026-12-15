@@ -797,7 +797,7 @@
         </div>
 
         <div id="ed-testgroup-wrap" class="hidden">
-          <label class="block text-[11.5px] font-bold text-white/90 mb-1">Thuộc đề (Tiếng Anh 10)</label>
+          <label class="block text-[11.5px] font-bold text-white/90 mb-1">Thuộc bộ đề</label>
           <select id="ed-testgroup" class="xmas-input">
             <option value="u1-t1">Unit 1 • Test 1</option>
             <option value="u1-t2">Unit 1 • Test 2</option>
@@ -928,6 +928,7 @@
   <script src="../data-congnghe.js"></script>
   <script src="../data-sinh.js"></script>
   <script src="../data-ly.js"></script>
+  <script src="../data-ly-de.js"></script>
   <script src="../data-anh-1.js"></script>
   <script src="../data-anh-2.js"></script>
 
@@ -1455,7 +1456,15 @@
           });
         });
 
-        qTestGroupFilter.classList.toggle("hidden", activeQSubject !== "anh");
+        const activeSubjObj = window.SUBJECT_DATA[activeQSubject];
+        const hasTestGroups = Boolean(activeSubjObj && Array.isArray(activeSubjObj.testGroups) && activeSubjObj.testGroups.length);
+        if (hasTestGroups) {
+          const prevVal = qTestGroupFilter.value || "all";
+          const opts = (activeSubjObj.testGroups[0].id === "all" ? [] : [{ id: "all", label: "Tất cả bộ đề" }]).concat(activeSubjObj.testGroups);
+          qTestGroupFilter.innerHTML = opts.map((tg) => `<option value="${escapeHtml(tg.id)}">${escapeHtml(tg.label)}</option>`).join("");
+          qTestGroupFilter.value = opts.some((tg) => tg.id === prevVal) ? prevVal : "all";
+        }
+        qTestGroupFilter.classList.toggle("hidden", !hasTestGroups);
 
         const baseList = cms.getBaseQuestions(activeQSubject);
         const overrides = (cmsData.questions && cmsData.questions.overrides) || {};
@@ -1484,7 +1493,7 @@
 
         const keyword = (qSearchInput.value || "").trim().toLowerCase();
         const typeVal = qTypeFilter.value;
-        const tgVal = activeQSubject === "anh" ? qTestGroupFilter.value : "all";
+        const tgVal = hasTestGroups ? qTestGroupFilter.value : "all";
 
         const filtered = rows.filter((r) => {
           if (tgVal !== "all" && r.q.testGroup !== tgVal) return false;
@@ -1654,8 +1663,13 @@
         edType.disabled = !isNew;
         edNumber.value = (q && q.numberLabel) || "Câu mới";
         edPart.value = (q && q.partShort) || (type === "tf" ? "Đúng / Sai" : type === "short" ? "Trả lời ngắn" : "Trắc nghiệm");
-        edTestGroupWrap.classList.toggle("hidden", subjectId !== "anh");
-        if (subjectId === "anh") edTestGroup.value = (q && q.testGroup) || "u1-t1";
+        const subjObj = window.SUBJECT_DATA[subjectId];
+        const subjGroups = subjObj && Array.isArray(subjObj.testGroups) ? subjObj.testGroups.filter((tg) => tg.id !== "all") : [];
+        edTestGroupWrap.classList.toggle("hidden", subjGroups.length === 0);
+        if (subjGroups.length > 0) {
+          edTestGroup.innerHTML = subjGroups.map((tg) => `<option value="${escapeHtml(tg.id)}">${escapeHtml(tg.label)}</option>`).join("");
+          edTestGroup.value = (q && q.testGroup && subjGroups.some((tg) => tg.id === q.testGroup)) ? q.testGroup : subjGroups[0].id;
+        }
 
         edQuestion.value = type === "tf" ? (q && q.lead) || "" : (q && q.question) || "";
         const opts = (q && q.options) || [];
@@ -1738,7 +1752,7 @@
           audioScript: edAudioScript.value.trim()
         };
 
-        if (subjectId === "anh") payload.testGroup = edTestGroup.value;
+        if (!edTestGroupWrap.classList.contains("hidden") && edTestGroup.value) payload.testGroup = edTestGroup.value;
 
         if (type === "mcq") {
           payload.question = edQuestion.value.trim();
