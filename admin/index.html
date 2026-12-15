@@ -506,8 +506,19 @@
                 <input id="inp-contact-url" type="url" placeholder="https://www.facebook.com/lkimlam16511" class="xmas-input" />
               </div>
               <div>
-                <label for="inp-contact-label" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Chữ trên nút liên hệ</label>
+                <label for="inp-contact-label" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Chữ nút Facebook</label>
                 <input id="inp-contact-label" type="text" placeholder="IB Admin qua Facebook" class="xmas-input" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inp-tiktok-url" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Link TikTok Admin (để trống = ẩn nút)</label>
+                <input id="inp-tiktok-url" type="url" placeholder="https://www.tiktok.com/@lkimlam_165" class="xmas-input" />
+              </div>
+              <div>
+                <label for="inp-tiktok-label" class="block text-xs font-bold text-white/90 mb-1 txt-shadow">Chữ nút TikTok</label>
+                <input id="inp-tiktok-label" type="text" placeholder="IB Admin qua TikTok" class="xmas-input" />
               </div>
             </div>
 
@@ -1002,6 +1013,8 @@
       const inpMessage = document.getElementById("inp-message");
       const inpContactUrl = document.getElementById("inp-contact-url");
       const inpContactLabel = document.getElementById("inp-contact-label");
+      const inpTiktokUrl = document.getElementById("inp-tiktok-url");
+      const inpTiktokLabel = document.getElementById("inp-tiktok-label");
       const inpContactNote = document.getElementById("inp-contact-note");
       const inpFooterNote = document.getElementById("inp-footer-note");
       const inpRecheckLabel = document.getElementById("inp-recheck-label");
@@ -1330,6 +1343,8 @@
         inpMessage.value = st.message || "";
         inpContactUrl.value = st.contactUrl || sync.DEFAULT_STATE.contactUrl;
         inpContactLabel.value = st.contactLabel || sync.DEFAULT_STATE.contactLabel;
+        if (inpTiktokUrl) inpTiktokUrl.value = typeof st.tiktokUrl === "string" ? st.tiktokUrl : sync.DEFAULT_STATE.tiktokUrl;
+        if (inpTiktokLabel) inpTiktokLabel.value = st.tiktokLabel || sync.DEFAULT_STATE.tiktokLabel;
         inpContactNote.value = st.contactNote || sync.DEFAULT_STATE.contactNote;
         inpFooterNote.value = typeof st.footerNote === "string" ? st.footerNote : sync.DEFAULT_STATE.footerNote;
         inpRecheckLabel.value = st.recheckLabel || sync.DEFAULT_STATE.recheckLabel;
@@ -1353,6 +1368,8 @@
           message: inpMessage.value.trim() || sync.DEFAULT_STATE.message,
           contactUrl: inpContactUrl.value.trim() || sync.DEFAULT_STATE.contactUrl,
           contactLabel: inpContactLabel.value.trim() || sync.DEFAULT_STATE.contactLabel,
+          tiktokUrl: inpTiktokUrl ? inpTiktokUrl.value.trim() : sync.DEFAULT_STATE.tiktokUrl,
+          tiktokLabel: (inpTiktokLabel && inpTiktokLabel.value.trim()) || sync.DEFAULT_STATE.tiktokLabel,
           contactNote: inpContactNote.value.trim() || sync.DEFAULT_STATE.contactNote,
           footerNote: inpFooterNote.value.trim(),
           recheckLabel: inpRecheckLabel.value.trim() || sync.DEFAULT_STATE.recheckLabel,
@@ -2350,6 +2367,8 @@
         inpMessage.value = sync.DEFAULT_STATE.message;
         inpContactUrl.value = sync.DEFAULT_STATE.contactUrl;
         inpContactLabel.value = sync.DEFAULT_STATE.contactLabel;
+        if (inpTiktokUrl) inpTiktokUrl.value = sync.DEFAULT_STATE.tiktokUrl;
+        if (inpTiktokLabel) inpTiktokLabel.value = sync.DEFAULT_STATE.tiktokLabel;
         inpContactNote.value = sync.DEFAULT_STATE.contactNote;
         inpFooterNote.value = sync.DEFAULT_STATE.footerNote;
         inpRecheckLabel.value = sync.DEFAULT_STATE.recheckLabel;

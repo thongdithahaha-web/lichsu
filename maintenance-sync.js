@@ -27,6 +27,8 @@
     recheckLabel: "Kiểm tra lại",
     contactUrl: "https://www.facebook.com/lkimlam16511",
     contactLabel: "IB Admin qua Facebook",
+    tiktokUrl: "https://www.tiktok.com/@lkimlam_165",
+    tiktokLabel: "IB Admin qua TikTok",
     realtimeUrl: "",
     repo: "thongdithahaha-web/lichsu",
     branch: "main",
@@ -70,6 +72,11 @@
         typeof raw.contactLabel === "string" && raw.contactLabel.trim()
           ? raw.contactLabel.trim()
           : DEFAULT_STATE.contactLabel,
+      tiktokUrl: typeof raw.tiktokUrl === "string" ? raw.tiktokUrl.trim() : DEFAULT_STATE.tiktokUrl,
+      tiktokLabel:
+        typeof raw.tiktokLabel === "string" && raw.tiktokLabel.trim()
+          ? raw.tiktokLabel.trim()
+          : DEFAULT_STATE.tiktokLabel,
       realtimeUrl: typeof raw.realtimeUrl === "string" ? raw.realtimeUrl.trim() : "",
       repo: typeof raw.repo === "string" ? raw.repo.trim() : DEFAULT_STATE.repo,
       branch: typeof raw.branch === "string" ? raw.branch.trim() : DEFAULT_STATE.branch,

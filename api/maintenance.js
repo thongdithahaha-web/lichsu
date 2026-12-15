@@ -17,6 +17,8 @@ const DEFAULT_STATE = {
   recheckLabel: "Kiểm tra lại",
   contactUrl: "https://www.facebook.com/lkimlam16511",
   contactLabel: "IB Admin qua Facebook",
+  tiktokUrl: "https://www.tiktok.com/@lkimlam_165",
+  tiktokLabel: "IB Admin qua TikTok",
   realtimeUrl: "",
   repo: "thongdithahaha-web/lichsu",
   branch: "main",
@@ -79,6 +81,14 @@ function normalizeState(raw) {
       typeof raw.contactLabel === "string" && raw.contactLabel.trim()
         ? raw.contactLabel.trim().slice(0, 80)
         : DEFAULT_STATE.contactLabel,
+    tiktokUrl:
+      typeof raw.tiktokUrl === "string"
+        ? raw.tiktokUrl.trim().slice(0, 300)
+        : DEFAULT_STATE.tiktokUrl,
+    tiktokLabel:
+      typeof raw.tiktokLabel === "string" && raw.tiktokLabel.trim()
+        ? raw.tiktokLabel.trim().slice(0, 80)
+        : DEFAULT_STATE.tiktokLabel,
     realtimeUrl: typeof raw.realtimeUrl === "string" ? raw.realtimeUrl.trim().slice(0, 300) : "",
     repo: typeof raw.repo === "string" && raw.repo.trim() ? raw.repo.trim() : DEFAULT_STATE.repo,
     branch: typeof raw.branch === "string" && raw.branch.trim() ? raw.branch.trim() : DEFAULT_STATE.branch,
