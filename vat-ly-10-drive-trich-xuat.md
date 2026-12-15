@@ -1,7 +1,7 @@
 # VẬT LÍ 10 – TRÍCH XUẤT TOÀN BỘ 64 TRANG ẢNH DRIVE (ĐỀ 1 → ĐỀ 20)
 
 - Nguồn ảnh gốc: 64/64 ảnh (Trang 1 → Trang 64, đã khử ngược 36 ảnh và sắp xếp đúng thứ tự từng đề).
-- Tổng số mục câu hỏi tích hợp: **541** (394 Trắc nghiệm + 27 Đúng/Sai [4 ý/câu] + 120 Trả lời ngắn/Tự luận) + **66** câu Đề cương gốc.
+- Tổng số mục câu hỏi tích hợp: **541** (394 Trắc nghiệm + 27 Đúng/Sai [4 ý/câu] + 120 Trả lời ngắn/Tự luận) + **77** câu Đề cương gốc.
 - Số đồ họa SVG trực quan: **91** hình/đồ thị.
 
 ---

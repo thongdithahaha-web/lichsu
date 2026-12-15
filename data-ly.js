@@ -275,13 +275,132 @@ window.SUBJECT_DATA = window.SUBJECT_DATA || {};
     </div>
   `;
 
+  const SVG_CAU_36 = `
+    <div class="rounded-2xl border border-slate-200 bg-white p-3 overflow-x-auto">
+      <svg viewBox="0 0 360 215" class="w-full max-w-[340px] mx-auto block text-slate-900" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#e2e8f0" stroke-width="1">
+          <line x1="125" y1="26" x2="125" y2="170"/><line x1="200" y1="26" x2="200" y2="170"/>
+          <line x1="275" y1="26" x2="275" y2="170"/>
+          <line x1="55" y1="138" x2="310" y2="138"/><line x1="55" y1="106" x2="310" y2="106"/>
+          <line x1="55" y1="74" x2="310" y2="74"/><line x1="55" y1="42" x2="310" y2="42"/>
+        </g>
+        <line x1="55" y1="170" x2="325" y2="170" stroke="#0f172a" stroke-width="1.8"/>
+        <polygon points="329,170 321,166 321,174" fill="#0f172a"/>
+        <line x1="55" y1="170" x2="55" y2="20" stroke="#0f172a" stroke-width="1.8"/>
+        <polygon points="55,16 51,24 59,24" fill="#0f172a"/>
+        <text x="320" y="186" font-size="11" font-weight="700" fill="#0f172a">t (s)</text>
+        <text x="16" y="25" font-size="11" font-weight="700" fill="#0f172a">v (m/s)</text>
+        <text x="45" y="184" font-size="10" font-weight="600" fill="#334155">0</text>
+        <text x="122" y="184" font-size="10" font-weight="600" fill="#334155">1</text>
+        <text x="197" y="184" font-size="10" font-weight="600" fill="#334155">2</text>
+        <text x="272" y="184" font-size="10" font-weight="600" fill="#334155">3</text>
+        <text x="40" y="142" font-size="10" font-weight="600" fill="#334155">2</text>
+        <text x="40" y="110" font-size="10" font-weight="600" fill="#334155">4</text>
+        <text x="40" y="78" font-size="10" font-weight="600" fill="#334155">6</text>
+        <text x="40" y="46" font-size="10" font-weight="600" fill="#334155">8</text>
+        <g stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3">
+          <line x1="125" y1="106" x2="125" y2="170"/><line x1="55" y1="106" x2="125" y2="106"/>
+          <line x1="200" y1="74" x2="200" y2="170"/><line x1="55" y1="74" x2="200" y2="74"/>
+          <line x1="275" y1="42" x2="275" y2="170"/><line x1="55" y1="42" x2="275" y2="42"/>
+        </g>
+        <line x1="55" y1="138" x2="275" y2="42" stroke="#2563eb" stroke-width="2.6"/>
+        <circle cx="55" cy="138" r="3.5" fill="#1d4ed8"/><circle cx="125" cy="106" r="3.5" fill="#1d4ed8"/>
+        <circle cx="200" cy="74" r="3.5" fill="#1d4ed8"/><circle cx="275" cy="42" r="3.5" fill="#1d4ed8"/>
+        <text x="180" y="203" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Đồ thị v–t trong 3 s đầu (a = 2 m/s²)</text>
+      </svg>
+    </div>
+  `;
+
+  const SVG_CAU_37 = `
+    <div class="rounded-2xl border border-slate-200 bg-white p-3 overflow-x-auto">
+      <svg viewBox="0 0 380 215" class="w-full max-w-[360px] mx-auto block text-slate-900" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#e2e8f0" stroke-width="1">
+          <line x1="94" y1="28" x2="94" y2="170"/><line x1="138" y1="28" x2="138" y2="170"/>
+          <line x1="182" y1="28" x2="182" y2="170"/><line x1="226" y1="28" x2="226" y2="170"/>
+          <line x1="270" y1="28" x2="270" y2="170"/><line x1="314" y1="28" x2="314" y2="170"/>
+          <line x1="50" y1="147" x2="328" y2="147"/><line x1="50" y1="124" x2="328" y2="124"/>
+          <line x1="50" y1="101" x2="328" y2="101"/><line x1="50" y1="78" x2="328" y2="78"/>
+          <line x1="50" y1="55" x2="328" y2="55"/><line x1="50" y1="32" x2="328" y2="32"/>
+        </g>
+        <line x1="50" y1="170" x2="348" y2="170" stroke="#0f172a" stroke-width="1.8"/>
+        <polygon points="352,170 344,166 344,174" fill="#0f172a"/>
+        <line x1="50" y1="170" x2="50" y2="18" stroke="#0f172a" stroke-width="1.8"/>
+        <polygon points="50,14 46,22 54,22" fill="#0f172a"/>
+        <text x="342" y="186" font-size="11" font-weight="700" fill="#0f172a">t (s)</text>
+        <text x="58" y="23" font-size="11" font-weight="700" fill="#0f172a">v (m/s)</text>
+        <text x="41" y="183" font-size="10" fill="#334155">0</text>
+        <text x="90" y="183" font-size="10" fill="#334155">10</text>
+        <text x="134" y="183" font-size="10" fill="#334155">20</text>
+        <text x="178" y="183" font-size="10" fill="#334155">30</text>
+        <text x="222" y="183" font-size="10" fill="#334155">40</text>
+        <text x="266" y="183" font-size="10" fill="#334155">50</text>
+        <text x="310" y="183" font-size="10" fill="#334155">60</text>
+        <text x="34" y="151" font-size="10" fill="#334155">2</text>
+        <text x="34" y="128" font-size="10" fill="#334155">4</text>
+        <text x="34" y="105" font-size="10" fill="#334155">6</text>
+        <text x="34" y="82" font-size="10" fill="#334155">8</text>
+        <text x="29" y="59" font-size="10" fill="#334155">10</text>
+        <text x="29" y="36" font-size="10" fill="#334155">12</text>
+        <g stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3">
+          <line x1="94" y1="55" x2="94" y2="170"/>
+          <line x1="182" y1="55" x2="182" y2="170"/>
+        </g>
+        <polyline points="50,170 94,55 182,55 270,170" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+        <circle cx="50" cy="170" r="3.5" fill="#1d4ed8"/><circle cx="94" cy="55" r="3.5" fill="#1d4ed8"/>
+        <circle cx="182" cy="55" r="3.5" fill="#1d4ed8"/><circle cx="270" cy="170" r="3.5" fill="#1d4ed8"/>
+        <text x="190" y="203" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Hình Câu 37: Đồ thị vận tốc – thời gian v(t)</text>
+      </svg>
+    </div>
+  `;
+
+  const SVG_CAU_59 = `
+    <div class="rounded-2xl border border-slate-200 bg-white p-3 flex justify-center">
+      <svg viewBox="0 0 240 155" class="w-56 h-auto block text-slate-900" xmlns="http://www.w3.org/2000/svg">
+        <rect x="12" y="10" width="216" height="135" rx="10" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.5"/>
+        <path d="M90,34 Q96,90 124,145 L136,145 Q106,90 100,34 Z" fill="#475569"/>
+        <path d="M138,34 Q146,90 176,145 L188,145 Q156,90 148,34 Z" fill="#475569"/>
+        <rect x="74" y="16" width="90" height="22" rx="6" fill="#0f172a"/>
+        <rect x="88" y="13" width="62" height="5" rx="2" fill="#334155"/>
+        <text x="120" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Vết trượt dài 50 m khi hãm phanh</text>
+      </svg>
+    </div>
+  `;
+
+  const SVG_CAU_70 = `
+    <div class="rounded-2xl border border-slate-200 bg-white p-3 overflow-x-auto">
+      <svg viewBox="0 0 380 148" class="w-full max-w-[360px] mx-auto block text-slate-900" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-car" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a"/>
+          </marker>
+        </defs>
+        <line x1="25" y1="88" x2="355" y2="88" stroke="#64748b" stroke-width="2"/>
+        <!-- Car silhouette pointing left -->
+        <path d="M92,72 L106,52 L145,28 L232,28 L268,52 L288,58 L288,76 L92,76 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/>
+        <polygon points="116,52 148,33 185,33 185,52" fill="#e2e8f0"/>
+        <polygon points="193,33 228,33 256,52 193,52" fill="#e2e8f0"/>
+        <circle cx="132" cy="76" r="13" fill="#0f172a"/><circle cx="132" cy="76" r="6" fill="#cbd5e1"/>
+        <circle cx="250" cy="76" r="13" fill="#0f172a"/><circle cx="250" cy="76" r="6" fill="#cbd5e1"/>
+        <!-- Two opposite action-reaction vectors -->
+        <line x1="230" y1="88" x2="180" y2="88" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-car)"/>
+        <line x1="238" y1="88" x2="294" y2="88" stroke="#0f172a" stroke-width="2.4" marker-end="url(#arr-car)"/>
+        <text x="200" y="103" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">F⃗</text>
+        <text x="268" y="103" text-anchor="middle" font-size="10.5" font-weight="800" fill="#dc2626">F⃗</text>
+        <text x="122" y="118" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1d4ed8">Lực do mặt đường đẩy</text>
+        <text x="122" y="131" text-anchor="middle" font-size="9.5" font-style="italic" fill="#1d4ed8">ô tô về phía trước</text>
+        <text x="275" y="118" text-anchor="middle" font-size="9.5" font-style="italic" fill="#dc2626">Lực do ô tô tác dụng</text>
+        <text x="275" y="131" text-anchor="middle" font-size="9.5" font-style="italic" fill="#dc2626">lên mặt đường về phía sau</text>
+      </svg>
+    </div>
+  `;
+
   window.SUBJECT_DATA.ly = {
     id: "ly",
     name: "Vật Lí 10",
     shortName: "Vật Lí",
     badge: "VL10",
     title: "ÔN TẬP VẬT LÍ 10 CUỐI KÌ I (2026 - 2027)",
-    subtitle: "Đầy đủ 50 câu Trắc nghiệm nhiều lựa chọn, 6 câu Đúng/Sai và 10 câu Trả lời ngắn (kèm đồ thị SVG Hình 1–5) theo đề cương.",
+    subtitle: "Đầy đủ 50 câu Trắc nghiệm nhiều lựa chọn, 6 câu Đúng/Sai và 21 câu Trả lời ngắn / Tự luận (đủ 77/77 câu kèm bảng số liệu & đồ thị SVG) theo đề cương.",
     questions: [
       // ==================== PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN (50 CÂU) ====================
       {
@@ -1418,6 +1537,156 @@ window.SUBJECT_DATA = window.SUBJECT_DATA || {};
         displayAnswer: "3 N",
         placeholder: "Nhập số (vd: 3)",
         explanation: "Hai lực cùng phương ngược chiều -> F = |F₁ - F₂| = |8 - 5| = 3 N (hướng sang phải)."
+      },
+
+      // ==================== PHẦN IV: TỰ LUẬN ĐỀ CƯƠNG (11 CÂU BỔ SUNG ĐỦ 77/77) ====================
+      {
+        id: "vl-tl-36",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 36",
+        question: "Một xe chuyển động thẳng biến đổi đều. Vận tốc ở các thời điểm được cho trong bảng. Từ bảng số liệu, vẽ đồ thị v–t trong 3 s đầu. Ghi rõ tên đại lượng và đơn vị trên hai trục. (Nhập gia tốc a hoặc bấm Xem đáp án để đối chiếu đồ thị)",
+        table: {
+          headers: ["t (s)", "0", "1", "2", "3"],
+          rows: [["v (m/s)", "2", "4", "6", "8"]]
+        },
+        svgHtml: SVG_CAU_36,
+        acceptedAnswers: ["2", "2 m/s²", "a = 2", "v = 2 + 2t"],
+        displayAnswer: "Đồ thị thẳng qua (0;2) → (1;4) → (2;6) → (3;8); a = 2 m/s², v = 2 + 2t",
+        placeholder: "Nhập gia tốc a (vd: 2) hoặc Xem đáp án",
+        explanation: "Trục ngang t (s), trục đứng v (m/s). Cứ sau 1 s vận tốc tăng thêm 2 m/s -> đồ thị là đoạn thẳng nối từ (0; 2) đến (3; 8)."
+      },
+      {
+        id: "vl-tl-37",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 37",
+        question: "Một vật chuyển động thẳng có đồ thị vận tốc – thời gian như hình. Tính gia tốc trong 10 s đầu và tốc độ trung bình trong 30 s đầu.",
+        svgHtml: SVG_CAU_37,
+        acceptedAnswers: ["1 và 8,33", "1 và 8.33", "1; 8,33", "1; 8.33", "1 m/s² và 8,33 m/s", "1; 25/3", "8,33", "8.33"],
+        displayAnswer: "a = 1 m/s²; v_tb = 25/3 ≈ 8,33 m/s",
+        placeholder: "Nhập kết quả (vd: 1; 8,33)",
+        explanation: "Trong 10 s đầu: a = (10 - 0)/10 = 1 m/s². Quãng đường trong 30 s đầu bằng diện tích hình thang dưới đồ thị: s = ½·10·10 + 20·10 = 250 m -> v_tb = 250/30 ≈ 8,33 m/s."
+      },
+      {
+        id: "vl-tl-57",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 57",
+        question: "Một lực không đổi tác dụng vào một vật có khối lượng 4,5 kg làm tốc độ của vật tăng dần từ 3 m/s đến 6 m/s trong 2 s. Lực tác dụng vào vật có độ lớn bằng bao nhiêu Newton? Kết quả lấy đến chữ số có nghĩa thứ ba.",
+        acceptedAnswers: ["6.75", "6,75", "6.75 N", "6,75 N"],
+        displayAnswer: "6,75 N",
+        placeholder: "Nhập số (vd: 6,75)",
+        explanation: "Gia tốc a = (6 - 3)/2 = 1,5 m/s². Độ lớn lực F = m·a = 4,5 × 1,5 = 6,75 N."
+      },
+      {
+        id: "vl-tl-58",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 58",
+        question: "Một vật có khối lượng 50 kg chuyển động thẳng nhanh dần đều không vận tốc đầu, sau khi được 50 m thì vật có vận tốc 6 m/s. Bỏ qua ma sát.\na) Tính gia tốc và thời gian vật đi được quãng đường trên.\nb) Lực tác dụng lên vật là bao nhiêu?",
+        acceptedAnswers: ["0,36; 16,67; 18", "0.36; 16.67; 18", "18", "18 N", "0.36", "0,36"],
+        displayAnswer: "a) a = 0,36 m/s², t = 50/3 ≈ 16,67 s; b) F = 18 N",
+        placeholder: "Nhập a; t; F (vd: 0,36; 16,67; 18)",
+        explanation: "v² - v₀² = 2as => a = 6²/(2×50) = 0,36 m/s². Thời gian t = v/a = 6/0,36 ≈ 16,67 s. Lực F = m·a = 50 × 0,36 = 18 N."
+      },
+      {
+        id: "vl-tl-59",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 59",
+        question: "Một ô tô và người trên xe có tổng khối lượng 1,5 tấn. Xe đang chạy với tốc độ 72 km/h trên đường thẳng nằm ngang thì hãm phanh, bánh xe bị khóa và xe chậm dần đều đến khi dừng. Vết trượt dài 50 m. Coi lực hãm là hợp lực theo phương ngang.\na. Tính gia tốc của xe.\nb. Tính độ lớn lực hãm.",
+        svgHtml: SVG_CAU_59,
+        acceptedAnswers: ["-4; 6000", "-4 m/s²; 6000 N", "6000", "6000 N", "-4", "4"],
+        displayAnswer: "a) a = -4 m/s²; b) F_h = 6000 N",
+        placeholder: "Nhập a; F_h (vd: -4; 6000)",
+        explanation: "m = 1500 kg; v₀ = 72 km/h = 20 m/s. a = (0 - 20²)/(2×50) = -4 m/s². Độ lớn lực hãm F_h = m·|a| = 1500 × 4 = 6000 N."
+      },
+      {
+        id: "vl-tl-60",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 60",
+        question: "Bảng ghi độ lớn hợp lực F, khối lượng m và độ lớn gia tốc a trong ba lần khảo sát chuyển động của xe. So sánh lần 1 với lần 2 và lần 1 với lần 3. Từ đó nhận xét a phụ thuộc vào F và m thế nào, rồi viết hệ thức liên hệ ba đại lượng.",
+        table: {
+          headers: ["Lần khảo sát", "m (kg)", "F (N)", "a (m/s²)"],
+          rows: [
+            ["1", "1", "2", "2"],
+            ["2", "1", "4", "4"],
+            ["3", "2", "2", "1"]
+          ]
+        },
+        acceptedAnswers: ["a = F/m", "a = F / m", "F = ma", "F = m.a"],
+        displayAnswer: "a tỉ lệ thuận với F, tỉ lệ nghịch với m; hệ thức a = F / m",
+        placeholder: "Nhập hệ thức (vd: a = F/m)",
+        explanation: "Lần 1 → 2 (m = 1 kg không đổi): F tăng 2 lần thì a tăng 2 lần => a ~ F. Lần 1 → 3 (F = 2 N không đổi): m tăng 2 lần thì a giảm 2 lần => a ~ 1/m. Hệ thức: a = F/m."
+      },
+      {
+        id: "vl-tl-61",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 61",
+        question: "Vật 5 kg chuyển động thẳng nhanh dần đều trên sàn ngang với tốc độ đầu 2 m/s. Trong 4 s đầu vật đi 24 m. Lực kéo ngang cùng chiều chuyển động và lực cản có độ lớn 0,5 N. Tính độ lớn lực kéo.",
+        acceptedAnswers: ["10.5", "10,5", "10.5 N", "10,5 N"],
+        displayAnswer: "10,5 N",
+        placeholder: "Nhập số (vd: 10,5)",
+        explanation: "s = v₀t + ½at² => 24 = 2×4 + ½a×4² => 8a = 16 => a = 2 m/s². Ta có F_k - F_c = m·a => F_k = 5×2 + 0,5 = 10,5 N."
+      },
+      {
+        id: "vl-tl-62",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 62",
+        question: "Một xe đẩy có khối lượng 12 kg đang chuyển động thẳng trên sàn ngang. Lực đẩy 30 N cùng chiều vận tốc và lực cản 6 N ngược chiều vận tốc. Các lực thẳng đứng cân bằng. Tính độ lớn và nêu chiều của gia tốc.",
+        acceptedAnswers: ["2", "2 m/s²", "2.0", "2,0"],
+        displayAnswer: "2 m/s², cùng chiều vận tốc (cùng chiều lực đẩy)",
+        placeholder: "Nhập số (vd: 2)",
+        explanation: "Hợp lực ngang F_hl = F_đẩy - F_cản = 30 - 6 = 24 N (cùng chiều vận tốc). Gia tốc a = F_hl / m = 24 / 12 = 2 m/s², cùng chiều vận tốc."
+      },
+      {
+        id: "vl-tl-63",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 63",
+        question: "Khi khảo sát cùng một xe, hợp lực 3 N gây gia tốc 1,5 m/s² và hợp lực 6 N gây gia tốc 3,0 m/s². Sau khi tăng gấp đôi khối lượng xe, hợp lực 6 N cho gia tốc 1,5 m/s². Từ các số liệu, rút ra quan hệ giữa a với F và m, rồi viết hệ thức định luật II Newton.",
+        acceptedAnswers: ["a = F/m", "a = F / m", "F = ma", "F = m.a"],
+        displayAnswer: "a tỉ lệ thuận với F, tỉ lệ nghịch với m; hệ thức a⃗ = F⃗ / m",
+        placeholder: "Nhập hệ thức (vd: a = F/m)",
+        explanation: "Cùng m: F tăng gấp đôi (3 → 6 N) thì a tăng gấp đôi (1,5 → 3,0 m/s²). Cùng F = 6 N: m tăng gấp đôi thì a giảm một nửa (3,0 → 1,5 m/s²). Vậy a⃗ = F⃗ / m."
+      },
+      {
+        id: "vl-tl-70",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 70",
+        question: "Một ô tô chuyển động trên mặt đường, thì lực do ô tô tác dụng lên mặt đường như thế nào so với lực do mặt đường tác dụng lên ô tô? Chúng có “khử nhau” không?",
+        svgHtml: SVG_CAU_70,
+        acceptedAnswers: ["không", "không khử nhau", "khong", "không thể khử nhau"],
+        displayAnswer: "Cùng độ lớn, cùng phương, ngược chiều; KHÔNG khử nhau vì đặt vào hai vật khác nhau",
+        placeholder: "Nhập câu trả lời hoặc bấm Xem đáp án",
+        explanation: "Đây là cặp lực – phản lực theo định luật III Newton nên có cùng phương, cùng độ lớn, ngược chiều nhưng tác dụng vào hai vật khác nhau (ô tô và mặt đường) nên không khử nhau."
+      },
+      {
+        id: "vl-tl-71",
+        part: "IV. Tự luận Đề cương – 11 câu",
+        partShort: "Tự luận",
+        type: "short",
+        numberLabel: "Câu 71",
+        question: "Giải thích tại sao các vận động viên khi bơi tới mép hồ bơi và quay lại thì dùng chân đẩy mạnh vào vách hồ bơi để di chuyển nhanh hơn?",
+        acceptedAnswers: ["định luật III Newton", "định luật 3 Newton", "phản lực"],
+        displayAnswer: "Nhờ phản lực từ vách hồ đẩy ngược lại vận động viên về phía trước (định luật III Newton)",
+        placeholder: "Nhập từ khóa (vd: phản lực) hoặc bấm Xem đáp án",
+        explanation: "Theo định luật III Newton, khi chân vận động viên tác dụng một lực mạnh vào vách hồ về phía sau, vách hồ tác dụng ngược lại lên chân vận động viên một phản lực cùng độ lớn hướng về phía trước, giúp tăng tốc nhanh hơn."
       }
     ]
   };

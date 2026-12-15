@@ -14676,7 +14676,7 @@ window.SUBJECT_DATA = window.SUBJECT_DATA || {};
   },
   {
     "id": "de-cuong",
-    "label": "Đề cương gốc (66 câu)"
+    "label": "Đề cương gốc (77 câu)"
   },
   {
     "id": "de-1",
@@ -14759,5 +14759,5 @@ window.SUBJECT_DATA = window.SUBJECT_DATA || {};
     "label": "Đề 20 • Lương Thế Vinh (201)"
   }
 ];
-  ly.subtitle = "Đầy đủ Đề cương gốc (66 câu) + Toàn bộ 20 Đề Kiểm Tra Cuối Kì I trích xuất nguyên văn từ 64 trang ảnh Drive vly (Trang 1 → 64, 541 câu/ý kèm đáp án & đồ thị SVG).";
+  ly.subtitle = "Đầy đủ Đề cương gốc (77 câu: Câu 1 → Câu 77) + Toàn bộ 20 Đề Kiểm Tra Cuối Kì I trích xuất nguyên văn từ 64 trang ảnh Drive vly (Trang 1 → 64, 541 câu/ý kèm đáp án & đồ thị SVG).";
 })();
