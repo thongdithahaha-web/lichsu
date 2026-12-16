@@ -1146,6 +1146,44 @@
     </div>
   </div>
 
+  <!-- Modal Thêm nhạc từ mọi link trên trang chính -->
+  <div id="custom-music-link-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#040c1c]/65 p-4">
+    <div class="xmas-clear-card w-full max-w-[440px] p-5 text-white animate-pop-in" style="background: rgba(6, 18, 41, 0.94);">
+      <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-2.5">
+        <div class="flex items-center gap-2 text-[#ffe5a3] font-bold text-sm">
+          <span>♪ Thêm nhạc từ mọi link</span>
+          <span id="front-music-detect-pill" class="hidden rounded-full border border-emerald-300/45 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-100"></span>
+        </div>
+        <button id="btn-close-front-music-modal" type="button" aria-label="Đóng" class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-white/12 hover:bg-white/25 text-white cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="mt-2.5 text-[11.5px] text-sky-100/85 leading-relaxed">
+        Dán link <strong>YouTube / Shorts / Music</strong>, <strong>SoundCloud</strong>, <strong>Google Drive</strong>, <strong>Dropbox</strong>, <strong>GitHub Raw</strong>, link <strong>.mp3 / .m4a / .wav / .ogg</strong> hoặc link web chứa audio.
+      </p>
+      <form id="front-music-link-form" class="mt-3 space-y-2.5">
+        <input id="inp-front-music-url" type="url" required placeholder="https://youtu.be/... hoặc link nhạc bất kỳ..." class="w-full rounded-xl border border-white/30 bg-[#051024]/80 px-3 py-2 text-xs text-white placeholder-white/45 focus:border-[#ffe5a3] focus:outline-none" />
+        <input id="inp-front-music-title" type="text" placeholder="Tên bài hát (để trống sẽ tự lấy từ link)..." class="w-full rounded-xl border border-white/25 bg-[#051024]/70 px-3 py-2 text-xs text-white placeholder-white/45 focus:border-[#ffe5a3] focus:outline-none" />
+        <div id="front-music-admin-sync-wrap" class="hidden rounded-xl border border-amber-300/35 bg-amber-500/10 p-2.5 space-y-2">
+          <label class="inline-flex items-center gap-2 text-[11.5px] font-semibold text-amber-100 cursor-pointer select-none">
+            <input id="chk-front-music-sync-cms" type="checkbox" class="accent-[#ff5a70] w-3.5 h-3.5" />
+            <span>Đồng bộ lên kho chung cho tất cả người dùng (CMS)</span>
+          </label>
+          <input id="inp-front-music-admin-pass" type="password" placeholder="Mã quản trị (nếu cần xác thực CMS)..." class="hidden w-full rounded-lg border border-white/25 bg-[#051024]/80 px-2.5 py-1.5 text-xs text-white placeholder-white/45 focus:border-[#ffe5a3] focus:outline-none" />
+        </div>
+        <div id="front-music-modal-error" class="hidden rounded-xl border border-rose-400/50 bg-rose-950/75 px-3 py-1.5 text-xs font-semibold text-rose-100"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-cancel-front-music-modal" type="button" class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-bold text-white cursor-pointer">Đóng</button>
+          <button id="btn-submit-front-music-modal" type="submit" class="rounded-xl border border-emerald-300/45 bg-emerald-500/85 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white cursor-pointer">Thêm &amp; Phát ngay</button>
+        </div>
+      </form>
+      <div id="front-local-tracks-wrap" class="hidden mt-3 border-t border-white/15 pt-2.5 space-y-1.5">
+        <div class="text-[11px] font-bold text-sky-200/85">Link nhạc đã lưu trên máy này:</div>
+        <div id="front-local-tracks-list" class="max-h-[140px] overflow-y-auto custom-scroll space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toàn bộ module Cây Thông 3D + Quà Tặng + Nhạc từ source gốc -->
   <script src="./christmas-audio.js"></script>
   <script type="module" src="./christmas-scene.js"></script>
@@ -2511,11 +2549,245 @@
 
     const bgMusicSelectEl = document.getElementById("bg-music-select");
     const customBgAudioEl = document.getElementById("custom-bg-audio");
+    const customMusicModalEl = document.getElementById("custom-music-link-modal");
+    const frontMusicDetectPill = document.getElementById("front-music-detect-pill");
+    const frontMusicLinkForm = document.getElementById("front-music-link-form");
+    const inpFrontMusicUrl = document.getElementById("inp-front-music-url");
+    const inpFrontMusicTitle = document.getElementById("inp-front-music-title");
+    const frontMusicAdminSyncWrap = document.getElementById("front-music-admin-sync-wrap");
+    const chkFrontMusicSyncCms = document.getElementById("chk-front-music-sync-cms");
+    const inpFrontMusicAdminPass = document.getElementById("inp-front-music-admin-pass");
+    const frontMusicModalError = document.getElementById("front-music-modal-error");
+    const btnCloseFrontMusicModal = document.getElementById("btn-close-front-music-modal");
+    const btnCancelFrontMusicModal = document.getElementById("btn-cancel-front-music-modal");
+    const btnSubmitFrontMusicModal = document.getElementById("btn-submit-front-music-modal");
+    const frontLocalTracksWrap = document.getElementById("front-local-tracks-wrap");
+    const frontLocalTracksList = document.getElementById("front-local-tracks-list");
+    const LOCAL_MUSIC_STORAGE_KEY = "s10_local_music_tracks_v1";
+
     let cmsMusicTracks = [];
+    let latestCmsMusicRef = null;
     let selectedBgTrackKey = "box:jingle-bells";
     let autoPlayMusicDone = false;
     let userManuallyToggledMusic = false;
     let userPickedMusicTrack = false;
+
+    function loadLocalCustomTracks() {
+      try {
+        const raw = localStorage.getItem(LOCAL_MUSIC_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter((t) => t && t.id && t.url) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalCustomTracks(arr) {
+      try {
+        localStorage.setItem(LOCAL_MUSIC_STORAGE_KEY, JSON.stringify(arr || []));
+      } catch (_) {}
+    }
+
+    function renderLocalTracksInModal() {
+      if (!frontLocalTracksWrap || !frontLocalTracksList) return;
+      const list = loadLocalCustomTracks();
+      if (list.length === 0) {
+        frontLocalTracksWrap.classList.add("hidden");
+        frontLocalTracksList.innerHTML = "";
+        return;
+      }
+      frontLocalTracksWrap.classList.remove("hidden");
+      frontLocalTracksList.innerHTML = list
+        .map((t) => {
+          const isCur = selectedBgTrackKey === "local:" + t.id;
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-lg border ${isCur ? "border-[#ffe5a3]/55 bg-[#051024]/80" : "border-white/15 bg-[#051024]/55"} px-2.5 py-1.5 text-[11px]">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-white truncate">${escapeHtml(t.title || "Nhạc cá nhân")}</div>
+                <div class="text-[10px] text-sky-200/75 truncate">${escapeHtml(t.providerLabel || t.sourceType || "Link")} • ${escapeHtml(t.sourceUrl || t.url)}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-lmact="play" data-lmid="${escapeHtml(t.id)}" class="px-2 py-1 rounded bg-emerald-500/25 hover:bg-emerald-500/45 border border-emerald-300/40 text-emerald-100 font-bold cursor-pointer">Phát</button>
+                <button type="button" data-lmact="del" data-lmid="${escapeHtml(t.id)}" class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/40 border border-rose-300/40 text-rose-100 font-bold cursor-pointer">Xoá</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      frontLocalTracksList.querySelectorAll("button[data-lmact]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const act = btn.dataset.lmact;
+          const id = btn.dataset.lmid;
+          if (act === "play") {
+            userPickedMusicTrack = true;
+            userManuallyToggledMusic = true;
+            autoPlayMusicDone = true;
+            detachAutoPlayListeners();
+            selectedBgTrackKey = "local:" + id;
+            populateBackgroundMusicOptions(latestCmsMusicRef, true);
+            playSelectedBackgroundMusic();
+            closeCustomMusicLinkModal();
+          } else if (act === "del") {
+            const next = loadLocalCustomTracks().filter((x) => x.id !== id);
+            saveLocalCustomTracks(next);
+            if (selectedBgTrackKey === "local:" + id) {
+              selectedBgTrackKey = "";
+              stopBackgroundMusic();
+            }
+            populateBackgroundMusicOptions(latestCmsMusicRef, true);
+            renderLocalTracksInModal();
+          }
+        });
+      });
+    }
+
+    function openCustomMusicLinkModal() {
+      if (!customMusicModalEl) return;
+      if (frontMusicModalError) frontMusicModalError.classList.add("hidden");
+      if (frontMusicAdminSyncWrap) {
+        const isAdm = isAdminLoggedIn();
+        frontMusicAdminSyncWrap.classList.toggle("hidden", !isAdm);
+        if (chkFrontMusicSyncCms) chkFrontMusicSyncCms.checked = isAdm;
+        const hasSessionPass = Boolean(sessionStorage.getItem("s10_admin_passcode_v2"));
+        if (inpFrontMusicAdminPass) {
+          inpFrontMusicAdminPass.classList.toggle("hidden", !isAdm || hasSessionPass);
+        }
+      }
+      renderLocalTracksInModal();
+      customMusicModalEl.classList.remove("hidden");
+      if (inpFrontMusicUrl) inpFrontMusicUrl.focus();
+    }
+
+    function closeCustomMusicLinkModal() {
+      if (!customMusicModalEl) return;
+      customMusicModalEl.classList.add("hidden");
+    }
+
+    if (chkFrontMusicSyncCms && inpFrontMusicAdminPass) {
+      chkFrontMusicSyncCms.addEventListener("change", () => {
+        const hasSessionPass = Boolean(sessionStorage.getItem("s10_admin_passcode_v2"));
+        inpFrontMusicAdminPass.classList.toggle("hidden", !chkFrontMusicSyncCms.checked || hasSessionPass);
+      });
+    }
+
+    if (inpFrontMusicUrl) {
+      inpFrontMusicUrl.addEventListener("input", () => {
+        const val = inpFrontMusicUrl.value.trim();
+        if (!val || typeof window.parseUniversalMusicUrl !== "function") {
+          if (frontMusicDetectPill) frontMusicDetectPill.classList.add("hidden");
+          return;
+        }
+        const parsed = window.parseUniversalMusicUrl(val);
+        if (frontMusicDetectPill) {
+          if (parsed && parsed.ok) {
+            frontMusicDetectPill.textContent = parsed.providerLabel || "Link hợp lệ";
+            frontMusicDetectPill.classList.remove("hidden");
+          } else {
+            frontMusicDetectPill.classList.add("hidden");
+          }
+        }
+      });
+    }
+
+    if (btnCloseFrontMusicModal) btnCloseFrontMusicModal.addEventListener("click", closeCustomMusicLinkModal);
+    if (btnCancelFrontMusicModal) btnCancelFrontMusicModal.addEventListener("click", closeCustomMusicLinkModal);
+    if (customMusicModalEl) {
+      customMusicModalEl.addEventListener("click", (ev) => {
+        if (ev.target === customMusicModalEl) closeCustomMusicLinkModal();
+      });
+    }
+
+    if (frontMusicLinkForm) {
+      frontMusicLinkForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        if (frontMusicModalError) frontMusicModalError.classList.add("hidden");
+        const rawUrl = inpFrontMusicUrl ? inpFrontMusicUrl.value.trim() : "";
+        const customTitle = inpFrontMusicTitle ? inpFrontMusicTitle.value.trim() : "";
+        if (!rawUrl) return;
+
+        const syncCms = isAdminLoggedIn() && chkFrontMusicSyncCms && chkFrontMusicSyncCms.checked;
+        btnSubmitFrontMusicModal.disabled = true;
+        btnSubmitFrontMusicModal.textContent = "Đang tải...";
+        try {
+          let resolvedTrack = null;
+          if (window.CmsSync && typeof window.CmsSync.resolveMusicLink === "function") {
+            const pass = syncCms ? (sessionStorage.getItem("s10_admin_passcode_v2") || (inpFrontMusicAdminPass ? inpFrontMusicAdminPass.value.trim() : "")) : "";
+            resolvedTrack = await window.CmsSync.resolveMusicLink(rawUrl, pass);
+          } else if (typeof window.resolveMusicMetadataClient === "function") {
+            const r = await window.resolveMusicMetadataClient(rawUrl);
+            if (!r.ok) throw new Error(r.error || "Link không hợp lệ.");
+            resolvedTrack = {
+              sourceType: r.sourceType,
+              embedId: r.embedId || "",
+              sourceUrl: r.sourceUrl || rawUrl,
+              url: r.url,
+              title: r.suggestedTitle || "Nhạc từ link",
+              artist: r.suggestedArtist || "Link ngoài",
+              contentType: r.contentType || "audio/mpeg",
+              providerLabel: r.providerLabel || "Link"
+            };
+          }
+
+          if (!resolvedTrack) throw new Error("Không đọc được thông tin nhạc từ đường dẫn này.");
+
+          if (syncCms && window.CmsSync && typeof window.CmsSync.addMusicFromLink === "function") {
+            const pass = sessionStorage.getItem("s10_admin_passcode_v2") || (inpFrontMusicAdminPass ? inpFrontMusicAdminPass.value.trim() : "");
+            if (!pass) {
+              throw new Error("Vui lòng nhập Mã quản trị để đồng bộ lên kho chung CMS (hoặc bỏ tích để lưu riêng trên máy này).");
+            }
+            const res = await window.CmsSync.addMusicFromLink(
+              { url: rawUrl, title: customTitle, resolvedTrack, setDefault: true },
+              pass
+            );
+            latestCmsMusicRef = res.cms.music;
+            selectedBgTrackKey = "blob:" + res.track.id;
+            userPickedMusicTrack = true;
+            userManuallyToggledMusic = true;
+            autoPlayMusicDone = true;
+            detachAutoPlayListeners();
+            populateBackgroundMusicOptions(latestCmsMusicRef, true);
+            playSelectedBackgroundMusic();
+          } else {
+            const localId = "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5);
+            const localTrack = {
+              id: localId,
+              title: (customTitle || resolvedTrack.title || "Nhạc từ link").slice(0, 120),
+              artist: resolvedTrack.artist || "Link cá nhân",
+              url: resolvedTrack.url,
+              sourceUrl: resolvedTrack.sourceUrl || rawUrl,
+              sourceType: resolvedTrack.sourceType || "audio",
+              embedId: resolvedTrack.embedId || "",
+              providerLabel: resolvedTrack.providerLabel || "Link",
+              enabled: true
+            };
+            const list = loadLocalCustomTracks();
+            list.unshift(localTrack);
+            saveLocalCustomTracks(list);
+            selectedBgTrackKey = "local:" + localId;
+            userPickedMusicTrack = true;
+            userManuallyToggledMusic = true;
+            autoPlayMusicDone = true;
+            detachAutoPlayListeners();
+            populateBackgroundMusicOptions(latestCmsMusicRef, true);
+            playSelectedBackgroundMusic();
+          }
+
+          if (inpFrontMusicUrl) inpFrontMusicUrl.value = "";
+          if (inpFrontMusicTitle) inpFrontMusicTitle.value = "";
+          if (frontMusicDetectPill) frontMusicDetectPill.classList.add("hidden");
+          closeCustomMusicLinkModal();
+        } catch (err) {
+          if (frontMusicModalError) {
+            frontMusicModalError.textContent = err.message || String(err);
+            frontMusicModalError.classList.remove("hidden");
+          }
+        } finally {
+          btnSubmitFrontMusicModal.disabled = false;
+          btnSubmitFrontMusicModal.textContent = "Thêm & Phát ngay";
+        }
+      });
+    }
 
     function updateMusicBtn() {
       btnMusic.setAttribute("aria-pressed", musicOn ? "true" : "false");
@@ -2533,6 +2805,9 @@
     function stopBackgroundMusic() {
       try {
         if (window.christmasAudio) window.christmasAudio.stop();
+      } catch (_) {}
+      try {
+        if (window.universalLinkAudio) window.universalLinkAudio.stop();
       } catch (_) {}
       try {
         if (customBgAudioEl) customBgAudioEl.pause();
@@ -2556,6 +2831,9 @@
         if (window.christmasAudio) window.christmasAudio.stop();
       } catch (_) {}
       try {
+        if (window.universalLinkAudio) window.universalLinkAudio.stop();
+      } catch (_) {}
+      try {
         if (customBgAudioEl) customBgAudioEl.pause();
       } catch (_) {}
 
@@ -2565,29 +2843,52 @@
         return;
       }
 
-      if (key.startsWith("blob:")) {
-        const trackId = key.slice(5);
-        const track = cmsMusicTracks.find((t) => t.id === trackId);
+      if (key.startsWith("blob:") || key.startsWith("local:")) {
+        const isLocal = key.startsWith("local:");
+        const trackId = isLocal ? key.slice(6) : key.slice(5);
+        const list = isLocal ? loadLocalCustomTracks() : cmsMusicTracks;
+        const track = list.find((t) => t.id === trackId);
         if (track && track.url && customBgAudioEl) {
-          if (customBgAudioEl.src !== track.url) {
-            customBgAudioEl.src = track.url;
-            customBgAudioEl.load();
-          }
-          const playPromise = customBgAudioEl.play();
-          musicOn = true;
-          autoPlayMusicDone = true;
-          detachAutoPlayListeners();
-          updateMusicBtn();
-          if (playPromise && typeof playPromise.catch === "function") {
-            playPromise.catch(() => {
-              // Nếu trình duyệt chặn autoplay trước gesture, giữ lại listener để click kế tiếp tự phát
-              musicOn = false;
-              autoPlayMusicDone = false;
-              updateMusicBtn();
-              attachAutoPlayListeners();
+          if (window.universalLinkAudio) {
+            const started = window.universalLinkAudio.play(track, customBgAudioEl, {
+              onAutoplayBlocked: () => {
+                musicOn = false;
+                autoPlayMusicDone = false;
+                updateMusicBtn();
+                attachAutoPlayListeners();
+              },
+              onError: () => {
+                musicOn = false;
+                updateMusicBtn();
+              }
             });
+            if (started) {
+              musicOn = true;
+              autoPlayMusicDone = true;
+              detachAutoPlayListeners();
+              updateMusicBtn();
+              return;
+            }
+          } else {
+            if (customBgAudioEl.src !== track.url) {
+              customBgAudioEl.src = track.url;
+              customBgAudioEl.load();
+            }
+            const playPromise = customBgAudioEl.play();
+            musicOn = true;
+            autoPlayMusicDone = true;
+            detachAutoPlayListeners();
+            updateMusicBtn();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => {
+                musicOn = false;
+                autoPlayMusicDone = false;
+                updateMusicBtn();
+                attachAutoPlayListeners();
+              });
+            }
+            return;
           }
-          return;
         }
       }
 
@@ -2642,8 +2943,10 @@
     attachAutoPlayListeners();
 
     function populateBackgroundMusicOptions(cmsMusic, userPicked) {
+      latestCmsMusicRef = cmsMusic || latestCmsMusicRef;
       const prevKey = selectedBgTrackKey;
       cmsMusicTracks = (cmsMusic && Array.isArray(cmsMusic.tracks) ? cmsMusic.tracks : []).filter((t) => t && t.enabled !== false && t.url);
+      const localTracks = loadLocalCustomTracks();
       const defId = (cmsMusic && cmsMusic.defaultTrackId) || "";
       const deletedBuiltins = new Set(Array.isArray(cmsMusic && cmsMusic.deletedBuiltins) ? cmsMusic.deletedBuiltins : []);
       const builtinRenames = (cmsMusic && cmsMusic.builtinRenames && typeof cmsMusic.builtinRenames === "object") ? cmsMusic.builtinRenames : {};
@@ -2659,6 +2962,7 @@
       activeBuiltinMusicIds = activeBuiltins.map((b) => b.id);
 
       const allValidKeys = [
+        ...localTracks.map((t) => "local:" + t.id),
         ...cmsMusicTracks.map((t) => "blob:" + t.id),
         ...activeBuiltins.map((b) => "box:" + b.id)
       ];
@@ -2673,6 +2977,9 @@
         if (cmsMusicTracks.length > 0) {
           return "blob:" + cmsMusicTracks[0].id;
         }
+        if (localTracks.length > 0) {
+          return "local:" + localTracks[0].id;
+        }
         if (activeBuiltins.length > 0) {
           return "box:" + activeBuiltins[0].id;
         }
@@ -2684,21 +2991,25 @@
       }
 
       if (bgMusicSelectEl) {
+        const localOpts = localTracks
+          .map((t) => `<option value="local:${escapeHtml(t.id)}" class="bg-[#091836]">🔗 ${escapeHtml(t.title)}</option>`)
+          .join("");
+        const blobOpts = cmsMusicTracks
+          .map((t) => `<option value="blob:${escapeHtml(t.id)}" class="bg-[#091836]">♪ ${escapeHtml(t.title)}</option>`)
+          .join("");
+        const boxOpts = activeBuiltins
+          .map((b) => {
+            const title = builtinRenames[b.id] || b.defaultTitle;
+            return `<option value="box:${escapeHtml(b.id)}" class="bg-[#091836]">${escapeHtml(title)}</option>`;
+          })
+          .join("");
+        const addOpt = '<option value="__add_music_link__" class="bg-[#091836] text-emerald-300">+ Thêm nhạc từ mọi link...</option>';
         if (allValidKeys.length === 0) {
-          bgMusicSelectEl.innerHTML = '<option value="" class="bg-[#091836]">Chưa có nhạc</option>';
+          bgMusicSelectEl.innerHTML = '<option value="" class="bg-[#091836]">Chưa có nhạc</option>' + addOpt;
           bgMusicSelectEl.value = "";
-          bgMusicSelectEl.disabled = true;
+          bgMusicSelectEl.disabled = false;
         } else {
-          const blobOpts = cmsMusicTracks
-            .map((t) => `<option value="blob:${escapeHtml(t.id)}" class="bg-[#091836]">♪ ${escapeHtml(t.title)}</option>`)
-            .join("");
-          const boxOpts = activeBuiltins
-            .map((b) => {
-              const title = builtinRenames[b.id] || b.defaultTitle;
-              return `<option value="box:${escapeHtml(b.id)}" class="bg-[#091836]">${escapeHtml(title)}</option>`;
-            })
-            .join("");
-          bgMusicSelectEl.innerHTML = blobOpts + boxOpts;
+          bgMusicSelectEl.innerHTML = localOpts + blobOpts + boxOpts + addOpt;
           bgMusicSelectEl.disabled = false;
           bgMusicSelectEl.value = selectedBgTrackKey;
         }
@@ -2719,6 +3030,11 @@
 
     if (bgMusicSelectEl) {
       bgMusicSelectEl.addEventListener("change", () => {
+        if (bgMusicSelectEl.value === "__add_music_link__") {
+          bgMusicSelectEl.value = selectedBgTrackKey || "";
+          openCustomMusicLinkModal();
+          return;
+        }
         userPickedMusicTrack = true;
         userManuallyToggledMusic = true;
         autoPlayMusicDone = true;
@@ -2745,7 +3061,7 @@
         if (xmas3dController) {
           xmas3dController.updatePolaroidPhotos(card.photos);
         }
-        if (card && card.musicId && !selectedBgTrackKey.startsWith("blob:") && activeBuiltinMusicIds.includes(card.musicId)) {
+        if (card && card.musicId && !selectedBgTrackKey.startsWith("blob:") && !selectedBgTrackKey.startsWith("local:") && activeBuiltinMusicIds.includes(card.musicId)) {
           selectedBgTrackKey = "box:" + card.musicId;
           if (bgMusicSelectEl) bgMusicSelectEl.value = selectedBgTrackKey;
           if (musicOn) playSelectedBackgroundMusic();

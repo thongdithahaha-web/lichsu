@@ -371,16 +371,145 @@
     return registered;
   }
 
+  async function resolveMusicLink(rawUrl, passcode) {
+    const urlStr = String(rawUrl || "").trim();
+    if (!urlStr) throw new Error("Vui lòng nhập đường dẫn nhạc.");
+
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      try {
+        const useCms = Boolean(passcode);
+        const endpoint = useCms ? "/api/cms" : "/api/audio";
+        const headers = { "Content-Type": "application/json" };
+        if (useCms) headers["X-Admin-Passcode"] = String(passcode);
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(useCms ? { action: "resolve_music_link", url: urlStr, passcode: String(passcode) } : { url: urlStr })
+        });
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("application/json")) {
+          const data = await res.json();
+          if (res.ok && data.ok && data.track) return data.track;
+          if (res.status === 400 || res.status === 401) {
+            throw new Error((data && data.error) || "Không thể đọc link nhạc.");
+          }
+        }
+      } catch (err) {
+        if (err && (err.message.includes("Trang web này") || err.message.includes("Link không hợp lệ") || err.message.includes("Sai mã"))) {
+          throw err;
+        }
+      }
+    }
+
+    if (typeof window.resolveMusicMetadataClient === "function") {
+      const local = await window.resolveMusicMetadataClient(urlStr);
+      if (!local.ok) throw new Error(local.error || "Link không hợp lệ.");
+      return {
+        sourceType: local.sourceType,
+        embedId: local.embedId || "",
+        sourceUrl: local.sourceUrl || urlStr,
+        url: local.url,
+        title: local.suggestedTitle || "Nhạc từ link",
+        artist: local.suggestedArtist || "Link ngoài",
+        contentType: local.contentType || "audio/mpeg",
+        providerLabel: local.providerLabel || "Link",
+        size: 0
+      };
+    }
+    throw new Error("Không phân tích được đường dẫn nhạc.");
+  }
+
+  async function addMusicFromLink(opts, passcode) {
+    const options = opts || {};
+    const rawUrl = String(options.url || "").trim();
+    const resolved = options.resolvedTrack || (await resolveMusicLink(rawUrl, passcode));
+
+    const finalTitle = String(options.title || "").trim() || resolved.title || "Nhạc từ link";
+    const finalArtist = String(options.artist || "").trim() || resolved.artist || "Link ngoài";
+    const trackPayload = {
+      id: "trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      title: finalTitle.slice(0, 120),
+      artist: finalArtist.slice(0, 100),
+      url: String(resolved.url || rawUrl).trim(),
+      sourceUrl: String(resolved.sourceUrl || rawUrl).trim(),
+      sourceType: resolved.sourceType || "audio",
+      embedId: resolved.embedId || "",
+      providerLabel: resolved.providerLabel || "",
+      pathname: "",
+      size: Number(resolved.size) || 0,
+      contentType: resolved.contentType || "audio/mpeg",
+      enabled: true,
+      uploadedAt: new Date().toISOString()
+    };
+
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      try {
+        return await postCmsAction(
+          {
+            action: "add_music_track",
+            setDefault: Boolean(options.setDefault),
+            track: trackPayload
+          },
+          passcode
+        );
+      } catch (err) {
+        if (err && !String(err.message || "").includes("chỉ hoạt động khi chạy trên Vercel")) {
+          throw err;
+        }
+      }
+    }
+
+    // Fallback local cache (khi chạy local / GitHub Pages tĩnh)
+    const cur = normalizeCms(lastCms || loadCache() || EMPTY_CMS);
+    cur.music.tracks.unshift(trackPayload);
+    if (options.setDefault || !cur.music.defaultTrackId) {
+      cur.music.defaultTrackId = trackPayload.id;
+    }
+    cur.music.updatedAt = new Date().toISOString();
+    const norm = saveCache(cur, true);
+    return { ok: true, storage: "local-cache", persistent: false, track: trackPayload, cms: norm };
+  }
+
   async function updateMusicTrack(trackId, patch, passcode) {
-    return postCmsAction({ action: "update_music_track", trackId, ...(patch || {}) }, passcode);
+    try {
+      return await postCmsAction({ action: "update_music_track", trackId, ...(patch || {}) }, passcode);
+    } catch (err) {
+      if (!err || !String(err.message || "").includes("chỉ hoạt động khi chạy trên Vercel")) throw err;
+      const cur = normalizeCms(lastCms || loadCache() || EMPTY_CMS);
+      if (patch && patch.clearDefault) {
+        cur.music.defaultTrackId = "";
+      } else {
+        const target = cur.music.tracks.find((t) => t.id === trackId);
+        if (!target) throw new Error("Không tìm thấy bài nhạc.");
+        if (patch && typeof patch.title === "string" && patch.title.trim()) target.title = patch.title.trim().slice(0, 120);
+        if (patch && typeof patch.artist === "string") target.artist = patch.artist.trim().slice(0, 100);
+        if (patch && typeof patch.enabled === "boolean") target.enabled = patch.enabled;
+        if (patch && patch.setDefault === true) cur.music.defaultTrackId = target.id;
+      }
+      cur.music.updatedAt = new Date().toISOString();
+      const norm = saveCache(cur, true);
+      return { ok: true, storage: "local-cache", persistent: false, cms: norm };
+    }
   }
 
   async function clearDefaultMusic(passcode) {
-    return postCmsAction({ action: "update_music_track", clearDefault: true }, passcode);
+    return updateMusicTrack("", { clearDefault: true }, passcode);
   }
 
   async function deleteMusicTrack(trackId, passcode) {
-    return postCmsAction({ action: "delete_music_track", trackId }, passcode);
+    try {
+      return await postCmsAction({ action: "delete_music_track", trackId }, passcode);
+    } catch (err) {
+      if (!err || !String(err.message || "").includes("chỉ hoạt động khi chạy trên Vercel")) throw err;
+      const cur = normalizeCms(lastCms || loadCache() || EMPTY_CMS);
+      cur.music.tracks = cur.music.tracks.filter((t) => t.id !== trackId);
+      if (cur.music.defaultTrackId === trackId) {
+        cur.music.defaultTrackId = cur.music.tracks[0] ? cur.music.tracks[0].id : "";
+      }
+      cur.music.updatedAt = new Date().toISOString();
+      const norm = saveCache(cur, true);
+      return { ok: true, storage: "local-cache", persistent: false, cms: norm };
+    }
   }
 
   async function deleteBuiltinMusic(builtinId, passcode) {
@@ -520,6 +649,8 @@
     restoreQuestion,
     restoreSubject,
     uploadMusicFile,
+    resolveMusicLink,
+    addMusicFromLink,
     updateMusicTrack,
     clearDefaultMusic,
     deleteMusicTrack,

@@ -1,4 +1,5 @@
 import { put, del } from "@vercel/blob";
+import { resolveAnyMusicLink } from "./audio.js";
 
 const CMS_BLOB_PATH = "state/cms.json";
 const CMS_REDIS_KEY = "lekimlam:cms:v1";
@@ -527,16 +528,46 @@ export async function POST(request) {
       return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
     }
 
+    if (action === "resolve_music_link") {
+      const rawUrl = String(body.url || "").trim();
+      const resolved = await resolveAnyMusicLink(rawUrl);
+      return jsonResponse(resolved, resolved.ok ? 200 : 400);
+    }
+
     if (action === "add_music_track") {
-      const t = body.track || {};
+      let t = body.track || {};
       if (!t.url || typeof t.url !== "string") {
         return jsonResponse({ ok: false, error: "Thiếu URL file âm thanh." }, 400);
       }
+      if (body.resolveLink || t.sourceType === "web") {
+        const resolved = await resolveAnyMusicLink(t.url);
+        if (!resolved.ok) {
+          return jsonResponse({ ok: false, error: resolved.error || "Không thể phân tích link nhạc này." }, 400);
+        }
+        t = {
+          ...resolved.track,
+          ...t,
+          url: resolved.track.url,
+          sourceUrl: resolved.track.sourceUrl || t.url,
+          sourceType: resolved.track.sourceType,
+          embedId: resolved.track.embedId || "",
+          title: t.title && String(t.title).trim() ? t.title : resolved.track.title,
+          artist: t.artist && String(t.artist).trim() ? t.artist : resolved.track.artist,
+          contentType: resolved.track.contentType || t.contentType || "audio/mpeg",
+          providerLabel: resolved.track.providerLabel || ""
+        };
+      }
+      const allowedTypes = new Set(["audio", "blob", "youtube", "soundcloud", "drive"]);
+      const srcType = allowedTypes.has(t.sourceType) ? t.sourceType : (String(t.url).includes(".blob.vercel-storage.com") ? "blob" : "audio");
       const track = {
         id: String(t.id || "trk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
         title: String(t.title || "Nhạc mới").trim().slice(0, 120),
         artist: String(t.artist || "Lê Kim Lâm DEV").trim().slice(0, 100),
         url: t.url.trim().slice(0, 800),
+        sourceUrl: String(t.sourceUrl || t.url || "").trim().slice(0, 800),
+        sourceType: srcType,
+        embedId: String(t.embedId || "").trim().slice(0, 120),
+        providerLabel: String(t.providerLabel || "").trim().slice(0, 60),
         pathname: String(t.pathname || "").trim().slice(0, 300),
         size: Number(t.size) || 0,
         contentType: String(t.contentType || "audio/mpeg").trim().slice(0, 80),
@@ -550,7 +581,7 @@ export async function POST(request) {
       current.music.updatedAt = nowIso;
 
       const saved = await writeCmsToStorage(current);
-      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", track, cms: saved.cms });
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "upstash-redis" || saved.storage === "vercel-blob", track, cms: saved.cms });
     }
 
     if (action === "update_music_track") {
