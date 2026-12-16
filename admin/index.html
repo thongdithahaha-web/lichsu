@@ -318,6 +318,10 @@
             <button type="button" data-tab="maint" class="admin-tab-btn shrink-0 is-active">
               <span>Bảo trì &amp; Hẹn giờ</span>
             </button>
+            <button type="button" data-tab="site" class="admin-tab-btn shrink-0">
+              <span>Trang &amp; Khóa Đề</span>
+              <span id="badge-site-locks" class="hidden rounded-full bg-amber-400/90 text-slate-950 px-1.5 py-0.2 text-[10px]">0</span>
+            </button>
             <button type="button" data-tab="questions" class="admin-tab-btn shrink-0">
               <span>Câu hỏi</span>
               <span id="badge-q-total" class="rounded-full bg-white/18 px-1.5 py-0.2 text-[10px]">510</span>
@@ -761,6 +765,117 @@
             <div id="system-music-list" class="space-y-2"></div>
           </section>
           </div>
+
+        <!-- ==================== TAB 4: QUẢN LÝ TRANG WEB, ẨN / KHÓA MÔN & BỘ ĐỀ ==================== -->
+        <div id="tab-panel-site" class="hidden space-y-4">
+          <div id="site-cms-feedback" class="hidden rounded-xl border px-3 py-2 text-xs font-semibold"></div>
+
+          <!-- 1. Khóa toàn bộ trang web bằng mật khẩu -->
+          <section class="rounded-2xl border border-amber-300/40 bg-[#051024]/52 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">1. Khóa toàn bộ trang web (Bắt nhập mật khẩu mới vào được)</h2>
+                <p class="text-[11.5px] text-white/80">Khác với bảo trì — học sinh mở trang sẽ gặp khung yêu cầu nhập đúng mật khẩu bên dưới.</p>
+              </div>
+              <span id="site-lock-pill" class="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-sky-100">Đang mở tự do</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-2.5 items-center">
+              <label class="inline-flex items-center gap-2 rounded-xl border border-white/22 bg-[#040d1d]/60 px-3 py-2 text-xs font-bold text-white cursor-pointer select-none">
+                <input id="chk-site-locked" type="checkbox" class="h-4 w-4 rounded accent-[#ff5a70]" />
+                <span>Bật khóa toàn trang</span>
+              </label>
+              <input id="inp-site-password" type="text" placeholder="Nhập mật khẩu để học sinh mở trang (VD: lop10a1)..." class="xmas-input" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inp-site-lock-title" class="block text-[11.5px] font-bold text-white/90 mb-1">Tiêu đề khung khóa</label>
+                <input id="inp-site-lock-title" type="text" placeholder="Khu vực ôn tập được bảo vệ" class="xmas-input" />
+              </div>
+              <div>
+                <label for="inp-site-lock-msg" class="block text-[11.5px] font-bold text-white/90 mb-1">Lời nhắn hướng dẫn nhập mã</label>
+                <input id="inp-site-lock-msg" type="text" placeholder="Vui lòng nhập mật khẩu do Admin cấp..." class="xmas-input" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <button id="btn-save-site-lock" type="button" class="rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] px-4 py-2 text-xs font-bold text-white cursor-pointer transition">
+                Lưu khóa trang web
+              </button>
+            </div>
+          </section>
+
+          <!-- 2. Quản lý hiển thị giao diện & thông báo ghim -->
+          <section class="rounded-2xl border border-white/22 bg-[#051024]/45 p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">2. Quản lý hiển thị &amp; Thông báo trang chính</h2>
+              <p class="text-[11.5px] text-white/80">Ẩn/hiện các thành phần phụ và ghim thông báo ở màn hình chọn bài.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#040d1d]/50 px-3 py-2 text-xs text-white cursor-pointer select-none">
+                <input id="chk-hide-3d-btn" type="checkbox" class="h-4 w-4 rounded accent-[#ff5a70]" />
+                <span>Ẩn nút "Ngắm cây 3D"</span>
+              </label>
+              <label class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#040d1d]/50 px-3 py-2 text-xs text-white cursor-pointer select-none">
+                <input id="chk-hide-music-ctrl" type="checkbox" class="h-4 w-4 rounded accent-[#ff5a70]" />
+                <span>Ẩn thanh chọn &amp; phát nhạc nền</span>
+              </label>
+              <label class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#040d1d]/50 px-3 py-2 text-xs text-white cursor-pointer select-none">
+                <input id="chk-hide-widget" type="checkbox" class="h-4 w-4 rounded accent-[#ff5a70]" />
+                <span>Ẩn nút Liên hệ / Donate góc phải</span>
+              </label>
+              <label class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#040d1d]/50 px-3 py-2 text-xs text-white cursor-pointer select-none">
+                <input id="chk-hide-snowman" type="checkbox" class="h-4 w-4 rounded accent-[#ff5a70]" />
+                <span>Ẩn bong bóng Người Tuyết</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 items-end">
+              <div>
+                <label for="inp-site-announcement" class="block text-[11.5px] font-bold text-white/90 mb-1">Thông báo ghim trên trang chính (để trống = tắt)</label>
+                <input id="inp-site-announcement" type="text" placeholder="VD: Tuần này ôn kỹ IPclass Đề 01–05 nhé các bạn!" class="xmas-input" />
+              </div>
+              <button id="btn-save-site-ui" type="button" class="rounded-xl border border-white/32 bg-white/16 hover:bg-white/26 px-4 py-2 text-xs font-bold text-white cursor-pointer transition h-[35px]">
+                Lưu giao diện
+              </button>
+            </div>
+          </section>
+
+          <!-- 3. Ẩn / Khóa mật khẩu từng Môn học -->
+          <section class="rounded-2xl border border-white/22 bg-[#051024]/45 p-4 space-y-2.5">
+            <div>
+              <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">3. Quản lý 5 Môn học (Ẩn hẳn hoặc Khóa mật khẩu)</h2>
+              <p class="text-[11.5px] text-white/80">Ẩn môn sẽ giấu khỏi thanh tab; Khóa mật khẩu sẽ bắt nhập đúng mã mới xem được câu hỏi của môn.</p>
+            </div>
+            <div id="site-subjects-list" class="space-y-2"></div>
+          </section>
+
+          <!-- 4. Ẩn / Khóa mật khẩu từng Bộ đề -->
+          <section class="rounded-2xl border border-white/22 bg-[#051024]/45 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">4. Quản lý từng Bộ đề (Ẩn hẳn hoặc Khóa mật khẩu)</h2>
+                <p class="text-[11.5px] text-white/80">Ẩn đề sẽ giấu khỏi danh sách chọn đề &amp; mục "Tất cả"; Khóa đề sẽ hiện ổ khóa bắt nhập mật khẩu.</p>
+              </div>
+            </div>
+
+            <div id="site-group-subj-pills" class="flex flex-wrap items-center gap-1.5"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-2">
+              <input id="site-group-search" type="text" placeholder="Tìm tên bộ đề hoặc mã đề (vd: ip-de-1, Đề 5, Unit 2)..." class="xmas-input" />
+              <input id="site-batch-pass" type="text" placeholder="MK áp dụng nhanh (vd: 2025)" class="xmas-input" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-batch-lock-groups" type="button" class="preset-btn">Khóa tất cả đề đang lọc</button>
+              <button id="btn-batch-unlock-groups" type="button" class="preset-btn">Mở khóa tất cả</button>
+              <button id="btn-batch-hide-groups" type="button" class="preset-btn">Ẩn tất cả đề đang lọc</button>
+              <button id="btn-batch-show-groups" type="button" class="preset-btn">Hiện tất cả đề đang lọc</button>
+            </div>
+
+            <div id="site-groups-list" class="space-y-2"></div>
+          </section>
+        </div>
         </div>
       </main>
     </div>
@@ -1084,6 +1199,30 @@
 
       // Music Store DOM
       const musicFeedback = document.getElementById("music-cms-feedback");
+      const badgeSiteLocks = document.getElementById("badge-site-locks");
+      const siteFeedback = document.getElementById("site-cms-feedback");
+      const siteLockPill = document.getElementById("site-lock-pill");
+      const chkSiteLocked = document.getElementById("chk-site-locked");
+      const inpSitePassword = document.getElementById("inp-site-password");
+      const inpSiteLockTitle = document.getElementById("inp-site-lock-title");
+      const inpSiteLockMsg = document.getElementById("inp-site-lock-msg");
+      const btnSaveSiteLock = document.getElementById("btn-save-site-lock");
+      const chkHide3dBtn = document.getElementById("chk-hide-3d-btn");
+      const chkHideMusicCtrl = document.getElementById("chk-hide-music-ctrl");
+      const chkHideWidget = document.getElementById("chk-hide-widget");
+      const chkHideSnowman = document.getElementById("chk-hide-snowman");
+      const inpSiteAnnouncement = document.getElementById("inp-site-announcement");
+      const btnSaveSiteUi = document.getElementById("btn-save-site-ui");
+      const siteSubjectsList = document.getElementById("site-subjects-list");
+      const siteGroupSubjPills = document.getElementById("site-group-subj-pills");
+      const siteGroupSearch = document.getElementById("site-group-search");
+      const siteBatchPass = document.getElementById("site-batch-pass");
+      const btnBatchLockGroups = document.getElementById("btn-batch-lock-groups");
+      const btnBatchUnlockGroups = document.getElementById("btn-batch-unlock-groups");
+      const btnBatchHideGroups = document.getElementById("btn-batch-hide-groups");
+      const btnBatchShowGroups = document.getElementById("btn-batch-show-groups");
+      const siteGroupsList = document.getElementById("site-groups-list");
+      let activeSiteSubject = "ly";
       const inpMusicTitle = document.getElementById("inp-music-title");
       const inpMusicArtist = document.getElementById("inp-music-artist");
       const inpMusicFile = document.getElementById("inp-music-file");
@@ -1217,8 +1356,10 @@
           b.classList.toggle("is-active", b.dataset.tab === tab);
         });
         document.getElementById("tab-panel-maint").classList.toggle("hidden", tab !== "maint");
+        document.getElementById("tab-panel-site").classList.toggle("hidden", tab !== "site");
         document.getElementById("tab-panel-questions").classList.toggle("hidden", tab !== "questions");
         document.getElementById("tab-panel-music").classList.toggle("hidden", tab !== "music");
+        if (tab === "site") renderSiteControlPanel();
         if (tab === "questions") renderQuestionsCms();
         if (tab === "music") renderMusicStore();
       }
@@ -1239,6 +1380,17 @@
         const sysTracks = (cms && Array.isArray(cms.SYSTEM_MUSIC_TRACKS)) ? cms.SYSTEM_MUSIC_TRACKS : [];
         const activeSysCount = sysTracks.filter((b) => !deletedBuiltins.has(b.id)).length;
         badgeMusicTotal.textContent = String(tracks.length + activeSysCount);
+        if (badgeSiteLocks && cms && typeof cms.getSiteControl === "function") {
+          const sc = cms.getSiteControl(cmsData);
+          const lockCount =
+            (sc.siteLocked && sc.sitePassword ? 1 : 0) +
+            sc.hiddenSubjects.length +
+            Object.keys(sc.lockedSubjects).length +
+            sc.hiddenGroups.length +
+            Object.keys(sc.lockedGroups).length;
+          badgeSiteLocks.textContent = String(lockCount);
+          badgeSiteLocks.classList.toggle("hidden", lockCount === 0);
+        }
       }
 
       // ==================== TAB 1: MAINTENANCE ====================
@@ -2158,6 +2310,262 @@
         });
       }
 
+      // ==================== TAB 4: SITE CONTROL (ẨN / KHÓA MÔN & BỘ ĐỀ) ====================
+      async function saveSiteControlPatch(patch, logText) {
+        showAlert(siteFeedback, "", "");
+        try {
+          const res = await cms.saveSiteControl(patch, getSessionPasscode());
+          cmsData = res.cms;
+          updateHeaderBadges();
+          renderSiteControlPanel();
+          if (res.localFallback) {
+            showAlert(siteFeedback, "warn", logText + " — Đã lưu cục bộ trên trình duyệt (trên Vercel sẽ tự đồng bộ mọi thiết bị).");
+          } else {
+            showAlert(siteFeedback, "ok", logText + " thành công & đồng bộ lên server!");
+          }
+          addLog(logText);
+        } catch (err) {
+          showAlert(siteFeedback, "err", err.message || String(err));
+        }
+      }
+
+      function renderSiteControlPanel() {
+        const sc = cms.getSiteControl(cmsData);
+        chkSiteLocked.checked = Boolean(sc.siteLocked);
+        inpSitePassword.value = sc.sitePassword || "";
+        inpSiteLockTitle.value = sc.siteLockTitle || "";
+        inpSiteLockMsg.value = sc.siteLockMessage || "";
+        if (sc.siteLocked && sc.sitePassword) {
+          siteLockPill.className = "rounded-full border border-rose-300/50 bg-rose-500/25 px-2.5 py-0.5 text-[11px] font-bold text-rose-100";
+          siteLockPill.textContent = "ĐANG KHÓA TOÀN TRANG";
+        } else {
+          siteLockPill.className = "rounded-full border border-emerald-300/45 bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-100";
+          siteLockPill.textContent = "Đang mở tự do";
+        }
+
+        chkHide3dBtn.checked = Boolean(sc.hide3dViewBtn);
+        chkHideMusicCtrl.checked = Boolean(sc.hideMusicControls);
+        chkHideWidget.checked = Boolean(sc.hideContactWidget);
+        chkHideSnowman.checked = Boolean(sc.hideSnowmanBubble);
+        inpSiteAnnouncement.value = sc.announcementText || "";
+
+        // Render 5 subjects
+        siteSubjectsList.innerHTML = SUBJECT_ORDER.map((id) => {
+          const s = window.SUBJECT_DATA && window.SUBJECT_DATA[id];
+          if (!s) return "";
+          const isHid = sc.hiddenSubjects.includes(id);
+          const lockPass = sc.lockedSubjects[id] || "";
+          const statusBadge = isHid
+            ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/30 text-rose-100 text-[10px] font-bold">ĐÃ ẨN</span>'
+            : lockPass
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-100 text-[10px] font-bold">KHÓA MK: ${escapeHtml(lockPass)}</span>`
+            : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-100 text-[10px] font-bold">HIỂN THỊ</span>';
+
+          return `
+            <div class="rounded-xl border border-white/18 bg-[#040d1d]/58 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span class="font-bold text-xs text-white">${escapeHtml(s.name)}</span>
+                <span class="text-[11px] text-sky-200/75">(${(s.questions || []).length} câu)</span>
+                ${statusBadge}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-sact="toggle-hide" data-sid="${id}" class="px-2.5 py-1 rounded-lg border ${isHid ? "border-emerald-300/45 bg-emerald-500/20 text-emerald-100" : "border-rose-300/40 bg-rose-500/20 text-rose-100"} text-[11px] font-bold cursor-pointer">
+                  ${isHid ? "Hiện môn" : "Ẩn môn"}
+                </button>
+                <input type="text" data-spass-input="${id}" value="${escapeHtml(lockPass)}" placeholder="Mật khẩu..." class="xmas-input !w-28 !py-1 !text-[11px]" />
+                <button type="button" data-sact="lock" data-sid="${id}" class="px-2.5 py-1 rounded-lg border border-amber-300/45 bg-amber-500/22 text-amber-100 text-[11px] font-bold cursor-pointer">Khóa</button>
+                ${lockPass ? `<button type="button" data-sact="unlock" data-sid="${id}" class="px-2 py-1 rounded-lg border border-white/25 bg-white/10 text-white text-[11px] font-bold cursor-pointer">Mở khóa</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        siteSubjectsList.querySelectorAll("button[data-sact]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.dataset.sact;
+            const sid = btn.dataset.sid;
+            const cur = cms.getSiteControl(cmsData);
+            if (act === "toggle-hide") {
+              const hiddenSet = new Set(cur.hiddenSubjects);
+              const turningHide = !hiddenSet.has(sid);
+              if (turningHide) hiddenSet.add(sid); else hiddenSet.delete(sid);
+              saveSiteControlPatch({ hiddenSubjects: Array.from(hiddenSet) }, (turningHide ? "Ẩn môn " : "Hiện lại môn ") + sid.toUpperCase());
+            } else if (act === "lock") {
+              const inp = siteSubjectsList.querySelector(`input[data-spass-input="${sid}"]`);
+              const pw = (inp ? inp.value : "").trim();
+              if (!pw) { showAlert(siteFeedback, "warn", "Hãy nhập mật khẩu cho môn trước khi bấm Khóa."); return; }
+              const nextLocked = { ...cur.lockedSubjects, [sid]: pw };
+              saveSiteControlPatch({ lockedSubjects: nextLocked }, "Khóa mật khẩu môn " + sid.toUpperCase());
+            } else if (act === "unlock") {
+              const nextLocked = { ...cur.lockedSubjects };
+              delete nextLocked[sid];
+              saveSiteControlPatch({ lockedSubjects: nextLocked }, "Mở khóa môn " + sid.toUpperCase());
+            }
+          });
+        });
+
+        // Subject pills for TestGroups
+        const groupSubjects = SUBJECT_ORDER.filter((id) => {
+          const s = window.SUBJECT_DATA && window.SUBJECT_DATA[id];
+          return s && Array.isArray(s.testGroups) && s.testGroups.some((tg) => tg.id !== "all");
+        });
+        if (!groupSubjects.includes(activeSiteSubject) && groupSubjects.length > 0) {
+          activeSiteSubject = groupSubjects[0];
+        }
+        siteGroupSubjPills.innerHTML = groupSubjects.map((id) => {
+          const s = window.SUBJECT_DATA[id];
+          const tgCount = s.testGroups.filter((tg) => tg.id !== "all").length;
+          return `<button type="button" data-sgsubj="${id}" class="preset-btn ${id === activeSiteSubject ? "is-active" : ""}">${escapeHtml(s.shortName || s.name)} (${tgCount} đề)</button>`;
+        }).join("");
+
+        siteGroupSubjPills.querySelectorAll("button[data-sgsubj]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeSiteSubject = btn.dataset.sgsubj;
+            renderSiteControlPanel();
+          });
+        });
+
+        renderSiteGroupsList();
+      }
+
+      function getFilteredSiteGroups() {
+        const subj = window.SUBJECT_DATA && window.SUBJECT_DATA[activeSiteSubject];
+        const allGroups = (subj && Array.isArray(subj.testGroups) ? subj.testGroups : []).filter((tg) => tg.id !== "all");
+        const kw = (siteGroupSearch.value || "").trim().toLowerCase();
+        if (!kw) return allGroups;
+        return allGroups.filter((tg) => (tg.label + " " + tg.id).toLowerCase().includes(kw));
+      }
+
+      function renderSiteGroupsList() {
+        const sc = cms.getSiteControl(cmsData);
+        const subj = window.SUBJECT_DATA && window.SUBJECT_DATA[activeSiteSubject];
+        const groups = getFilteredSiteGroups();
+        if (groups.length === 0) {
+          siteGroupsList.innerHTML = '<div class="rounded-xl border border-white/15 bg-[#040d1d]/45 p-4 text-center text-xs text-sky-200/75">Không tìm thấy bộ đề phù hợp.</div>';
+          return;
+        }
+        siteGroupsList.innerHTML = groups.map((tg) => {
+          const gKey = cms.makeGroupKey(activeSiteSubject, tg.id);
+          const isHid = sc.hiddenGroups.includes(gKey) || sc.hiddenGroups.includes(tg.id);
+          const lockPass = sc.lockedGroups[gKey] || sc.lockedGroups[tg.id] || "";
+          const qCount = (subj.questions || []).filter((q) => q.testGroup === tg.id).length;
+          const badge = isHid
+            ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/30 text-rose-100 text-[10px] font-bold">ĐÃ ẨN</span>'
+            : lockPass
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-100 text-[10px] font-bold">KHÓA MK: ${escapeHtml(lockPass)}</span>`
+            : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-100 text-[10px] font-bold">HIỂN THỊ</span>';
+
+          return `
+            <div class="rounded-xl border border-white/16 bg-[#040d1d]/55 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-xs text-white truncate">${escapeHtml(tg.label)}</span>
+                  <span class="text-[10.5px] text-sky-200/75">(${qCount} câu • ${escapeHtml(tg.id)})</span>
+                  ${badge}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" data-gact="toggle-hide" data-gid="${escapeHtml(tg.id)}" class="px-2.5 py-1 rounded-lg border ${isHid ? "border-emerald-300/45 bg-emerald-500/20 text-emerald-100" : "border-rose-300/40 bg-rose-500/20 text-rose-100"} text-[11px] font-bold cursor-pointer">
+                  ${isHid ? "Hiện đề" : "Ẩn đề"}
+                </button>
+                <input type="text" data-gpass-input="${escapeHtml(tg.id)}" value="${escapeHtml(lockPass)}" placeholder="Mật khẩu..." class="xmas-input !w-24 !py-1 !text-[11px]" />
+                <button type="button" data-gact="lock" data-gid="${escapeHtml(tg.id)}" class="px-2.5 py-1 rounded-lg border border-amber-300/45 bg-amber-500/22 text-amber-100 text-[11px] font-bold cursor-pointer">Khóa</button>
+                ${lockPass ? `<button type="button" data-gact="unlock" data-gid="${escapeHtml(tg.id)}" class="px-2 py-1 rounded-lg border border-white/25 bg-white/10 text-white text-[11px] font-bold cursor-pointer">Mở</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        siteGroupsList.querySelectorAll("button[data-gact]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.dataset.gact;
+            const gid = btn.dataset.gid;
+            const gKey = cms.makeGroupKey(activeSiteSubject, gid);
+            const cur = cms.getSiteControl(cmsData);
+            if (act === "toggle-hide") {
+              const hiddenSet = new Set(cur.hiddenGroups);
+              const isCurrentlyHid = hiddenSet.has(gKey) || hiddenSet.has(gid);
+              if (isCurrentlyHid) { hiddenSet.delete(gKey); hiddenSet.delete(gid); }
+              else { hiddenSet.add(gKey); }
+              saveSiteControlPatch({ hiddenGroups: Array.from(hiddenSet) }, (isCurrentlyHid ? "Hiện bộ đề " : "Ẩn bộ đề ") + gid);
+            } else if (act === "lock") {
+              const inp = siteGroupsList.querySelector(`input[data-gpass-input="${gid}"]`);
+              const pw = (inp ? inp.value : "").trim();
+              if (!pw) { showAlert(siteFeedback, "warn", "Hãy nhập mật khẩu cho bộ đề trước khi bấm Khóa."); return; }
+              const nextLocked = { ...cur.lockedGroups, [gKey]: pw };
+              saveSiteControlPatch({ lockedGroups: nextLocked }, "Khóa mật khẩu bộ đề " + gid);
+            } else if (act === "unlock") {
+              const nextLocked = { ...cur.lockedGroups };
+              delete nextLocked[gKey];
+              delete nextLocked[gid];
+              saveSiteControlPatch({ lockedGroups: nextLocked }, "Mở khóa bộ đề " + gid);
+            }
+          });
+        });
+      }
+
+      if (siteGroupSearch) siteGroupSearch.addEventListener("input", renderSiteGroupsList);
+
+      btnSaveSiteLock.addEventListener("click", () => {
+        const locked = chkSiteLocked.checked;
+        const pass = inpSitePassword.value.trim();
+        if (locked && !pass) {
+          showAlert(siteFeedback, "warn", "Vui lòng nhập mật khẩu trước khi bật Khóa toàn trang!");
+          inpSitePassword.focus();
+          return;
+        }
+        saveSiteControlPatch({
+          siteLocked: locked,
+          sitePassword: pass,
+          siteLockTitle: inpSiteLockTitle.value.trim(),
+          siteLockMessage: inpSiteLockMsg.value.trim()
+        }, locked ? "Bật khóa mật khẩu toàn bộ trang web" : "Tắt khóa toàn bộ trang web");
+      });
+
+      btnSaveSiteUi.addEventListener("click", () => {
+        saveSiteControlPatch({
+          hide3dViewBtn: chkHide3dBtn.checked,
+          hideMusicControls: chkHideMusicCtrl.checked,
+          hideContactWidget: chkHideWidget.checked,
+          hideSnowmanBubble: chkHideSnowman.checked,
+          announcementText: inpSiteAnnouncement.value.trim()
+        }, "Cập nhật hiển thị giao diện trang chính");
+      });
+
+      btnBatchLockGroups.addEventListener("click", () => {
+        const pw = (siteBatchPass.value || "").trim();
+        if (!pw) { showAlert(siteFeedback, "warn", "Nhập mật khẩu áp dụng nhanh vào ô bên trên trước!"); siteBatchPass.focus(); return; }
+        const groups = getFilteredSiteGroups();
+        const cur = cms.getSiteControl(cmsData);
+        const nextLocked = { ...cur.lockedGroups };
+        groups.forEach((tg) => { nextLocked[cms.makeGroupKey(activeSiteSubject, tg.id)] = pw; });
+        saveSiteControlPatch({ lockedGroups: nextLocked }, `Khóa mật khẩu ${groups.length} bộ đề (${activeSiteSubject.toUpperCase()})`);
+      });
+
+      btnBatchUnlockGroups.addEventListener("click", () => {
+        const groups = getFilteredSiteGroups();
+        const cur = cms.getSiteControl(cmsData);
+        const nextLocked = { ...cur.lockedGroups };
+        groups.forEach((tg) => { delete nextLocked[cms.makeGroupKey(activeSiteSubject, tg.id)]; delete nextLocked[tg.id]; });
+        saveSiteControlPatch({ lockedGroups: nextLocked }, `Mở khóa ${groups.length} bộ đề (${activeSiteSubject.toUpperCase()})`);
+      });
+
+      btnBatchHideGroups.addEventListener("click", () => {
+        const groups = getFilteredSiteGroups();
+        const cur = cms.getSiteControl(cmsData);
+        const nextSet = new Set(cur.hiddenGroups);
+        groups.forEach((tg) => nextSet.add(cms.makeGroupKey(activeSiteSubject, tg.id)));
+        saveSiteControlPatch({ hiddenGroups: Array.from(nextSet) }, `Ẩn ${groups.length} bộ đề (${activeSiteSubject.toUpperCase()})`);
+      });
+
+      btnBatchShowGroups.addEventListener("click", () => {
+        const groups = getFilteredSiteGroups();
+        const cur = cms.getSiteControl(cmsData);
+        const nextSet = new Set(cur.hiddenGroups);
+        groups.forEach((tg) => { nextSet.delete(cms.makeGroupKey(activeSiteSubject, tg.id)); nextSet.delete(tg.id); });
+        saveSiteControlPatch({ hiddenGroups: Array.from(nextSet) }, `Hiện lại ${groups.length} bộ đề (${activeSiteSubject.toUpperCase()})`);
+      });
+
       // ==================== REFRESH & AUTH ====================
       async function refreshAll(silent) {
         try {
@@ -2174,6 +2582,7 @@
             cms.applyCmsToSubjects(cmsData);
           }
           updateHeaderBadges();
+          if (activeAdminTab === "site") renderSiteControlPanel();
           if (activeAdminTab === "questions") renderQuestionsCms();
           if (activeAdminTab === "music") renderMusicStore();
           if (!silent) {

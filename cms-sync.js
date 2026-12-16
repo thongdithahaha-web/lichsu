@@ -29,6 +29,22 @@
       deletedBuiltins: [],
       builtinRenames: {},
       updatedAt: "1970-01-01T00:00:00.000Z"
+    },
+    siteControl: {
+      siteLocked: false,
+      sitePassword: "",
+      siteLockTitle: "Khu vực ôn tập được bảo vệ",
+      siteLockMessage: "Vui lòng nhập mật khẩu do Admin Lê Kim Lâm DEV cấp để mở khóa trang web.",
+      hide3dViewBtn: false,
+      hideMusicControls: false,
+      hideContactWidget: false,
+      hideSnowmanBubble: false,
+      announcementText: "",
+      hiddenSubjects: [],
+      lockedSubjects: {},
+      hiddenGroups: [],
+      lockedGroups: {},
+      updatedAt: "1970-01-01T00:00:00.000Z"
     }
   };
 
@@ -57,10 +73,23 @@
     return snap[subjectId] ? deepClone(snap[subjectId]) : [];
   }
 
+  function cleanPassMap(obj) {
+    const out = {};
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+      Object.keys(obj).forEach((k) => {
+        const key = String(k || "").trim().slice(0, 80);
+        const pass = String(obj[k] || "").trim().slice(0, 120);
+        if (key && pass) out[key] = pass;
+      });
+    }
+    return out;
+  }
+
   function normalizeCms(raw) {
     const src = raw && typeof raw === "object" ? raw : {};
     const qSrc = src.questions && typeof src.questions === "object" ? src.questions : {};
     const mSrc = src.music && typeof src.music === "object" ? src.music : {};
+    const scSrc = src.siteControl && typeof src.siteControl === "object" ? src.siteControl : {};
     const addedSrc = qSrc.added && typeof qSrc.added === "object" ? qSrc.added : {};
     const added = { su: [], congnghe: [], sinh: [], ly: [], anh: [] };
     Object.keys(addedSrc).forEach((k) => {
@@ -79,6 +108,22 @@
         deletedBuiltins: Array.isArray(mSrc.deletedBuiltins) ? Array.from(new Set(mSrc.deletedBuiltins.map(String))) : [],
         builtinRenames: mSrc.builtinRenames && typeof mSrc.builtinRenames === "object" ? mSrc.builtinRenames : {},
         updatedAt: typeof mSrc.updatedAt === "string" ? mSrc.updatedAt : EMPTY_CMS.music.updatedAt
+      },
+      siteControl: {
+        siteLocked: Boolean(scSrc.siteLocked),
+        sitePassword: String(scSrc.sitePassword || "").trim().slice(0, 120),
+        siteLockTitle: String(scSrc.siteLockTitle || EMPTY_CMS.siteControl.siteLockTitle).trim().slice(0, 120) || EMPTY_CMS.siteControl.siteLockTitle,
+        siteLockMessage: String(scSrc.siteLockMessage || EMPTY_CMS.siteControl.siteLockMessage).trim().slice(0, 500) || EMPTY_CMS.siteControl.siteLockMessage,
+        hide3dViewBtn: Boolean(scSrc.hide3dViewBtn),
+        hideMusicControls: Boolean(scSrc.hideMusicControls),
+        hideContactWidget: Boolean(scSrc.hideContactWidget),
+        hideSnowmanBubble: Boolean(scSrc.hideSnowmanBubble),
+        announcementText: String(scSrc.announcementText || "").trim().slice(0, 400),
+        hiddenSubjects: Array.isArray(scSrc.hiddenSubjects) ? Array.from(new Set(scSrc.hiddenSubjects.map((s) => String(s).trim()).filter(Boolean))) : [],
+        lockedSubjects: cleanPassMap(scSrc.lockedSubjects),
+        hiddenGroups: Array.isArray(scSrc.hiddenGroups) ? Array.from(new Set(scSrc.hiddenGroups.map((s) => String(s).trim()).filter(Boolean))) : [],
+        lockedGroups: cleanPassMap(scSrc.lockedGroups),
+        updatedAt: typeof scSrc.updatedAt === "string" ? scSrc.updatedAt : EMPTY_CMS.siteControl.updatedAt
       }
     };
   }
@@ -361,6 +406,68 @@
     return postCmsAction({ action: "set_default_builtin_music", builtinId }, passcode);
   }
 
+  async function saveSiteControl(patch, passcode) {
+    const base = lastCms || loadCache() || normalizeCms(EMPTY_CMS);
+    const nextSiteControl = normalizeCms({ ...base, siteControl: { ...(base.siteControl || {}), ...(patch || {}), updatedAt: new Date().toISOString() } }).siteControl;
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      try {
+        const res = await fetch("/api/cms", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Passcode": String(passcode || "")
+          },
+          body: JSON.stringify({ action: "save_site_control", siteControl: nextSiteControl, passcode: String(passcode || "") })
+        });
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("application/json")) {
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error((data && data.error) || "Lỗi CMS API (HTTP " + res.status + ").");
+          }
+          const norm = saveCache(data.cms, true);
+          applyCmsToSubjects(norm);
+          return { ...data, cms: norm };
+        }
+      } catch (err) {
+        if (err && String(err.message || "").includes("Sai mã")) throw err;
+        if (err && String(err.message || "").includes("Lỗi CMS API")) throw err;
+      }
+    }
+    const localNext = saveCache({ ...base, siteControl: nextSiteControl }, true);
+    applyCmsToSubjects(localNext);
+    return { ok: true, localFallback: true, storage: "local-cache", cms: localNext };
+  }
+
+  function makeGroupKey(subjId, groupId) {
+    return String(subjId || "").trim() + ":" + String(groupId || "").trim();
+  }
+
+  function getSiteControl(cms) {
+    const target = cms || lastCms || loadCache() || EMPTY_CMS;
+    return normalizeCms(target).siteControl;
+  }
+
+  function isSubjectHidden(cms, subjId) {
+    return getSiteControl(cms).hiddenSubjects.includes(String(subjId || ""));
+  }
+
+  function getSubjectLockPassword(cms, subjId) {
+    return getSiteControl(cms).lockedSubjects[String(subjId || "")] || "";
+  }
+
+  function isGroupHidden(cms, subjId, groupId) {
+    if (!groupId || groupId === "all") return false;
+    const sc = getSiteControl(cms);
+    return sc.hiddenGroups.includes(makeGroupKey(subjId, groupId)) || sc.hiddenGroups.includes(String(groupId));
+  }
+
+  function getGroupLockPassword(cms, subjId, groupId) {
+    if (!groupId || groupId === "all") return "";
+    const sc = getSiteControl(cms);
+    return sc.lockedGroups[makeGroupKey(subjId, groupId)] || sc.lockedGroups[String(groupId)] || "";
+  }
+
   function subscribeCmsUpdates(callback) {
     let ch = null;
     if (typeof BroadcastChannel !== "undefined") {
@@ -421,6 +528,13 @@
     restoreBuiltinMusic,
     renameBuiltinMusic,
     setDefaultBuiltinMusic,
+    saveSiteControl,
+    getSiteControl,
+    makeGroupKey,
+    isSubjectHidden,
+    getSubjectLockPassword,
+    isGroupHidden,
+    getGroupLockPassword,
     subscribeCmsUpdates,
     formatBytes,
     getLastCms: function () { return lastCms || loadCache() || normalizeCms(EMPTY_CMS); }

@@ -25,6 +25,22 @@ const DEFAULT_CMS = {
     deletedBuiltins: [],
     builtinRenames: {},
     updatedAt: "1970-01-01T00:00:00.000Z"
+  },
+  siteControl: {
+    siteLocked: false,
+    sitePassword: "",
+    siteLockTitle: "Khu vực ôn tập được bảo vệ",
+    siteLockMessage: "Vui lòng nhập mật khẩu do Admin Lê Kim Lâm DEV cấp để mở khóa trang web.",
+    hide3dViewBtn: false,
+    hideMusicControls: false,
+    hideContactWidget: false,
+    hideSnowmanBubble: false,
+    announcementText: "",
+    hiddenSubjects: [],
+    lockedSubjects: {},
+    hiddenGroups: [],
+    lockedGroups: {},
+    updatedAt: "1970-01-01T00:00:00.000Z"
   }
 };
 
@@ -125,6 +141,19 @@ function normalizeCms(raw) {
     }
   }
 
+  const scSrc = src.siteControl && typeof src.siteControl === "object" ? src.siteControl : {};
+  const cleanPassMap = (obj) => {
+    const out = {};
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+      for (const [k, v] of Object.entries(obj)) {
+        const key = String(k || "").trim().slice(0, 80);
+        const pass = String(v || "").trim().slice(0, 120);
+        if (key && pass) out[key] = pass;
+      }
+    }
+    return out;
+  };
+
   return {
     questions: {
       overrides: qSrc.overrides && typeof qSrc.overrides === "object" ? qSrc.overrides : {},
@@ -138,6 +167,22 @@ function normalizeCms(raw) {
       deletedBuiltins,
       builtinRenames,
       updatedAt: typeof mSrc.updatedAt === "string" ? mSrc.updatedAt : DEFAULT_CMS.music.updatedAt
+    },
+    siteControl: {
+      siteLocked: Boolean(scSrc.siteLocked),
+      sitePassword: String(scSrc.sitePassword || "").trim().slice(0, 120),
+      siteLockTitle: String(scSrc.siteLockTitle || DEFAULT_CMS.siteControl.siteLockTitle).trim().slice(0, 120) || DEFAULT_CMS.siteControl.siteLockTitle,
+      siteLockMessage: String(scSrc.siteLockMessage || DEFAULT_CMS.siteControl.siteLockMessage).trim().slice(0, 500) || DEFAULT_CMS.siteControl.siteLockMessage,
+      hide3dViewBtn: Boolean(scSrc.hide3dViewBtn),
+      hideMusicControls: Boolean(scSrc.hideMusicControls),
+      hideContactWidget: Boolean(scSrc.hideContactWidget),
+      hideSnowmanBubble: Boolean(scSrc.hideSnowmanBubble),
+      announcementText: String(scSrc.announcementText || "").trim().slice(0, 400),
+      hiddenSubjects: Array.isArray(scSrc.hiddenSubjects) ? Array.from(new Set(scSrc.hiddenSubjects.map((s) => String(s).trim()).filter(Boolean))) : [],
+      lockedSubjects: cleanPassMap(scSrc.lockedSubjects),
+      hiddenGroups: Array.isArray(scSrc.hiddenGroups) ? Array.from(new Set(scSrc.hiddenGroups.map((s) => String(s).trim()).filter(Boolean))) : [],
+      lockedGroups: cleanPassMap(scSrc.lockedGroups),
+      updatedAt: typeof scSrc.updatedAt === "string" ? scSrc.updatedAt : DEFAULT_CMS.siteControl.updatedAt
     }
   };
 }
@@ -625,6 +670,14 @@ export async function POST(request) {
       current.music.updatedAt = nowIso;
       const saved = await writeCmsToStorage(current);
       return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "vercel-blob", cms: saved.cms });
+    }
+
+    if (action === "save_site_control") {
+      const patch = body.siteControl && typeof body.siteControl === "object" ? body.siteControl : {};
+      const merged = normalizeCms({ ...current, siteControl: { ...(current.siteControl || {}), ...patch, updatedAt: nowIso } });
+      current.siteControl = merged.siteControl;
+      const saved = await writeCmsToStorage(current);
+      return jsonResponse({ ok: true, storage: saved.storage, persistent: saved.storage === "upstash-redis" || saved.storage === "vercel-blob", cms: saved.cms });
     }
 
     return jsonResponse({ ok: false, error: "Action không hợp lệ: " + action }, 400);

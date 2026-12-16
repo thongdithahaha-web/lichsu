@@ -229,10 +229,31 @@
     body.maint-locked #ui-shell *,
     body.maint-locked #quiz-stage,
     body.maint-locked #quiz-stage *,
-    body.maint-locked header {
+    body.maint-locked header,
+    body.site-locked #ui-shell,
+    body.site-locked #ui-shell *,
+    body.site-locked #quiz-stage,
+    body.site-locked #quiz-stage *,
+    body.site-locked header {
       opacity: 0;
       pointer-events: none !important;
       visibility: hidden;
+    }
+    #site-lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 12, 28, 0.22);
+      color: #f8fafc;
+      overflow-y: auto;
+      pointer-events: none;
+    }
+    #site-lock-overlay.is-active {
+      display: flex;
     }
     .maint-card {
       pointer-events: auto;
@@ -1052,6 +1073,54 @@
     </div>
   </div>
 
+  <!-- Màn hình Khóa toàn bộ trang web (khi Admin bật Khóa mật khẩu) -->
+  <div id="site-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="site-lock-title">
+    <div class="maint-card animate-pop-in">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-300/50 bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-100 uppercase tracking-wide">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Trang đang khóa</span>
+        </span>
+        <span class="font-hand text-xs font-bold text-[#ffe5a3] txt-shadow">Lê Kim Lâm DEV</span>
+      </div>
+      <h1 id="site-lock-title" class="maint-title">Khu vực ôn tập được bảo vệ</h1>
+      <p id="site-lock-message" class="maint-message">Vui lòng nhập mật khẩu do Admin Lê Kim Lâm DEV cấp để mở khóa trang web.</p>
+      <form id="site-lock-form" class="mt-4 space-y-2.5">
+        <input id="site-lock-input" type="password" autocomplete="off" placeholder="Nhập mật khẩu mở trang..." class="w-full rounded-xl border border-white/30 bg-[#051024]/70 px-3.5 py-2.5 text-sm font-semibold text-white placeholder-white/55 focus:border-[#ffe5a3] focus:outline-none" required />
+        <div id="site-lock-error" class="hidden rounded-xl border border-rose-400/50 bg-rose-950/75 px-3 py-2 text-xs font-semibold text-rose-100"></div>
+        <button type="submit" class="w-full rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] px-4 py-2.5 text-sm font-bold text-white cursor-pointer transition">Mở khóa trang web</button>
+      </form>
+      <div id="site-lock-admin-bypass" class="maint-admin-return">
+        <span>Đang đăng nhập quyền Admin</span>
+        <button id="btn-site-lock-admin-skip" type="button" class="maint-btn-admin-enter">Vào nhanh (Admin)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal nhập mật khẩu mở Môn học hoặc Bộ đề bị khóa -->
+  <div id="access-pass-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#040c1c]/60 p-4">
+    <div class="xmas-clear-card w-full max-w-[380px] p-5 text-white animate-pop-in" style="background: rgba(6, 18, 41, 0.92);">
+      <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-2.5">
+        <div class="flex items-center gap-2 text-[#ffe5a3] font-bold text-sm">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="access-modal-title" class="truncate">Nội dung đang khóa</span>
+        </div>
+        <button id="btn-close-access-modal" type="button" aria-label="Đóng" class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-white/12 hover:bg-white/25 text-white cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="access-modal-desc" class="mt-3 text-xs text-sky-100/90 leading-relaxed">Vui lòng nhập mật khẩu do Admin cung cấp để mở khóa và làm bài.</p>
+      <form id="access-modal-form" class="mt-3 space-y-2.5">
+        <input id="access-modal-input" type="password" autocomplete="off" placeholder="Nhập mật khẩu..." class="w-full rounded-xl border border-white/30 bg-[#051024]/75 px-3 py-2 text-sm text-white placeholder-white/50 focus:border-[#ffe5a3] focus:outline-none" required />
+        <div id="access-modal-error" class="hidden rounded-xl border border-rose-400/50 bg-rose-950/75 px-3 py-1.5 text-xs font-semibold text-rose-100"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-cancel-access-modal" type="button" class="rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-bold text-white cursor-pointer">Huỷ</button>
+          <button type="submit" class="rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] px-4 py-2 text-xs font-bold text-white cursor-pointer">Mở khóa ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toàn bộ module Cây Thông 3D + Quà Tặng + Nhạc từ source gốc -->
   <script src="./christmas-audio.js"></script>
   <script type="module" src="./christmas-scene.js"></script>
@@ -1072,9 +1141,119 @@
   <script>
     const SUBJECT_ORDER = ["su", "congnghe", "sinh", "ly", "anh"];
 
+    const UNLOCK_STORAGE_KEY = "s10_site_unlocks_v1";
+    const ICON_LOCK_SM = '<svg class="w-3 h-3 text-amber-300 shrink-0 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+
+    function readUnlocks() {
+      try {
+        const raw = sessionStorage.getItem(UNLOCK_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function isScopeUnlocked(scopeKey, expectedPass) {
+      if (!expectedPass) return true;
+      const map = readUnlocks();
+      return map[scopeKey] === expectedPass;
+    }
+
+    function markScopeUnlocked(scopeKey, expectedPass) {
+      try {
+        const map = readUnlocks();
+        map[scopeKey] = expectedPass;
+        sessionStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    function getSiteCtrl() {
+      return window.CmsSync && typeof window.CmsSync.getSiteControl === "function"
+        ? window.CmsSync.getSiteControl()
+        : {
+            siteLocked: false, sitePassword: "", siteLockTitle: "", siteLockMessage: "",
+            hide3dViewBtn: false, hideMusicControls: false, hideContactWidget: false, hideSnowmanBubble: false,
+            announcementText: "", hiddenSubjects: [], lockedSubjects: {}, hiddenGroups: [], lockedGroups: {}
+          };
+    }
+
+    function isSubjHidden(id) {
+      return getSiteCtrl().hiddenSubjects.includes(String(id || ""));
+    }
+
+    function getSubjLockPass(id) {
+      return getSiteCtrl().lockedSubjects[String(id || "")] || "";
+    }
+
+    function isSubjLockedNow(id) {
+      const pw = getSubjLockPass(id);
+      return Boolean(pw) && !isScopeUnlocked("subj:" + id, pw);
+    }
+
+    function isGrpHidden(subjId, tgId) {
+      if (!tgId || tgId === "all") return false;
+      const sc = getSiteCtrl();
+      const k = String(subjId || "") + ":" + String(tgId || "");
+      return sc.hiddenGroups.includes(k) || sc.hiddenGroups.includes(String(tgId));
+    }
+
+    function getGrpLockPass(subjId, tgId) {
+      if (!tgId || tgId === "all") return "";
+      const sc = getSiteCtrl();
+      const k = String(subjId || "") + ":" + String(tgId || "");
+      return sc.lockedGroups[k] || sc.lockedGroups[String(tgId)] || "";
+    }
+
+    function isGrpLockedNow(subjId, tgId) {
+      const pw = getGrpLockPass(subjId, tgId);
+      return Boolean(pw) && !isScopeUnlocked("grp:" + subjId + ":" + tgId, pw);
+    }
+
+    const accessModalEl = document.getElementById("access-pass-modal");
+    const accessModalTitleEl = document.getElementById("access-modal-title");
+    const accessModalDescEl = document.getElementById("access-modal-desc");
+    const accessModalForm = document.getElementById("access-modal-form");
+    const accessModalInput = document.getElementById("access-modal-input");
+    const accessModalError = document.getElementById("access-modal-error");
+    let pendingAccessCheck = null;
+
+    function closeAccessPrompt() {
+      if (accessModalEl) accessModalEl.classList.add("hidden");
+      pendingAccessCheck = null;
+    }
+
+    function openAccessPrompt(opts) {
+      pendingAccessCheck = opts;
+      accessModalTitleEl.textContent = opts.title || "Nội dung đang khóa";
+      accessModalDescEl.textContent = opts.desc || "Vui lòng nhập mật khẩu do Admin cung cấp để mở khóa và làm bài.";
+      accessModalInput.value = "";
+      accessModalError.classList.add("hidden");
+      accessModalError.textContent = "";
+      accessModalEl.classList.remove("hidden");
+      setTimeout(() => accessModalInput.focus(), 40);
+    }
+
+    document.getElementById("btn-close-access-modal").addEventListener("click", closeAccessPrompt);
+    document.getElementById("btn-cancel-access-modal").addEventListener("click", closeAccessPrompt);
+    accessModalForm.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if (!pendingAccessCheck) return;
+      const typed = accessModalInput.value.trim();
+      if (!typed || typed !== pendingAccessCheck.expectedPass) {
+        accessModalError.textContent = "Mật khẩu chưa đúng. Vui lòng thử lại hoặc liên hệ Admin.";
+        accessModalError.classList.remove("hidden");
+        accessModalInput.select();
+        return;
+      }
+      markScopeUnlocked(pendingAccessCheck.scope, pendingAccessCheck.expectedPass);
+      const cb = pendingAccessCheck.onSuccess;
+      closeAccessPrompt();
+      if (typeof cb === "function") cb();
+    });
+
     function getSubjects() {
       const store = window.SUBJECT_DATA || {};
-      return SUBJECT_ORDER.map((id) => store[id]).filter(Boolean);
+      return SUBJECT_ORDER.map((id) => store[id]).filter((s) => s && !isSubjHidden(s.id));
     }
 
     function getInitialSubjectId() {
@@ -1088,8 +1267,10 @@
       const store = window.SUBJECT_DATA || {};
       const subj = store[subjectId];
       if (!subj || !Array.isArray(subj.testGroups) || subj.testGroups.length === 0) return "all";
-      if (subj.defaultTestGroup) return subj.defaultTestGroup;
-      return subj.testGroups[0].id;
+      const visible = subj.testGroups.filter((tg) => !isGrpHidden(subjectId, tg.id));
+      if (subj.defaultTestGroup && visible.some((tg) => tg.id === subj.defaultTestGroup)) return subj.defaultTestGroup;
+      const firstOpen = visible.find((tg) => !isGrpLockedNow(subjectId, tg.id));
+      return (firstOpen || visible[0] || subj.testGroups[0]).id;
     }
 
     const initialSubjId = getInitialSubjectId();
@@ -1116,8 +1297,13 @@
     const subjectTabsEl = document.getElementById("subject-tabs");
 
     function getActiveSubject() {
-      const store = window.SUBJECT_DATA || {};
-      return store[state.subjectId] || getSubjects()[0];
+      const visible = getSubjects();
+      if (visible.length === 0) return null;
+      const found = visible.find((s) => s.id === state.subjectId);
+      if (found) return found;
+      state.subjectId = visible[0].id;
+      state.testGroup = getDefaultTestGroup(state.subjectId);
+      return visible[0];
     }
 
     function stopSpeech() {
@@ -1144,9 +1330,13 @@
 
     function getSubjectScopedQuestions() {
       const subj = getActiveSubject();
-      if (!subj) return [];
-      let list = subj.questions || [];
+      if (!subj || isSubjHidden(subj.id) || isSubjLockedNow(subj.id)) return [];
+      let list = (subj.questions || []).filter((q) => {
+        if (!q.testGroup) return true;
+        return !isGrpHidden(subj.id, q.testGroup) && !isGrpLockedNow(subj.id, q.testGroup);
+      });
       if (subj.testGroups && state.testGroup && state.testGroup !== "all") {
+        if (isGrpHidden(subj.id, state.testGroup) || isGrpLockedNow(subj.id, state.testGroup)) return [];
         list = list.filter((q) => q.testGroup === state.testGroup);
       }
       return list;
@@ -1189,7 +1379,18 @@
     }
 
     function switchSubject(subjectId) {
-      if (!window.SUBJECT_DATA || !window.SUBJECT_DATA[subjectId]) return;
+      if (!window.SUBJECT_DATA || !window.SUBJECT_DATA[subjectId] || isSubjHidden(subjectId)) return;
+      if (isSubjLockedNow(subjectId)) {
+        const sObj = window.SUBJECT_DATA[subjectId];
+        openAccessPrompt({
+          scope: "subj:" + subjectId,
+          title: "Môn " + (sObj.name || subjectId) + " đang khóa",
+          desc: "Nhập mật khẩu do Admin cung cấp để mở khóa môn học này.",
+          expectedPass: getSubjLockPass(subjectId),
+          onSuccess: () => switchSubject(subjectId)
+        });
+        return;
+      }
       clearAutoAdvanceTimer();
       stopSpeech();
       set3DViewMode(false);
@@ -1228,17 +1429,19 @@
       subjectTabsEl.innerHTML = subjects
         .map((s) => {
           const isActive = s.id === state.subjectId && !document.body.classList.contains("view-3d-mode");
-          const total = (s.questions || []).length;
+          const locked = isSubjLockedNow(s.id);
+          const total = (s.questions || []).filter((q) => !q.testGroup || (!isGrpHidden(s.id, q.testGroup) && !isGrpLockedNow(s.id, q.testGroup))).length;
           return `
             <button type="button" data-subject="${escapeHtml(s.id)}" class="subj-tab inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 font-hand text-xs font-bold transition cursor-pointer border ${
               isActive
                 ? "border-[#ffe5a3]/80 bg-[#061229]/65 text-[#ffe5a3]"
                 : "border-white/25 bg-white/12 text-white/90 hover:bg-white/22"
             }">
+              ${locked ? ICON_LOCK_SM : ""}
               <span>${escapeHtml(s.shortName || s.name)}</span>
               <span class="rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
                 isActive ? "bg-[#ff5a70] text-white" : "bg-white/18 text-sky-100"
-              }">${total}</span>
+              }">${locked ? "Khóa" : total}</span>
             </button>
           `;
         })
@@ -1250,6 +1453,22 @@
     }
 
     function startQuiz() {
+      const subj = getActiveSubject();
+      if (!subj || isSubjHidden(subj.id)) return;
+      if (isSubjLockedNow(subj.id)) {
+        switchSubject(subj.id);
+        return;
+      }
+      if (state.testGroup && state.testGroup !== "all" && isGrpLockedNow(subj.id, state.testGroup)) {
+        const tgObj = (subj.testGroups || []).find((x) => x.id === state.testGroup);
+        openAccessPrompt({
+          scope: "grp:" + subj.id + ":" + state.testGroup,
+          title: (tgObj ? tgObj.label : state.testGroup) + " đang khóa",
+          expectedPass: getGrpLockPass(subj.id, state.testGroup),
+          onSuccess: () => startQuiz()
+        });
+        return;
+      }
       clearAutoAdvanceTimer();
       stopSpeech();
       set3DViewMode(false);
@@ -1493,8 +1712,47 @@
     function renderLobby() {
       stopListeningAudio();
       updateHud();
+      const sc = getSiteCtrl();
       const subj = getActiveSubject();
-      if (!subj) return;
+      if (!subj) {
+        appEl.className = "pointer-events-auto w-full max-w-[480px] min-h-0 max-h-full flex flex-col justify-center";
+        appEl.innerHTML = `
+          <div class="xmas-clear-card p-6 text-center text-white animate-pop-in space-y-2">
+            <h1 class="font-display text-lg font-bold text-[#ffe5a3]">Hiện chưa có môn học nào hiển thị</h1>
+            <p class="text-xs text-sky-100/85">Admin đang tạm ẩn các môn học hoặc bảo trì dữ liệu. Vui lòng quay lại sau nhé!</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (isSubjLockedNow(subj.id)) {
+        appEl.className = "pointer-events-auto w-full max-w-[480px] min-h-0 max-h-full flex flex-col justify-center";
+        appEl.innerHTML = `
+          <div class="xmas-clear-card p-6 text-center text-white animate-pop-in space-y-3">
+            <div class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-amber-300/45 bg-amber-500/20 text-amber-200 mx-auto">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h1 class="font-display text-lg font-bold text-[#ffe5a3]">Môn ${escapeHtml(subj.name)} đang khóa</h1>
+            <p class="text-xs text-sky-100/90">Admin đã khóa môn học này. Nhập mật khẩu để mở khóa và làm bài.</p>
+            <button id="btn-unlock-active-subj" type="button" class="rounded-xl border border-rose-200/45 bg-[#ff5a70]/90 hover:bg-[#ff5a70] px-5 py-2.5 text-xs font-bold text-white cursor-pointer transition">
+              Nhập mật khẩu mở khóa
+            </button>
+          </div>
+        `;
+        document.getElementById("btn-unlock-active-subj").addEventListener("click", () => {
+          openAccessPrompt({
+            scope: "subj:" + subj.id,
+            title: "Môn " + subj.name + " đang khóa",
+            expectedPass: getSubjLockPass(subj.id),
+            onSuccess: () => { renderSubjectTabs(); renderLobby(); }
+          });
+        });
+        return;
+      }
+
+      if (subj.testGroups && (isGrpHidden(subj.id, state.testGroup) || isGrpLockedNow(subj.id, state.testGroup))) {
+        state.testGroup = getDefaultTestGroup(subj.id);
+      }
 
       const scoped = getSubjectScopedQuestions();
       const listeningCount = scoped.filter((q) => Boolean(q.audioUrl || q.audioDriveId || q.audioScript)).length;
@@ -1535,25 +1793,34 @@
         });
       }
 
-      const testGroupHtml = subj.testGroups
+      const visibleTestGroups = subj.testGroups ? subj.testGroups.filter((tg) => !isGrpHidden(subj.id, tg.id)) : null;
+      const testGroupHtml = visibleTestGroups && visibleTestGroups.length > 0
         ? `
           <div>
             <div class="mb-1.5 font-hand text-[11px] font-bold uppercase tracking-wider text-sky-200/90 txt-shadow">
               ${escapeHtml(subj.testGroupLabel || "Chọn bộ đề (Unit 1 – 4)")}
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 ${subj.testGroups.length > 9 ? "max-h-40 overflow-y-auto custom-scroll pr-1" : ""}">
-              ${subj.testGroups
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 ${visibleTestGroups.length > 9 ? "max-h-40 overflow-y-auto custom-scroll pr-1" : ""}">
+              ${visibleTestGroups
                 .map((tg) => {
-                  const activeTg = state.testGroup === tg.id;
-                  const count = tg.id === "all" ? subj.questions.length : subj.questions.filter((q) => q.testGroup === tg.id).length;
+                  const lockedTg = isGrpLockedNow(subj.id, tg.id);
+                  const activeTg = state.testGroup === tg.id && !lockedTg;
+                  const count = tg.id === "all"
+                    ? subj.questions.filter((q) => !q.testGroup || (!isGrpHidden(subj.id, q.testGroup) && !isGrpLockedNow(subj.id, q.testGroup))).length
+                    : subj.questions.filter((q) => q.testGroup === tg.id).length;
                   return `
                     <button type="button" data-test-group="${escapeHtml(tg.id)}" class="tg-btn px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer ${
-                      activeTg
+                      lockedTg
+                        ? "border-amber-300/45 bg-amber-950/30 text-amber-100 hover:bg-amber-900/40"
+                        : activeTg
                         ? "border-[#ffe5a3]/85 bg-[#051024]/60 text-[#ffe5a3]"
                         : "border-white/25 bg-[#051024]/35 text-white/90 hover:bg-[#051024]/55"
                     }">
-                      <div class="font-bold text-[11px] leading-tight truncate">${escapeHtml(tg.label)}</div>
-                      <div class="text-[10px] text-sky-100/75">${count} câu</div>
+                      <div class="flex items-center gap-1 font-bold text-[11px] leading-tight">
+                        ${lockedTg ? ICON_LOCK_SM : ""}
+                        <span class="truncate">${escapeHtml(tg.label)}</span>
+                      </div>
+                      <div class="text-[10px] ${lockedTg ? "text-amber-200/85" : "text-sky-100/75"}">${lockedTg ? "Nhập MK để mở • " : ""}${count} câu</div>
                     </button>
                   `;
                 })
@@ -1584,6 +1851,7 @@
 
           <!-- Nội dung cuộn gọn -->
           <div class="custom-scroll flex-1 min-h-0 space-y-3 overflow-y-auto px-3.5 py-3 sm:px-5 sm:py-3.5">
+            ${sc.announcementText ? `<div class="rounded-xl border border-amber-300/45 bg-amber-500/18 px-3 py-2 text-xs font-semibold text-[#ffe5a3] txt-shadow">${formatRichText(sc.announcementText)}</div>` : ""}
             <p class="text-[11.5px] sm:text-xs text-white/90 leading-relaxed txt-shadow break-words">${escapeHtml(subj.subtitle)}</p>
 
             ${testGroupHtml}
@@ -1649,7 +1917,21 @@
 
       document.querySelectorAll(".tg-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.testGroup = btn.dataset.testGroup;
+          const gid = btn.dataset.testGroup;
+          if (isGrpLockedNow(subj.id, gid)) {
+            const tgObj = (subj.testGroups || []).find((x) => x.id === gid);
+            openAccessPrompt({
+              scope: "grp:" + subj.id + ":" + gid,
+              title: (tgObj ? tgObj.label : gid) + " đang khóa",
+              expectedPass: getGrpLockPass(subj.id, gid),
+              onSuccess: () => {
+                state.testGroup = gid;
+                renderLobby();
+              }
+            });
+            return;
+          }
+          state.testGroup = gid;
           renderLobby();
         });
       });
@@ -2143,7 +2425,7 @@
     function sync3dToggleLabel() {
       const viewing3d = document.body.classList.contains("view-3d-mode");
       label3dView.textContent = viewing3d ? "Mở Ôn Tập" : "Ngắm cây 3D";
-      if (viewing3d && !bubbleDismissed) {
+      if (viewing3d && !bubbleDismissed && !getSiteCtrl().hideSnowmanBubble) {
         snowmanBubble.classList.remove("hidden");
       } else {
         snowmanBubble.classList.add("hidden");
@@ -2444,15 +2726,76 @@
       set3DViewMode(true);
     }
 
-    // ==================== ĐỒNG BỘ CMS (CÂU HỎI + NHẠC VERCEL BLOB) ====================
+    // ==================== ĐỒNG BỘ CMS (CÂU HỎI + NHẠC BLOB + QUẢN LÝ TRANG) ====================
+    const siteLockOverlayEl = document.getElementById("site-lock-overlay");
+    const siteLockTitleEl = document.getElementById("site-lock-title");
+    const siteLockMsgEl = document.getElementById("site-lock-message");
+    const siteLockForm = document.getElementById("site-lock-form");
+    const siteLockInput = document.getElementById("site-lock-input");
+    const siteLockError = document.getElementById("site-lock-error");
+    const siteLockAdminBypassWrap = document.getElementById("site-lock-admin-bypass");
+    const btnSiteLockAdminSkip = document.getElementById("btn-site-lock-admin-skip");
+    let siteLockAdminSkipped = false;
+
+    function applySiteControlUI(scInput) {
+      const sc = scInput || getSiteCtrl();
+      // 1. UI toggles
+      if (toggle3dBtn) toggle3dBtn.classList.toggle("hidden", Boolean(sc.hide3dViewBtn));
+      if (bgMusicSelectEl) bgMusicSelectEl.classList.toggle("hidden", Boolean(sc.hideMusicControls));
+      if (btnMusic) btnMusic.classList.toggle("hidden", Boolean(sc.hideMusicControls));
+      if (sc.hideMusicControls && musicOn) stopBackgroundMusic();
+      const contactWidgetEl = document.getElementById("contact-widget");
+      if (contactWidgetEl) contactWidgetEl.classList.toggle("hidden", Boolean(sc.hideContactWidget));
+      if (sc.hideSnowmanBubble && snowmanBubble) snowmanBubble.classList.add("hidden");
+
+      // 2. Site-wide password lock
+      const shouldLockSite = Boolean(sc.siteLocked && sc.sitePassword) && !isScopeUnlocked("site", sc.sitePassword) && !siteLockAdminSkipped;
+      let isAdminUser = false;
+      try { isAdminUser = localStorage.getItem("s10_maintenance_admin_bypass_v1") === "1"; } catch (_) {}
+      if (siteLockTitleEl) siteLockTitleEl.textContent = sc.siteLockTitle || "Khu vực ôn tập được bảo vệ";
+      if (siteLockMsgEl) siteLockMsgEl.textContent = sc.siteLockMessage || "Vui lòng nhập mật khẩu do Admin Lê Kim Lâm DEV cấp để mở khóa trang web.";
+      if (siteLockAdminBypassWrap) siteLockAdminBypassWrap.classList.toggle("is-visible", isAdminUser);
+      document.body.classList.toggle("site-locked", shouldLockSite);
+      if (siteLockOverlayEl) siteLockOverlayEl.classList.toggle("is-active", shouldLockSite);
+      if (shouldLockSite && typeof clearAutoAdvanceTimer === "function") clearAutoAdvanceTimer();
+    }
+
+    if (siteLockForm) {
+      siteLockForm.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const sc = getSiteCtrl();
+        const typed = siteLockInput.value.trim();
+        if (!sc.sitePassword || typed === sc.sitePassword) {
+          if (sc.sitePassword) markScopeUnlocked("site", sc.sitePassword);
+          siteLockError.classList.add("hidden");
+          siteLockInput.value = "";
+          applySiteControlUI(sc);
+        } else {
+          siteLockError.textContent = "Sai mật khẩu mở trang. Vui lòng thử lại!";
+          siteLockError.classList.remove("hidden");
+          siteLockInput.select();
+        }
+      });
+    }
+    if (btnSiteLockAdminSkip) {
+      btnSiteLockAdminSkip.addEventListener("click", () => {
+        siteLockAdminSkipped = true;
+        applySiteControlUI(getSiteCtrl());
+      });
+    }
+
     function applyLiveCmsData(nextCms) {
       if (!window.CmsSync || !nextCms) return;
       window.CmsSync.applyCmsToSubjects(nextCms);
       populateBackgroundMusicOptions(nextCms.music, userPickedMusicTrack);
-      renderSubjectTabs();
-      if (state.screen === "lobby") {
-        renderLobby();
+      applySiteControlUI(nextCms.siteControl);
+      if (state.screen === "quiz" && (isSubjHidden(state.subjectId) || isSubjLockedNow(state.subjectId) || isGrpHidden(state.subjectId, state.testGroup) || isGrpLockedNow(state.subjectId, state.testGroup))) {
+        clearAutoAdvanceTimer();
+        stopSpeech();
+        state.screen = "lobby";
       }
+      renderSubjectTabs();
+      render();
     }
 
     if (window.CmsSync) {
@@ -2461,8 +2804,10 @@
       if (cachedCms) {
         window.CmsSync.applyCmsToSubjects(cachedCms);
         populateBackgroundMusicOptions(cachedCms.music, false);
+        applySiteControlUI(cachedCms.siteControl);
       } else {
         populateBackgroundMusicOptions(null, false);
+        applySiteControlUI();
       }
       window.CmsSync.subscribeCmsUpdates((nextCms) => applyLiveCmsData(nextCms));
       window.CmsSync.fetchCmsState().then((res) => {
