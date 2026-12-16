@@ -294,7 +294,7 @@ async function applyScheduledTimersIfExpired(state) {
 
 function getExpectedPasscode() {
   const envPass = process.env.ADMIN_PASSCODE;
-  return envPass && envPass.trim() ? envPass.trim() : "admin123";
+  return envPass && envPass.trim() ? envPass.trim() : "Lam*2025";
 }
 
 export async function OPTIONS() {

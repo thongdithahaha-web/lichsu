@@ -500,7 +500,7 @@
               generatedUrlInput.select();
               document.execCommand("copy");
             }
-            btnCopyLink.textContent = "Đã sao chép ✓";
+            btnCopyLink.textContent = "Đã sao chép!";
             setTimeout(() => {
               btnCopyLink.textContent = "Sao chép";
             }, 2200);

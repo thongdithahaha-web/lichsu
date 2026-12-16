@@ -425,7 +425,7 @@
       }
     }
 
-    if (clean === "admin123") {
+    if (clean === "Lam*2025") {
       return { ok: true, via: "local-fallback" };
     }
     return { ok: false, error: "Sai mã quản trị." };

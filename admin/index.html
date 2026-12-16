@@ -50,6 +50,11 @@
     .font-display { font-family: var(--font-display); }
     .font-hand { font-family: var(--font-hand); }
     .txt-shadow { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
+    .math-vec { position: relative; display: inline-block; font-style: italic; padding-top: 0.28em; padding-right: 0.04em; line-height: 1; margin: 0 0.07em 0 0.03em; }
+    .math-vec::before { content: ""; position: absolute; top: -0.02em; left: 50%; transform: translateX(-50%); width: 0.85em; min-width: 9px; height: 0.32em; min-height: 5px; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 6'%3E%3Cpath d='M0 3h11M9 1l3 2-3 2' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 6'%3E%3Cpath d='M0 3h11M9 1l3 2-3 2' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; pointer-events: none; }
+    .math-bar { position: relative; display: inline-block; padding-top: 0.14em; line-height: 1; }
+    .math-bar::before { content: ""; position: absolute; top: 0.03em; left: 0; right: 0; height: 1.5px; background: currentColor; pointer-events: none; }
+    sub.math-sub { font-size: 0.74em; line-height: 0; vertical-align: sub; font-weight: 700; }
 
     #xmas-3d-bg {
       position: fixed;
@@ -771,8 +776,8 @@
     <div class="xmas-clear-card flex max-h-[92vh] w-full max-w-[660px] flex-col overflow-hidden text-white" style="background: rgba(6, 18, 41, 0.88);">
       <div class="flex items-center justify-between border-b border-white/18 px-5 py-3">
         <h2 id="q-editor-title" class="font-display text-base font-bold text-[#ffe5a3]">Chỉnh sửa câu hỏi</h2>
-        <button id="btn-close-q-editor" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/12 hover:bg-white/25 text-white cursor-pointer">
-          ✕
+        <button id="btn-close-q-editor" type="button" aria-label="Đóng trình sửa" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/12 hover:bg-white/25 text-white cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
@@ -1133,6 +1138,18 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      function formatRichText(str) {
+        const safe = escapeHtml(str);
+        return safe
+          .replace(/([A-Za-z0-9À-ỹΔδ])\u20d7/g, '<span class="math-vec">$1</span>')
+          .replace(/\u20d7/g, "")
+          .replace(/([A-Za-zÀ-ỹ0-9])\u0304/g, '<span class="math-bar">$1</span>')
+          .replace(/\u0304/g, "")
+          .replace(/\u1d67/g, '<sub class="math-sub">y</sub>')
+          .replace(/\u2093/g, '<sub class="math-sub">x</sub>')
+          .replace(/(<span class="math-(?:vec|bar)">[^<]+<\/span>|[A-Za-zÀ-ỹΔδμρ₀-₉])_([A-Za-z0-9À-ỹ']+)/g, '$1<sub class="math-sub">$2</sub>');
       }
 
       function getSessionPasscode() {
@@ -1554,11 +1571,11 @@
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                       <span class="px-2 py-0.5 rounded-full bg-[#ff5a70]/85 text-white text-[10.5px] font-bold">${escapeHtml(q.numberLabel)}</span>
-                      <span class="px-2 py-0.5 rounded-full border border-[#ffe5a3]/40 bg-[#040d1d]/60 text-[#ffe5a3] text-[10px] font-bold">${escapeHtml(typeBadge)}</span>
+                      <span class="px-2 py-0.5 rounded-full border border-[#ffe5a3]/40 bg-[#040d1d]/60 text-[#ffe5a3] text-[10px] font-bold">${formatRichText(typeBadge)}</span>
                       ${q.testGroup ? `<span class="px-1.5 py-0.5 rounded bg-white/12 text-sky-100 text-[10px] font-bold uppercase">${escapeHtml(q.testGroup)}</span>` : ""}
                       ${statusBadges}
                     </div>
-                    <div class="text-xs text-white/95 line-clamp-2 leading-relaxed">${escapeHtml(textPreview)}</div>
+                    <div class="text-xs text-white/95 line-clamp-2 leading-relaxed">${formatRichText(textPreview)}</div>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     ${

@@ -2,7 +2,7 @@ import { handleUpload } from "@vercel/blob/client";
 
 function getExpectedPasscode() {
   const envPass = process.env.ADMIN_PASSCODE;
-  return envPass && envPass.trim() ? envPass.trim() : "admin123";
+  return envPass && envPass.trim() ? envPass.trim() : "Lam*2025";
 }
 
 function jsonResponse(payload, status = 200) {
