@@ -257,7 +257,7 @@
       <div class="font-hand text-xs font-bold text-sky-200 txt-shadow">Lê Kim Lâm DEV • Trung tâm Quản trị</div>
       <h1 class="font-display text-2xl font-bold text-[#ffe5a3] mt-1 txt-shadow">Đăng nhập Quản trị</h1>
       <p class="text-xs text-white/85 mt-1.5 leading-relaxed txt-shadow">
-        Điều khiển bảo trì 1 chạm, hẹn giờ tự mở, chỉnh sửa toàn bộ câu hỏi 5 môn và tải nhạc lên Vercel Blob vĩnh viễn.
+        Điều khiển bảo trì 1 chạm, hẹn giờ tự mở, chỉnh sửa toàn bộ câu hỏi 6 môn và tải nhạc lên Vercel Blob vĩnh viễn.
       </p>
 
       <div class="mt-4">
@@ -611,7 +611,7 @@
           </section>
         </div>
 
-        <!-- ==================== TAB 2: QUẢN LÝ CÂU HỎI (5 MÔN) ==================== -->
+        <!-- ==================== TAB 2: QUẢN LÝ CÂU HỎI (6 MÔN) ==================== -->
         <div id="tab-panel-questions" class="hidden space-y-3.5">
           <div id="q-cms-feedback" class="hidden rounded-xl border px-3 py-2 text-xs font-semibold"></div>
 
@@ -896,7 +896,7 @@
           <!-- 3. Ẩn / Khóa mật khẩu từng Môn học -->
           <section class="rounded-2xl border border-white/22 bg-[#051024]/45 p-4 space-y-2.5">
             <div>
-              <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">3. Quản lý 5 Môn học (Ẩn hẳn hoặc Khóa mật khẩu)</h2>
+              <h2 class="text-sm font-bold text-[#ffe5a3] txt-shadow">3. Quản lý 6 Môn học (Ẩn hẳn hoặc Khóa mật khẩu)</h2>
               <p class="text-[11.5px] text-white/80">Ẩn môn sẽ giấu khỏi thanh tab; Khóa mật khẩu sẽ bắt nhập đúng mã mới xem được câu hỏi của môn.</p>
             </div>
             <div id="site-subjects-list" class="space-y-2"></div>
@@ -1095,7 +1095,7 @@
     </div>
   </div>
 
-  <!-- Dữ liệu 5 môn học -->
+  <!-- Dữ liệu 6 môn học -->
   <script src="../data-su.js"></script>
   <script src="../data-congnghe.js"></script>
   <script src="../data-sinh.js"></script>
@@ -1103,6 +1103,7 @@
   <script src="../data-ly-de.js"></script>
   <script src="../data-ly-ipclass.js"></script>
   <script src="../data-ly-l10-th.js"></script>
+  <script src="../data-hoa.js"></script>
   <script src="../data-anh-1.js"></script>
   <script src="../data-anh-2.js"></script>
 
@@ -1118,7 +1119,7 @@
 
       const AUTH_SESSION_KEY = "s10_admin_auth_ok_v2";
       const PASS_SESSION_KEY = "s10_admin_passcode_v2";
-      const SUBJECT_ORDER = ["su", "congnghe", "sinh", "ly", "anh"];
+      const SUBJECT_ORDER = ["su", "congnghe", "sinh", "ly", "hoa", "anh"];
 
       const sync = window.MaintenanceSync;
       const cms = window.CmsSync;

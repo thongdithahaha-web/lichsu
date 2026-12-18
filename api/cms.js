@@ -16,6 +16,7 @@ const DEFAULT_CMS = {
       congnghe: [],
       sinh: [],
       ly: [],
+      hoa: [],
       anh: []
     },
     updatedAt: "1970-01-01T00:00:00.000Z"
@@ -117,7 +118,7 @@ function normalizeCms(raw) {
   const addedSrc = qSrc.added && typeof qSrc.added === "object" ? qSrc.added : {};
 
   const added = {};
-  for (const subj of ["su", "congnghe", "sinh", "ly", "anh"]) {
+  for (const subj of ["su", "congnghe", "sinh", "ly", "hoa", "anh"]) {
     added[subj] = Array.isArray(addedSrc[subj]) ? addedSrc[subj] : [];
   }
   // Preserve any future subject keys

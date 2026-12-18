@@ -20,7 +20,7 @@
     questions: {
       overrides: {},
       deleted: [],
-      added: { su: [], congnghe: [], sinh: [], ly: [], anh: [] },
+      added: { su: [], congnghe: [], sinh: [], ly: [], hoa: [], anh: [] },
       updatedAt: "1970-01-01T00:00:00.000Z"
     },
     music: {
@@ -91,7 +91,7 @@
     const mSrc = src.music && typeof src.music === "object" ? src.music : {};
     const scSrc = src.siteControl && typeof src.siteControl === "object" ? src.siteControl : {};
     const addedSrc = qSrc.added && typeof qSrc.added === "object" ? qSrc.added : {};
-    const added = { su: [], congnghe: [], sinh: [], ly: [], anh: [] };
+    const added = { su: [], congnghe: [], sinh: [], ly: [], hoa: [], anh: [] };
     Object.keys(addedSrc).forEach((k) => {
       if (Array.isArray(addedSrc[k])) added[k] = addedSrc[k];
     });
